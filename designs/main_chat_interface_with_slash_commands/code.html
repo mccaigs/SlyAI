@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>StudentlyAI Chat</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@100..900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#ec7f13",
+                        "background-light": "#f8f7f6",
+                        "background-dark": "#141414", 
+                        "text-light": "#1b140d",
+                        "text-dark": "#e5e5e5",
+                        "accent-light": "#f3ede7",
+                        "accent-dark": "#2a2a2a",
+                        "border-light": "#e7e5e4",
+                        "border-dark": "#3a3a3a"
+                    },
+                    fontFamily: {
+                        "display": ["Lexend", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "1rem",
+                        "lg": "1.5rem",
+                        "xl": "2rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+          font-variation-settings:
+          'FILL' 0,
+          'wght' 400,
+          'GRAD' 0,
+          'opsz' 24
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-text-light dark:text-text-dark">
+<div class="flex h-screen w-full">
+<!-- SideNavBar -->
+<aside class="flex w-64 flex-col justify-between border-r border-border-light dark:border-border-dark bg-background-light dark:bg-background-dark p-4">
+<div class="flex flex-col gap-6">
+<div class="flex items-center gap-3">
+<div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-10" data-alt="StudentlyAI logo abstract graphic" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuD0TLdY5NZtizbJjCa8_KwSvf--82QiT8QKqFRWS7YMzA4pB-ZMnYonJ5ca-KPpa2beSG08M56Xc-jAyVZ_ywsmQ5FOSzDVnVJP-DZow2MlT5-s6_GEeoza9t51gaBAFNqIZgf82cWLJ5k5NVBiH4R7nA8xi4qodNGmhsBsxrwzNwzUVykjYImbXOD12Od564vGiL51PuVqEuOH0YHLjJ4uIgrSxbUnlz2JR59HepGJXDk8suzwxU4QNs1dfnh4vJYR3cMb_Yc5MgXM");'></div>
+<div class="flex flex-col">
+<h1 class="text-text-light dark:text-text-dark text-base font-bold leading-normal">StudentlyAI</h1>
+<p class="text-text-light/60 dark:text-text-dark/60 text-sm font-normal leading-normal">Your academic assistant</p>
+</div>
+</div>
+<nav class="flex flex-col gap-2">
+<a class="flex items-center gap-3 rounded-full bg-accent-light dark:bg-accent-dark px-3 py-2 text-primary" href="#">
+<span class="material-symbols-outlined !text-2xl" style="font-variation-settings: 'FILL' 1;">add_comment</span>
+<p class="text-sm font-medium leading-normal">New chat</p>
+</a>
+<a class="flex items-center gap-3 rounded-full px-3 py-2 text-text-light dark:text-text-dark hover:bg-accent-light dark:hover:bg-accent-dark transition-colors duration-200" href="#">
+<span class="material-symbols-outlined !text-2xl">history</span>
+<p class="text-sm font-medium leading-normal">History</p>
+</a>
+<a class="flex items-center gap-3 rounded-full px-3 py-2 text-text-light dark:text-text-dark hover:bg-accent-light dark:hover:bg-accent-dark transition-colors duration-200" href="#">
+<span class="material-symbols-outlined !text-2xl">settings</span>
+<p class="text-sm font-medium leading-normal">Settings</p>
+</a>
+</nav>
+</div>
+<div class="flex flex-col gap-4">
+<button class="flex w-full cursor-pointer items-center justify-center overflow-hidden rounded-full h-10 px-4 bg-primary text-background-dark text-sm font-bold leading-normal tracking-[0.015em]">
+<span class="truncate">Upgrade to Pro</span>
+</button>
+<a class="flex items-center gap-3 rounded-full px-3 py-2 text-text-light dark:text-text-dark hover:bg-accent-light dark:hover:bg-accent-dark transition-colors duration-200" href="#">
+<span class="material-symbols-outlined !text-2xl">account_circle</span>
+<p class="text-sm font-medium leading-normal">My Account</p>
+</a>
+</div>
+</aside>
+<!-- Main Chat Area -->
+<main class="flex flex-1 flex-col">
+<header class="flex h-16 items-center border-b border-border-light dark:border-border-dark px-6">
+<h2 class="text-lg font-semibold text-text-light dark:text-text-dark">New Chat</h2>
+</header>
+<div class="flex flex-1 flex-col overflow-y-auto p-6">
+<div class="flex flex-col gap-8">
+<!-- AI Welcome Message -->
+<div class="flex gap-4">
+<div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-10 shrink-0" data-alt="StudentlyAI logo abstract graphic" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuCZvMq3Xoj2KoPy_luua6fqWBRqN53npl7nYXhdY2HTE-YOhxoHI4854scde-QcXFuj9_2bpNRr3xDK3GHsq9iq7FPdyPp8C7dbuyxX7aTc39kGGJE1s1-va0QBgwqAe1rVGZkEBhmJUDlJ6akEbyNpUq0SZzmm4lKATvlNQb_PKZ7USlfkWC67AKF3ya09k8Op1i8W8dGJE06oaFGr4Gl9PXn7E8fFGLiFEvP-Mmea7nY1_AqVjlEu8c9MrdITAvmTJ0TInaVSHsth");'></div>
+<div class="flex flex-1 flex-col items-start gap-2">
+<div class="flex flex-col gap-1">
+<div class="flex flex-wrap items-center gap-3">
+<p class="text-text-light dark:text-text-dark text-base font-bold leading-tight">StudentlyAI</p>
+</div>
+<p class="text-text-light dark:text-text-dark text-base font-normal leading-normal">Hello! How can I assist you with your studies today? You can ask me anything or type '/' to see a list of available tools.</p>
+</div>
+</div>
+</div>
+<!-- User Message -->
+<div class="flex gap-4">
+<div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-10 shrink-0" data-alt="User avatar with a gradient" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuA1HawS6P-4sJ_93Ghx7cC890F8tLqURc5fgwnCKKYZiLzWU9IXIUvF49jO-T4GakNwOJjCKwYVD7q4zGdS_bi_5P08fw7Y5y-vX-dKMU59mxcxYtuASrwcxPm0rJooVXIkXRqFf3rHS8XN5qa-jNCYncEGC-4ZnKnXVbUmFGn_hHe3193lwRWeSjvgkyhNdqkirZ0mwXbtwwnDZGxzWLXXsoEugvzjKsbmT-MA20rqbIs16gNpNVvxtUK6nWB6NtTtWqVHZdqNqtGT");'></div>
+<div class="flex flex-1 flex-col items-start gap-2">
+<div class="flex flex-col gap-1">
+<div class="flex flex-wrap items-center gap-3">
+<p class="text-text-light dark:text-text-dark text-base font-bold leading-tight">You</p>
+</div>
+<p class="text-text-light dark:text-text-dark text-base font-normal leading-normal">Can you help me find sources for my essay on the Roman Empire?</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Chat Input and Slash Command Panel -->
+<div class="px-6 pb-6 pt-4">
+<div class="mx-auto w-full max-w-3xl">
+<!-- Slash Command Panel -->
+<div class="mb-2 rounded-lg border border-border-light dark:border-border-dark bg-background-light dark:bg-background-dark shadow-lg overflow-hidden">
+<div class="flex flex-col p-2 gap-2 max-h-[45vh] overflow-y-auto">
+<!-- Accordion for Research Tools -->
+<details class="flex flex-col rounded-lg bg-accent-light dark:bg-accent-dark px-4 py-1 group" open="">
+<summary class="flex cursor-pointer list-none items-center justify-between gap-6 py-2">
+<p class="text-text-light dark:text-text-dark text-sm font-medium leading-normal">Research tools</p>
+<span class="material-symbols-outlined text-text-light/80 dark:text-text-dark/80 group-open:rotate-180 transition-transform duration-200">expand_more</span>
+</summary>
+<div class="flex flex-col gap-1 pb-2">
+<div class="flex items-center gap-4 hover:bg-primary/10 dark:hover:bg-primary/20 rounded-md px-2 min-h-[64px] py-1 cursor-pointer">
+<div class="flex items-center justify-center rounded-lg bg-primary/20 dark:bg-primary/30 shrink-0 size-10 text-primary">
+<span class="material-symbols-outlined">search</span>
+</div>
+<div class="flex flex-col justify-center">
+<p class="text-text-light dark:text-text-dark text-base font-medium leading-normal line-clamp-1">/research</p>
+<p class="text-text-light/60 dark:text-text-dark/60 text-sm font-normal leading-normal line-clamp-2">Find academic papers on a topic</p>
+</div>
+</div>
+<div class="flex items-center gap-4 hover:bg-primary/10 dark:hover:bg-primary/20 rounded-md px-2 min-h-[64px] py-1 cursor-pointer">
+<div class="flex items-center justify-center rounded-lg bg-primary/20 dark:bg-primary/30 shrink-0 size-10 text-primary">
+<span class="material-symbols-outlined">travel_explore</span>
+</div>
+<div class="flex flex-col justify-center">
+<p class="text-text-light dark:text-text-dark text-base font-medium leading-normal line-clamp-1">/deepsearch</p>
+<p class="text-text-light/60 dark:text-text-dark/60 text-sm font-normal leading-normal line-clamp-2">Perform an in-depth search across databases</p>
+</div>
+</div>
+</div>
+</details>
+<!-- Accordion for Writing Tools -->
+<details class="flex flex-col rounded-lg bg-accent-light dark:bg-accent-dark px-4 py-1 group">
+<summary class="flex cursor-pointer list-none items-center justify-between gap-6 py-2">
+<p class="text-text-light dark:text-text-dark text-sm font-medium leading-normal">Writing tools</p>
+<span class="material-symbols-outlined text-text-light/80 dark:text-text-dark/80 group-open:rotate-180 transition-transform duration-200">expand_more</span>
+</summary>
+<p class="text-text-light/60 dark:text-text-dark/60 text-sm font-normal leading-normal pb-2"></p>
+</details>
+<!-- Accordion for STEM Tools -->
+<details class="flex flex-col rounded-lg bg-accent-light dark:bg-accent-dark px-4 py-1 group">
+<summary class="flex cursor-pointer list-none items-center justify-between gap-6 py-2">
+<p class="text-text-light dark:text-text-dark text-sm font-medium leading-normal">STEM tools</p>
+<span class="material-symbols-outlined text-text-light/80 dark:text-text-dark/80 group-open:rotate-180 transition-transform duration-200">expand_more</span>
+</summary>
+<p class="text-text-light/60 dark:text-text-dark/60 text-sm font-normal leading-normal pb-2"></p>
+</details>
+<!-- Accordion for Creativity Tools -->
+<details class="flex flex-col rounded-lg bg-accent-light dark:bg-accent-dark px-4 py-1 group">
+<summary class="flex cursor-pointer list-none items-center justify-between gap-6 py-2">
+<p class="text-text-light dark:text-text-dark text-sm font-medium leading-normal">Creativity tools</p>
+<span class="material-symbols-outlined text-text-light/80 dark:text-text-dark/80 group-open:rotate-180 transition-transform duration-200">expand_more</span>
+</summary>
+<p class="text-text-light/60 dark:text-text-dark/60 text-sm font-normal leading-normal pb-2"></p>
+</details>
+</div>
+</div>
+<!-- Chat Input Bar -->
+<div class="relative">
+<input class="w-full rounded-full border border-border-light dark:border-border-dark bg-accent-light dark:bg-accent-dark py-3 pl-5 pr-14 text-base text-text-light dark:text-text-dark placeholder:text-text-light/50 dark:placeholder:text-text-dark/50 focus:border-primary focus:ring-2 focus:ring-primary/50 outline-none transition-all duration-200" placeholder="Message StudentlyAI, or type '/' for commands..." type="text" value="/"/>
+<button class="absolute inset-y-0 right-0 flex items-center justify-center rounded-full bg-primary text-background-dark size-10 m-1.5 hover:bg-primary/90 transition-colors">
+<span class="material-symbols-outlined">arrow_upward</span>
+</button>
+</div>
+</div>
+</div>
+</main>
+</div>
+</body></html>

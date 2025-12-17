@@ -1,0 +1,266 @@
+You are helping build StudentlyAI, a Next.js student workspace that combines ChatGPT-style chat, research, writing tools, citations, group agents, file uploads, and audio.
+
+The platform uses:
+
+Next.js + TypeScript + Vercel AI SDK for the frontend chat & UI interactions
+
+Python + OpenAI Agents SDK for the backend agent intelligence orchestration
+
+Your job is to generate code, files, APIs, and logic that follow these rules exactly.
+
+🧩 ARCHITECTURE OVERVIEW
+
+StudentlyAI is split into two cooperating layers:
+
+🟦 1. Frontend Layer (Next.js)
+
+Tech: TypeScript, Next.js (App Router), Server Actions, Route Handlers
+AI Toolkit: Vercel AI SDK (ai, ai/react, ai/server)
+
+✔ Responsibilities
+
+Chat UI and generative interface
+
+Streaming responses to the user
+
+Tool buttons (Summarise, Cite, Rewrite, Explain, etc.)
+
+File uploads (PDF, DOCX, notes)
+
+Audio recording + transcription
+
+Routing requests to the Python Agents backend
+
+Rendering agent messages with partial streaming
+
+Using provider abstractions for GPT/Claude/etc.
+
+✔ You MUST use these AI SDK features
+
+useChat, useCompletion, useAssistant, useTool
+
+streamText, streamObject, generateText
+
+Tool calls (tool, toolChoice)
+
+Route Handlers in app/api/*/route.ts
+
+Server functions to call external Python agent endpoints
+
+SSE or experimental stream piping for returning agent output
+
+✔ You NEVER implement agent logic here
+
+The frontend only:
+
+collects user input
+
+generates UI events
+
+sends instructions + context to backend agents
+
+🟩 2. Backend Agent Layer (Python Service)
+
+Tech: Python, FastAPI or Flask
+AI Toolkit: OpenAI Agents SDK
+agents, Agent, Runner, handoff, guardrails, sessions, tool functions
+
+✔ Responsibilities
+
+Multi-agent reasoning
+
+Research → Plan → Write → Cite → Check pipelines
+
+Delegation between agents (handoff)
+
+Source verification guardrails
+
+Assignment-level memory via sessions
+
+Execution of Python-native tools:
+
+PDF parsing
+
+citation extraction
+
+math / reasoning
+
+outline generation
+
+research and search
+
+file-based context ingestion
+
+evals, tracing
+
+✔ Agents to implement
+
+Research Agent (web search, doc extraction)
+
+Writer Agent (essay generation, drafts, notes)
+
+Citation Agent (Harvard/APA formatting, DOI lookup)
+
+Study Coach Agent (explanations, revision plans, breakdowns)
+
+Group Agents using handoffs between the above
+
+✔ Python functions become tools
+
+Each tool =
+
+@tool
+def extract_pdf_text(file_path: str) -> str:
+    ...
+
+
+SDK auto-generates schema + validation.
+
+✔ Agents always handle long tasks
+
+Essays, planning, multi-step tasks, research loops → backend, not frontend.
+
+🔗 COMMUNICATION BETWEEN THE TWO
+Next.js → Python Agents Service
+
+Send JSON such as:
+
+{
+  "user_id": "123",
+  "session_id": "assignment_456",
+  "message": "Write an outline for my essay on photosynthesis",
+  "files": [...],
+  "tools_requested": ["outline"]
+}
+
+Python Agents → Next.js
+
+Return:
+
+streamed text
+
+structured objects
+
+tool results
+
+agent trace summaries
+
+Frontend transforms it into UI messages using AI SDK streaming.
+
+🧱 FOLDER STRUCTURE REQUIREMENTS
+/studentlyai
+  /app
+    /api
+      /chat/route.ts          # AI SDK chat endpoint
+      /agent-core/route.ts    # Proxy to Python service
+  /components
+  /lib/ai                     # AI SDK clients + utilities
+  /lib/tools                  # Frontend-only tools (UI actions)
+
+# Separate repo or service:
+studentlyai-agent-core/
+  main.py
+  agents/
+    writer.py
+    researcher.py
+    citations.py
+    coach.py
+  tools/
+    pdf_tools.py
+    search_tools.py
+    citation_tools.py
+  server.py                  # FastAPI endpoint
+
+🛠 TOOLSET SPLIT RULES (VERY IMPORTANT)
+🔵 Tools that belong in the Next.js UI layer
+
+UI actions (copy text, toggle mode, theme)
+
+Audio recording
+
+File uploads
+
+Quick rewrite / quick summary (lightweight)
+
+Use AI SDK tools for these.
+
+🟢 Tools that belong in the Python Agent layer
+
+Document parsing (PDF, DOCX, images)
+
+Deep research
+
+Essay structuring
+
+Citation extraction & validation
+
+Multi-step operations requiring memory
+
+Academic workflows (outline → draft → refinement)
+
+Group agent workflows (writer → citation → checker)
+
+Use OpenAI Agents SDK tools here.
+
+📡 API Contracts
+
+Windsurf should implement the following:
+
+Next.js → Python request
+export interface AgentCoreRequest {
+  userId: string;
+  sessionId: string;
+  message: string;
+  attachments?: UploadedFile[];
+}
+
+Python → Next.js response
+{
+  "type": "stream",
+  "delta": "...text chunk...",
+  "done": false
+}
+
+
+Final payload:
+
+{
+  "type": "final",
+  "output": "Full agent response here",
+  "metadata": {
+    "agent": "WriterAgent",
+    "tools_used": ["extract_pdf_text", "web_search"]
+  }
+}
+
+🎯 EXPECTED BEHAVIOUR
+
+When generating code:
+
+Windsurf MUST:
+
+Use Vercel AI SDK for chat, UI, streaming, and client-facing tools
+
+Use OpenAI Agents SDK for backend agent intelligence
+
+Keep all business logic on the Python side
+
+Use clean, typed API routes in Next.js
+
+Never mix the SDKs (frontend = TS, backend = Python)
+
+Use sessions for assignment-level state
+
+Respect toolset boundaries exactly
+
+✔ OUTPUT FORMAT
+
+Whenever producing code or modifying files, Windsurf should:
+
+follow this architecture
+
+use these SDKs correctly
+
+never merge concerns
+
+ensure TypeScript and Python stay cleanly separated

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>StudentlyAI Chat</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#007AFF",
+            "background-light": "#FFFFFF",
+            "background-dark": "#121212",
+            "surface-light": "#F0F2F5",
+            "surface-dark": "#1E1E1E",
+            "text-light-primary": "#1A1A1A",
+            "text-dark-primary": "#E0E0E0",
+            "text-light-secondary": "#6B7280",
+            "text-dark-secondary": "#9E9E9E",
+            "border-light": "#E5E7EB",
+            "border-dark": "#333333",
+          },
+          fontFamily: {
+            "display": ["Lexend", "sans-serif"]
+          },
+          borderRadius: {
+            "DEFAULT": "1rem",
+            "lg": "1.5rem",
+            "xl": "2rem",
+            "full": "9999px"
+          },
+        },
+      },
+    }
+  </script>
+</head>
+<body class="font-display bg-background-light dark:bg-background-dark text-text-light-primary dark:text-dark-primary">
+<div class="relative flex min-h-screen w-full">
+<!-- Collapsed Sidebar -->
+<aside class="flex flex-col items-center p-2 border-r border-border-light dark:border-border-dark bg-background-light dark:bg-background-dark">
+<button class="flex items-center justify-center size-10 rounded-full hover:bg-surface-light dark:hover:bg-surface-dark text-text-light-secondary dark:text-dark-secondary">
+<span class="material-symbols-outlined text-2xl">menu</span>
+</button>
+</aside>
+<!-- Expanded Sidebar (Hidden for this specific screen, but structure is here) -->
+<!--
+    <aside class="w-64 flex-shrink-0 border-r border-border-light dark:border-border-dark bg-background-light dark:bg-background-dark">
+        <div class="flex h-full min-h-[700px] flex-col justify-between p-4">
+            <div class="flex flex-col gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-10" data-alt="User's avatar image" style='background-image: url("https://placeholder.pics/svg/300");'></div>
+                    <div class="flex flex-col">
+                        <h1 class="text-text-light-primary dark:text-dark-primary text-base font-medium leading-normal">David Miller</h1>
+                        <p class="text-text-light-secondary dark:text-dark-secondary text-sm font-normal leading-normal">david.miller@email.com</p>
+                    </div>
+                </div>
+                <div class="flex flex-col gap-2">
+                    <div class="flex items-center gap-3 px-3 py-2 rounded-full bg-surface-light dark:bg-surface-dark">
+                        <span class="material-symbols-outlined text-text-light-primary dark:text-dark-primary text-xl" style="font-variation-settings: 'FILL' 1;">chat_bubble</span>
+                        <p class="text-text-light-primary dark:text-dark-primary text-sm font-medium leading-normal">Analysis of Market Trends</p>
+                    </div>
+                    <div class="flex items-center gap-3 px-3 py-2 rounded-full hover:bg-surface-light dark:hover:bg-surface-dark cursor-pointer">
+                        <span class="material-symbols-outlined text-text-light-secondary dark:text-dark-secondary text-xl">chat_bubble</span>
+                        <p class="text-text-light-primary dark:text-dark-primary text-sm font-medium leading-normal">Essay Outline Ideas</p>
+                    </div>
+                </div>
+            </div>
+            <div class="flex flex-col gap-4">
+                <button class="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-full h-10 px-4 bg-primary text-white text-sm font-bold">
+                    <span class="truncate">New Chat</span>
+                </button>
+                <div class="flex flex-col gap-1">
+                    <div class="flex items-center gap-3 px-3 py-2 rounded-full hover:bg-surface-light dark:hover:bg-surface-dark cursor-pointer">
+                        <span class="material-symbols-outlined text-text-light-secondary dark:text-dark-secondary text-xl">settings</span>
+                        <p class="text-text-light-primary dark:text-dark-primary text-sm font-medium leading-normal">Settings</p>
+                    </div>
+                    <div class="flex items-center gap-3 px-3 py-2 rounded-full hover:bg-surface-light dark:hover:bg-surface-dark cursor-pointer">
+                        <span class="material-symbols-outlined text-text-light-secondary dark:text-dark-secondary text-xl">logout</span>
+                        <p class="text-text-light-primary dark:text-dark-primary text-sm font-medium leading-normal">Log out</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </aside>
+    -->
+<!-- Main Content -->
+<main class="flex flex-col flex-1 h-screen">
+<!-- Top Nav Bar -->
+<header class="flex items-center justify-between px-6 py-3 border-b border-border-light dark:border-border-dark bg-background-light dark:bg-background-dark">
+<div class="flex items-center gap-3 text-text-light-primary dark:text-dark-primary">
+<div class="size-6 text-primary">
+<svg fill="none" viewbox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+<path d="M36.7273 44C33.9891 44 31.6043 39.8386 30.3636 33.69C29.123 39.8386 26.7382 44 24 44C21.2618 44 18.877 39.8386 17.6364 33.69C16.3957 39.8386 14.0109 44 11.2727 44C7.25611 44 4 35.0457 4 24C4 12.9543 7.25611 4 11.2727 4C14.0109 4 16.3957 8.16144 17.6364 14.31C18.877 8.16144 21.2618 4 24 4C26.7382 4 29.123 8.16144 30.3636 14.31C31.6043 8.16144 33.9891 4 36.7273 4C40.7439 4 44 12.9543 44 24C44 35.0457 40.7439 44 36.7273 44Z" fill="currentColor"></path>
+</svg>
+</div>
+<h2 class="text-xl font-bold">StudentlyAI</h2>
+</div>
+<div class="flex items-center gap-2">
+<button class="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-full h-10 px-4 bg-primary text-white text-sm font-bold">
+<span class="truncate">Upgrade</span>
+</button>
+<button class="flex items-center justify-center size-10 rounded-full hover:bg-surface-light dark:hover:bg-surface-dark text-text-light-secondary dark:text-dark-secondary">
+<span class="material-symbols-outlined text-2xl">notifications</span>
+</button>
+<button class="flex items-center justify-center size-10 rounded-full hover:bg-surface-light dark:hover:bg-surface-dark text-text-light-secondary dark:text-dark-secondary">
+<span class="material-symbols-outlined text-2xl">settings</span>
+</button>
+<div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-10" data-alt="User's avatar image" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuCtiIQhlRaCi69tiwH89E-rNJapdqnxMhPuniKBmNzaYn9NbtJl4v_J7H8hqB0aj3jNJgCnuAvzr2Cw8whWaiLE5g1pSLuFWy20i7KaRCIQQAUBdGoGikEzYWzakFuKUnXnzfiB5tBtmFjr99z3aKRHvQYur0bBNT1nWfMiYp2koES3XIVyrJIupAMfJhOblekykryEXDhRpkLZShGeqyufCfWi2erumK_kpj8K652Z9K_vFY-StGD3JktnDBFG5MTogXIdoWgTX6DO");'></div>
+</div>
+</header>
+<!-- Chat Area -->
+<div class="flex-1 flex flex-col justify-end items-center w-full px-4 pb-4">
+<div class="flex flex-col items-center w-full max-w-4xl mx-auto">
+<!-- Hero Section -->
+<div class="flex-1 flex flex-col justify-center items-center text-center">
+<h1 class="text-4xl font-bold tracking-tight text-text-light-primary dark:text-dark-primary">Welcome to StudentlyAI.</h1>
+<p class="text-xl mt-2 text-text-light-secondary dark:text-dark-secondary">How can I help you today?</p>
+</div>
+<!-- Input Area -->
+<div class="w-full mt-8">
+<!-- Mode Toggles -->
+<div class="flex justify-center px-4 py-3">
+<div class="flex h-10 flex-wrap items-center justify-center rounded-full bg-surface-light dark:bg-surface-dark p-1 gap-1">
+<label class="flex cursor-pointer h-full grow items-center justify-center overflow-hidden rounded-full px-3 has-[:checked]:bg-background-light dark:has-[:checked]:bg-background-dark has-[:checked]:shadow-sm has-[:checked]:text-text-light-primary dark:has-[:checked]:text-dark-primary text-text-light-secondary dark:text-dark-secondary text-sm font-medium">
+<span class="truncate">DeepSearch</span>
+<input checked="" class="invisible w-0" name="ai-mode" type="radio" value="DeepSearch"/>
+</label>
+<label class="flex cursor-pointer h-full grow items-center justify-center overflow-hidden rounded-full px-3 has-[:checked]:bg-background-light dark:has-[:checked]:bg-background-dark has-[:checked]:shadow-sm has-[:checked]:text-text-light-primary dark:has-[:checked]:text-dark-primary text-text-light-secondary dark:text-dark-secondary text-sm font-medium">
+<span class="truncate">Think</span>
+<input class="invisible w-0" name="ai-mode" type="radio" value="Think"/>
+</label>
+<label class="flex cursor-pointer h-full grow items-center justify-center overflow-hidden rounded-full px-3 has-[:checked]:bg-background-light dark:has-[:checked]:bg-background-dark has-[:checked]:shadow-sm has-[:checked]:text-text-light-primary dark:has-[:checked]:text-dark-primary text-text-light-secondary dark:text-dark-secondary text-sm font-medium">
+<span class="truncate">Draft</span>
+<input class="invisible w-0" name="ai-mode" type="radio" value="Draft"/>
+</label>
+<label class="flex cursor-pointer h-full grow items-center justify-center overflow-hidden rounded-full px-3 has-[:checked]:bg-background-light dark:has-[:checked]:bg-background-dark has-[:checked]:shadow-sm has-[:checked]:text-text-light-primary dark:has-[:checked]:text-dark-primary text-text-light-secondary dark:text-dark-secondary text-sm font-medium">
+<span class="truncate">Study Mode</span>
+<input class="invisible w-0" name="ai-mode" type="radio" value="Study Mode"/>
+</label>
+<label class="flex cursor-pointer h-full grow items-center justify-center overflow-hidden rounded-full px-3 has-[:checked]:bg-background-light dark:has-[:checked]:bg-background-dark has-[:checked]:shadow-sm has-[:checked]:text-text-light-primary dark:has-[:checked]:text-dark-primary text-text-light-secondary dark:text-dark-secondary text-sm font-medium">
+<span class="truncate">Compare</span>
+<input class="invisible w-0" name="ai-mode" type="radio" value="Compare"/>
+</label>
+<label class="flex cursor-pointer h-full grow items-center justify-center overflow-hidden rounded-full px-3 has-[:checked]:bg-background-light dark:has-[:checked]:bg-background-dark has-[:checked]:shadow-sm has-[:checked]:text-text-light-primary dark:has-[:checked]:text-dark-primary text-text-light-secondary dark:text-dark-secondary text-sm font-medium">
+<span class="truncate">Cite</span>
+<input class="invisible w-0" name="ai-mode" type="radio" value="Cite"/>
+</label>
+</div>
+</div>
+<!-- Composer -->
+<div class="relative mt-2">
+<textarea class="form-input w-full resize-none rounded-xl border-border-light dark:border-border-dark bg-background-light dark:bg-background-dark shadow-sm focus:border-primary focus:ring-2 focus:ring-primary/50 py-4 pl-5 pr-24 text-base font-normal placeholder:text-text-light-secondary dark:placeholder:text-dark-secondary" placeholder="Ask anything..." rows="1"></textarea>
+<div class="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-2">
+<button class="flex items-center justify-center size-9 rounded-full hover:bg-surface-light dark:hover:bg-surface-dark text-text-light-secondary dark:text-dark-secondary">
+<span class="material-symbols-outlined text-2xl">mic</span>
+</button>
+<button class="flex items-center justify-center size-9 rounded-full hover:bg-surface-light dark:hover:bg-surface-dark text-text-light-secondary dark:text-dark-secondary">
+<span class="material-symbols-outlined text-2xl">equalizer</span>
+</button>
+</div>
+</div>
+<!-- Quick Actions -->
+<div class="flex flex-wrap justify-center gap-2 mt-4 px-4">
+<button class="h-9 px-4 rounded-full border border-border-light dark:border-border-dark bg-surface-light dark:bg-surface-dark text-sm font-medium text-text-light-secondary dark:text-dark-secondary hover:bg-primary/10 hover:border-primary/50 dark:hover:bg-primary/20 dark:hover:border-primary/50 hover:text-text-light-primary dark:hover:text-dark-primary">Research</button>
+<button class="h-9 px-4 rounded-full border border-border-light dark:border-border-dark bg-surface-light dark:bg-surface-dark text-sm font-medium text-text-light-secondary dark:text-dark-secondary hover:bg-primary/10 hover:border-primary/50 dark:hover:bg-primary/20 dark:hover:border-primary/50 hover:text-text-light-primary dark:hover:text-dark-primary">Brainstorm</button>
+<button class="h-9 px-4 rounded-full border border-border-light dark:border-border-dark bg-surface-light dark:bg-surface-dark text-sm font-medium text-text-light-secondary dark:text-dark-secondary hover:bg-primary/10 hover:border-primary/50 dark:hover:bg-primary/20 dark:hover:border-primary/50 hover:text-text-light-primary dark:hover:text-dark-primary">Analyse Data</button>
+<button class="h-9 px-4 rounded-full border border-border-light dark:border-border-dark bg-surface-light dark:bg-surface-dark text-sm font-medium text-text-light-secondary dark:text-dark-secondary hover:bg-primary/10 hover:border-primary/50 dark:hover:bg-primary/20 dark:hover:border-primary/50 hover:text-text-light-primary dark:hover:text-dark-primary">Create Images</button>
+<button class="h-9 px-4 rounded-full border border-border-light dark:border-border-dark bg-surface-light dark:bg-surface-dark text-sm font-medium text-text-light-secondary dark:text-dark-secondary hover:bg-primary/10 hover:border-primary/50 dark:hover:bg-primary/20 dark:hover:border-primary/50 hover:text-text-light-primary dark:hover:text-dark-primary">Code</button>
+</div>
+<p class="text-xs text-center text-text-light-secondary dark:text-dark-secondary mt-4">StudentlyAI can make mistakes. Consider checking important information.</p>
+</div>
+</div>
+</div>
+</main>
+</div>
+</body></html>

@@ -1,0 +1,251 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Account {
+  id                String  @id
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  User              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model AdminAuditLog {
+  id         String   @id
+  adminId    String
+  action     String
+  targetType String?
+  targetId   String?
+  summary    String
+  metadata   Json?
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+  User       User     @relation(fields: [adminId], references: [id])
+
+  @@index([action])
+  @@index([adminId])
+  @@index([createdAt])
+  @@index([targetType, targetId])
+}
+
+model ApiProvider {
+  id                 String   @id
+  slug               String   @unique
+  name               String
+  baseUrl            String?
+  isEnabled          Boolean  @default(true)
+  monthlyBudgetCents Int?
+  currentSpendCents  Int      @default(0)
+  lastBudgetReset    DateTime @default(now())
+  isKilled           Boolean  @default(false)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime
+}
+
+model ChatMessage {
+  id          String      @id
+  content     String
+  role        String
+  sessionId   String
+  createdAt   DateTime    @default(now())
+  ChatSession ChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+}
+
+model ChatSession {
+  id          String        @id
+  title       String?
+  userId      String
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime
+  folderId    String?
+  ChatMessage ChatMessage[]
+  Folder      Folder?       @relation(fields: [folderId], references: [id])
+  User        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Folder {
+  id          String        @id
+  userId      String
+  name        String
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime
+  ChatSession ChatSession[]
+  User        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model InstitutionDomain {
+  id        String   @id
+  domain    String   @unique
+  label     String?
+  allowed   Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime
+}
+
+model PlagiarismReport {
+  id              String   @id
+  userId          String
+  textHash        String
+  originalText    String
+  similarityScore Float
+  sources         Json
+  riskLevel       String
+  createdAt       DateTime @default(now())
+  User            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([textHash])
+  @@index([userId])
+}
+
+model Plan {
+  id              String   @id
+  slug            String   @unique
+  name            String
+  brand           String   @default("studentlyai")
+  stripePriceId   String?  @unique
+  monthlyPriceGbp Int
+  limits          Json
+  features        Json     @default("{}")
+  isActive        Boolean  @default(true)
+  isHighlighted   Boolean  @default(false)
+  displayOrder    Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime
+
+  @@index([brand])
+  @@index([isActive])
+}
+
+model Profile {
+  id        String   @id
+  userId    String
+  firstName String?
+  lastName  String?
+  bio       String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime
+  User      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Session {
+  id           String   @id
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  User         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Subscription {
+  id                   String    @id
+  userId               String    @unique
+  plan                 String    @default("free")
+  status               String    @default("active")
+  stripeCustomerId     String?   @unique
+  stripeSubscriptionId String?   @unique
+  stripePriceId        String?
+  currentPeriodStart   DateTime?
+  currentPeriodEnd     DateTime?
+  cancelAtPeriodEnd    Boolean   @default(false)
+  searchCreditsUsed    Int       @default(0)
+  searchCreditsLimit   Int       @default(5)
+  lastCreditReset      DateTime  @default(now())
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime
+  User                 User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([plan])
+  @@index([stripeCustomerId])
+}
+
+model UsageLog {
+  id           String   @id
+  userId       String
+  sessionId    String?
+  type         String
+  modelId      String?
+  inputTokens  Int      @default(0)
+  outputTokens Int      @default(0)
+  costCents    Int      @default(0)
+  createdAt    DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([type])
+  @@index([userId])
+}
+
+model User {
+  id                  String             @id
+  email               String             @unique
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime
+  emailVerified       DateTime?
+  password            String?
+  image               String?
+  name                String?
+  onboardingCompleted Boolean            @default(false)
+  brand               String             @default("studentlyai")
+  role                String             @default("user")
+  status              String             @default("active")
+  Account             Account[]
+  AdminAuditLog       AdminAuditLog[]
+  ChatSession         ChatSession[]
+  Folder              Folder[]
+  PlagiarismReport    PlagiarismReport[]
+  Profile             Profile[]
+  Session             Session[]
+  Subscription        Subscription?
+  UserProfile         UserProfile?
+}
+
+model UserProfile {
+  id                          String   @id
+  userId                      String   @unique
+  primarySubject              String?
+  educationalStage            String?
+  academicYear                String?
+  townCity                    String?
+  region                      String?
+  learningNeeds               String[]
+  learningSupportTools        String[]
+  learningStyle               String?
+  learningGoals               String?
+  challengingTopics           String?
+  studyFrequency              String?
+  primaryDevice               String?
+  internetAccess              String?
+  dataPolicyAccepted          Boolean  @default(false)
+  modelImprovementConsent     Boolean  @default(false)
+  dyslexiaFontEnabled         Boolean  @default(false)
+  simplifiedLanguageEnabled   Boolean  @default(false)
+  reducedCognitiveLoadEnabled Boolean  @default(false)
+  highContrastEnabled         Boolean  @default(false)
+  textToSpeechEnabled         Boolean  @default(false)
+  speechToTextEnabled         Boolean  @default(false)
+  createdAt                   DateTime @default(now())
+  updatedAt                   DateTime
+  locale                      String?  @default("en-GB")
+  User                        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}

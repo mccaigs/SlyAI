@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>StudentlyAI Group Chat</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+<script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#4A90E2",
+                        "background-light": "#FFFFFF",
+                        "background-dark": "#1a1a1b",
+                        "accent-light": "#F0F2F5",
+                        "accent-dark": "#2d2d2f",
+                        "text-primary-light": "#333333",
+                        "text-primary-dark": "#e5e5e6",
+                        "text-secondary-light": "#6B7280",
+                        "text-secondary-dark": "#9ca3af",
+                    },
+                    fontFamily: {
+                        "display": ["Lexend", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.75rem",
+                        "lg": "1rem",
+                        "xl": "1.5rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+</head>
+<body class="font-display bg-background-light dark:bg-background-dark text-text-primary-light dark:text-text-primary-dark">
+<div class="relative flex h-screen w-full flex-col overflow-hidden">
+<div class="flex h-full flex-1">
+<!-- Side Navigation Bar -->
+<aside class="flex h-full w-64 flex-col border-r border-accent-light dark:border-accent-dark bg-background-light dark:bg-background-dark p-4">
+<div class="flex items-center gap-3 p-2 mb-6">
+<div class="size-8 bg-primary rounded-lg flex items-center justify-center">
+<span class="material-symbols-outlined text-white text-xl">school</span>
+</div>
+<h1 class="text-xl font-bold">StudentlyAI</h1>
+</div>
+<div class="flex flex-col gap-2 flex-grow">
+<a class="flex items-center gap-3 px-3 py-2 rounded-full text-text-primary-light dark:text-text-primary-dark hover:bg-accent-light dark:hover:bg-accent-dark transition-colors duration-200" href="#">
+<span class="material-symbols-outlined text-text-secondary-light dark:text-text-secondary-dark">dashboard</span>
+<p class="text-sm font-medium">Dashboard</p>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-full text-text-primary-light dark:text-text-primary-dark hover:bg-accent-light dark:hover:bg-accent-dark transition-colors duration-200" href="#">
+<span class="material-symbols-outlined text-text-secondary-light dark:text-text-secondary-dark">chat</span>
+<p class="text-sm font-medium">Chats</p>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-full bg-primary/20 text-primary transition-colors duration-200" href="#">
+<span class="material-symbols-outlined">groups</span>
+<p class="text-sm font-bold">Groups</p>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-full text-text-primary-light dark:text-text-primary-dark hover:bg-accent-light dark:hover:bg-accent-dark transition-colors duration-200" href="#">
+<span class="material-symbols-outlined text-text-secondary-light dark:text-text-secondary-dark">book</span>
+<p class="text-sm font-medium">Resources</p>
+</a>
+</div>
+<div class="flex flex-col gap-1">
+<a class="flex items-center gap-3 px-3 py-2 rounded-full text-text-primary-light dark:text-text-primary-dark hover:bg-accent-light dark:hover:bg-accent-dark transition-colors duration-200" href="#">
+<span class="material-symbols-outlined text-text-secondary-light dark:text-text-secondary-dark">settings</span>
+<p class="text-sm font-medium">Settings</p>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-full text-text-primary-light dark:text-text-primary-dark hover:bg-accent-light dark:hover:bg-accent-dark transition-colors duration-200" href="#">
+<span class="material-symbols-outlined text-text-secondary-light dark:text-text-secondary-dark">help_center</span>
+<p class="text-sm font-medium">Help</p>
+</a>
+</div>
+</aside>
+<!-- Main Chat Area -->
+<main class="flex flex-1 flex-col h-screen">
+<!-- Top Navigation Bar -->
+<header class="flex items-center justify-between whitespace-nowrap border-b border-solid border-accent-light dark:border-accent-dark px-6 py-4">
+<div class="flex items-center gap-4">
+<div class="size-9 bg-primary/20 rounded-lg flex items-center justify-center">
+<span class="material-symbols-outlined text-primary text-xl">history_edu</span>
+</div>
+<h2 class="text-lg font-bold leading-tight">Ancient History Study Group</h2>
+</div>
+<div class="flex gap-2">
+<button class="flex h-10 w-10 cursor-pointer items-center justify-center overflow-hidden rounded-full bg-accent-light dark:bg-accent-dark hover:bg-primary/20 dark:hover:bg-primary/30 text-text-secondary-light dark:text-text-secondary-dark hover:text-primary transition-colors duration-200">
+<span class="material-symbols-outlined text-xl">call</span>
+</button>
+<button class="flex h-10 w-10 cursor-pointer items-center justify-center overflow-hidden rounded-full bg-primary text-white transition-colors duration-200">
+<span class="material-symbols-outlined text-xl">group</span>
+</button>
+</div>
+</header>
+<!-- Chat History -->
+<div class="flex-1 overflow-y-auto p-6 space-y-6">
+<div class="flex items-end gap-3">
+<div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full w-10 h-10 shrink-0" data-alt="StudentlyAI logo avatar" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuAuMe1pWq_nPa2Zv6DL0ri5N8gC-TBjEII2ml1c4O8SpPO8OIoNWTd8fQlHtDCexbg81Zm8t05P4vTNuCmrO_zXTf-KLRPlesjv3UfibLl3AzmdKMgKd2ojATFDAXqsEZIk-NHkl31mKRnNuAY4Ufcn5gWAt2Xx9xI8Uh_bq1Y66qgx-E8uw_So_EIHuFk0De_WYJZAdMhrMvyRr5cFuM28eHQZrndPS-i4ddFUWXaKbSfL6zX7Vjt71ClOPIUxnSTqt4PFxdF0xz11");'></div>
+<div class="flex flex-1 flex-col gap-1 items-start">
+<p class="text-text-secondary-light dark:text-text-secondary-dark text-[13px] font-medium leading-normal">StudentlyAI</p>
+<p class="text-base font-normal leading-relaxed flex max-w-xl rounded-lg rounded-bl-none px-4 py-3 bg-accent-light dark:bg-accent-dark text-text-primary-light dark:text-text-primary-dark">
+                                Welcome to the study group! How can I help you prepare for your upcoming exam on the Roman Empire?
+                            </p>
+</div>
+</div>
+<div class="flex items-end gap-3 justify-end">
+<div class="flex flex-1 flex-col gap-1 items-end">
+<p class="text-text-secondary-light dark:text-text-secondary-dark text-[13px] font-medium leading-normal">Alex Johnson</p>
+<p class="text-base font-normal leading-relaxed flex max-w-xl rounded-lg rounded-br-none px-4 py-3 bg-primary text-white">
+                                Can you summarize the key factors that led to the fall of the Western Roman Empire?
+                            </p>
+</div>
+<div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full w-10 h-10 shrink-0" data-alt="Avatar of Alex Johnson" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuC6YRvJZ4IPqTj4jbKSZjOjD9C4Vh4pX8FE3JVShcELCy6p_gqzkITFjM93Q_Gly6v5th0XpDlHFVsFkJ57XPeIdwMZywhGHzNChjnnByAK8GoDAc2-Betd7dIBJ3Pvn3kixQMc_TdOQs9XzKqM0V8lOZwjdNwQoyagpPg5uy5wdS36K8rICc8bUW6ZyuZ_3yHph_5oKSojgMPHfMqZw_Wq1IAvoCtkEBB1FL8LlzqG0nlsGcp7YAOH49EaqwrXB5seSrumvvIb6ReO");'></div>
+</div>
+<div class="text-center my-4">
+<span class="text-xs text-text-secondary-light dark:text-text-secondary-dark bg-accent-light dark:bg-accent-dark px-3 py-1 rounded-full">Jane Doe has joined the group</span>
+</div>
+<div class="flex items-end gap-3">
+<div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full w-10 h-10 shrink-0" data-alt="Avatar of Maria Garcia" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuDsqRCRU33HrwGIid-aBYVPNS0sB7nQqDmTbEg5HAgigtkublRQP4DsXQsuItkzQeILJukxTmeB8Ouf2zu6C_g4NQ86nG94LrPWKm4QgFyiqAEY67e5PUD4QNZxwjmhUX5JULmq3ui1Ds1oeVGlOAT5VJXHImI1Da4kYnFZDEBU14Oe9nYaFI7525W496S_Aq9phEUrMNjs8xWlIl0Cbcdv8hMf5sc529qWtesEDST7-CHXKEynNW2-PAgX0qFI1yP342rZ14Q8E97h");'></div>
+<div class="flex flex-1 flex-col gap-2 items-start">
+<p class="text-text-secondary-light dark:text-text-secondary-dark text-[13px] font-medium leading-normal">Maria Garcia</p>
+<p class="text-base font-normal leading-relaxed flex max-w-xl rounded-lg rounded-bl-none px-4 py-3 bg-accent-light dark:bg-accent-dark text-text-primary-light dark:text-text-primary-dark">
+                                Also, I found this article. Does it seem like a reliable source?
+                            </p>
+<div class="flex max-w-sm w-full items-center gap-3 rounded-lg border border-gray-200 dark:border-gray-700 bg-background-light dark:bg-accent-dark/50 p-3 hover:bg-gray-50 dark:hover:bg-accent-dark/80 cursor-pointer">
+<div class="bg-center bg-no-repeat aspect-square bg-cover rounded-md size-12" data-alt="Thumbnail of a historical article" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuCeRmYZvIrbPbqAXjGR9SnQRHJVgiz3Kjci32yOWoryWjgYuBA9jL8B3S2U1X1JfisxDYMv-TaTuqdx_aW07pKJ36xzuN6G9tbkbJS9_5Gb6dHmAgAlUINe_wypwaQ2qxWkBn2BtGTuz3vokIyXuPhqc73D6P9SvRo0nzjxSgvOnU9T2fYmVN0EGuFgLGd8tPN4fky4qaaG76lxkVLkGwirbDhTAJtrUbDlemnc4qKYJKMBKLHL9sQ03Fh5GEpvTwn6XPHCAO9OP-Fc");'></div>
+<p class="text-sm font-medium leading-normal line-clamp-2 flex-1 text-text-primary-light dark:text-text-primary-dark">The Complex Fall of the Roman Empire | History Today</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Chat Input -->
+<div class="p-6 pt-2">
+<div class="relative">
+<textarea class="w-full resize-none rounded-lg border-0 bg-accent-light dark:bg-accent-dark p-4 pr-24 text-sm placeholder:text-text-secondary-light dark:placeholder:text-text-secondary-dark focus:ring-2 focus:ring-primary" placeholder="Ask a question or type a message..." rows="1"></textarea>
+<div class="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1">
+<button class="flex h-9 w-9 cursor-pointer items-center justify-center overflow-hidden rounded-full hover:bg-gray-200 dark:hover:bg-gray-600 text-text-secondary-light dark:text-text-secondary-dark transition-colors duration-200">
+<span class="material-symbols-outlined text-xl">attach_file</span>
+</button>
+<button class="flex h-9 w-9 cursor-pointer items-center justify-center overflow-hidden rounded-full bg-primary text-white transition-colors duration-200 hover:bg-primary/90">
+<span class="material-symbols-outlined text-xl">send</span>
+</button>
+</div>
+</div>
+</div>
+</main>
+<!-- Right Sidebar -->
+<aside class="flex h-full w-80 flex-col border-l border-accent-light dark:border-accent-dark bg-background-light dark:bg-background-dark p-6">
+<h3 class="text-lg font-bold mb-6">Group Details</h3>
+<div class="mb-6">
+<div class="flex justify-between items-center mb-3">
+<h4 class="text-sm font-semibold text-text-secondary-light dark:text-text-secondary-dark">PARTICIPANTS (4)</h4>
+</div>
+<div class="space-y-3">
+<div class="flex items-center gap-3">
+<div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-10" data-alt="Avatar of Alex Johnson" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuATDNyLDdFFnCdSD_6BvTLQU3FcshdDymIFuYKaXmj8WY7Wy2f9J-nc1L0YSPkdfjWEK0t-Ph-G8IHCXDAEzo5PnNsDs_WWiwy6Yd5aDGMouCnU69ZHhUTEFAAB9Y3t4Vym67QXyYuWzuRelSGwus-D4FCgGG1dTAd9AWiQJN2g4-8D0g41ZMLlaRkkLjfnV7xJ0hwRNz3DS8tby3jqxvUG_Cr449kFpod_bkpq8TAh5ubQna_woTH5nzYMYb2uCmZLp9LFi35lMyEk");'></div>
+<p class="text-sm font-medium">Alex Johnson</p>
+</div>
+<div class="flex items-center gap-3">
+<div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-10" data-alt="Avatar of Maria Garcia" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuBAqJZTJG5Bdp7xirPG_jOLyGBmUgLuzOlYCAlG40dxesqSYJOFv_MPDkb3EPyS3gqkiTg0A3DYqakRm2_--zl_alA5K8n8rKppW19RKvXGya3-1Z-POJSGVipjLQxcw9CE_omSgws4klB0Pxc4TYkk7IzPNBP_aNn9snjSVcoZM7F800BVz_Jx8IY35m5i9pxXKdBqaWpwAKVpUYM0TSE9-tPZMX2uduUbHMjSDooDHpXfH4zHvEfwVWo7h9c_a5n2hjviIZ7VO5Kw");'></div>
+<p class="text-sm font-medium">Maria Garcia</p>
+</div>
+<div class="flex items-center gap-3">
+<div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-10" data-alt="Avatar of Jane Doe" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuBxTn-ZIu7fGYWg1GXtgBgUjVQk-qlAz0R5c7ac1dt5KMgi5MK_Wn0j3XEQGOWRCkpV2ZCoa1giiJZzAielr2s68LgJ1H0tLoLKkTznc8StIt-pDHqa0wHiZqRugLl42Jl2JZyAgxjyiYZD4DM_T8hb5oUEA2AGjfjG3lcCEu4sQaYPBjePigOLmVToUXe-DY6N7A4KWcL7KyvzfYmCeWrZB0hjj90qTUvyti-9qA5M1VL5JdVUxm2dxpmw5B9i0KDPcJr73tnpozQu");'></div>
+<p class="text-sm font-medium">Jane Doe</p>
+</div>
+<div class="flex items-center gap-3">
+<div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-10" data-alt="StudentlyAI logo avatar" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuDabOODcM6FYi7OTTqu01jWnKVCaYcD43lNzXgAZC8a70sDglB5KWj6_zEwaZl0QlWyj1ti258MXJBNxvkcY-ncAE6mmYjlEf1O_QWhoAgBWX9Jp-R9QxmwRWkd3b6GHdbBPzdfJyJVghg41TBdRqGHwxZ5TPYeP6EJXFNQk_MmzVJluQvn8mBdJR6szsizfszXW7gS1mPKFnpgFl6k3aYa6piszzq76xae3M0hqFOFq4Vo8vwm7JlPh9XDmkK-6ZnmS3WZv8ohHAQ4");'></div>
+<p class="text-sm font-medium">StudentlyAI</p>
+</div>
+</div>
+</div>
+<div class="mb-6">
+<h4 class="text-sm font-semibold text-text-secondary-light dark:text-text-secondary-dark mb-3">VOICE MODE</h4>
+<button class="w-full flex items-center justify-between rounded-lg p-3 bg-accent-light dark:bg-accent-dark hover:bg-gray-200 dark:hover:bg-gray-700/60 transition-colors">
+<span class="text-sm font-medium">Join Voice Chat</span>
+<span class="material-symbols-outlined text-primary text-xl">keyboard_voice</span>
+</button>
+</div>
+<div>
+<div class="flex justify-between items-center mb-3">
+<h4 class="text-sm font-semibold text-text-secondary-light dark:text-text-secondary-dark">SHARED FILES</h4>
+<span class="material-symbols-outlined text-xl text-text-secondary-light dark:text-text-secondary-dark cursor-pointer">expand_more</span>
+</div>
+<div class="space-y-2">
+<a class="flex items-center gap-3 p-2 rounded-lg hover:bg-accent-light dark:hover:bg-accent-dark transition-colors" href="#">
+<div class="flex-shrink-0 size-9 rounded-lg bg-red-100 dark:bg-red-900/50 text-red-600 dark:text-red-400 flex items-center justify-center">
+<span class="material-symbols-outlined text-xl">picture_as_pdf</span>
+</div>
+<div class="flex-1 min-w-0">
+<p class="text-sm font-medium truncate">Lecture_Notes_Week4.pdf</p>
+<p class="text-xs text-text-secondary-light dark:text-text-secondary-dark">2.1 MB</p>
+</div>
+</a>
+<a class="flex items-center gap-3 p-2 rounded-lg hover:bg-accent-light dark:hover:bg-accent-dark transition-colors" href="#">
+<div class="flex-shrink-0 size-9 rounded-lg bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+<span class="material-symbols-outlined text-xl">description</span>
+</div>
+<div class="flex-1 min-w-0">
+<p class="text-sm font-medium truncate">Lab_Report_Draft.docx</p>
+<p class="text-xs text-text-secondary-light dark:text-text-secondary-dark">876 KB</p>
+</div>
+</a>
+</div>
+</div>
+</aside>
+</div>
+</div>
+</body></html>

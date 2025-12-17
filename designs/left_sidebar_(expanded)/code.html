@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>StudentlyAI Sidebar</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "primary": "#ec7f13",
+              "background-light": "#f8f7f6",
+              "background-dark": "#221910",
+            },
+            fontFamily: {
+              "display": ["Lexend", "sans-serif"]
+            },
+            borderRadius: {"DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+      .material-symbols-outlined {
+        font-variation-settings:
+        'FILL' 0,
+        'wght' 400,
+        'GRAD' 0,
+        'opsz' 24
+      }
+    </style>
+</head>
+<body class="font-display bg-background-light dark:bg-background-dark">
+<div class="relative flex h-auto min-h-screen w-full flex-col group/design-root overflow-x-hidden">
+<div class="layout-container flex h-full grow flex-col">
+<div class="flex flex-1 justify-start">
+<div class="layout-content-container flex flex-col w-full max-w-xs flex-1 bg-white dark:bg-[#1C160F] border-r border-gray-200 dark:border-[#2A2218]">
+<div class="flex h-full min-h-[700px] flex-col justify-between p-4">
+<div class="flex flex-col gap-4">
+<!-- Header Section -->
+<div class="flex items-center gap-3 px-2 py-2">
+<div class="bg-primary rounded-lg p-1.5 flex items-center justify-center">
+<span class="material-symbols-outlined text-white" style="font-size: 24px;">school</span>
+</div>
+<div class="flex flex-col">
+<h1 class="text-gray-900 dark:text-gray-100 text-base font-semibold leading-normal">StudentlyAI</h1>
+</div>
+</div>
+<!-- Primary Actions -->
+<div class="flex flex-col gap-3 px-1">
+<button class="flex w-full cursor-pointer items-center justify-center overflow-hidden rounded-full h-10 px-4 bg-primary/10 text-primary text-sm font-medium leading-normal tracking-[0.015em] hover:bg-primary/20 transition-colors">
+<span class="truncate">New chat</span>
+</button>
+<label class="flex flex-col min-w-40 h-10 w-full">
+<div class="flex w-full flex-1 items-stretch rounded-lg h-full">
+<div class="text-gray-500 dark:text-gray-400 flex border-none bg-gray-100 dark:bg-[#2A2218] items-center justify-center pl-3 rounded-l-lg border-r-0">
+<span class="material-symbols-outlined" style="font-size: 20px;">search</span>
+</div>
+<input class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-lg text-gray-900 dark:text-gray-200 focus:outline-0 focus:ring-0 border-none bg-gray-100 dark:bg-[#2A2218] focus:border-none h-full placeholder:text-gray-500 dark:placeholder:text-gray-400 px-4 rounded-l-none border-l-0 pl-2 text-sm font-normal leading-normal" placeholder="Search chats, folders..." value=""/>
+</div>
+</label>
+</div>
+<!-- Main Navigation -->
+<div class="flex flex-col gap-1 mt-2">
+<div class="flex items-center gap-3 px-3 py-2 rounded-lg bg-gray-100 dark:bg-[#2A2218]">
+<span class="material-symbols-outlined text-gray-800 dark:text-gray-200" style="font-size: 20px;">home</span>
+<p class="text-gray-800 dark:text-gray-200 text-sm font-medium leading-normal">Home</p>
+</div>
+<div class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-[#2A2218] cursor-pointer">
+<span class="material-symbols-outlined text-gray-600 dark:text-gray-400" style="font-size: 20px;">menu_book</span>
+<p class="text-gray-600 dark:text-gray-400 text-sm font-medium leading-normal">Library</p>
+</div>
+<div class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-[#2A2218] cursor-pointer">
+<span class="material-symbols-outlined text-gray-600 dark:text-gray-400" style="font-size: 20px;">group</span>
+<p class="text-gray-600 dark:text-gray-400 text-sm font-medium leading-normal">Groups</p>
+</div>
+<div class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-[#2A2218] cursor-pointer">
+<span class="material-symbols-outlined text-gray-600 dark:text-gray-400" style="font-size: 20px;">category</span>
+<p class="text-gray-600 dark:text-gray-400 text-sm font-medium leading-normal">Tools &amp; Models</p>
+</div>
+<div class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-[#2A2218] cursor-pointer">
+<span class="material-symbols-outlined text-gray-600 dark:text-gray-400" style="font-size: 20px;">mic</span>
+<p class="text-gray-600 dark:text-gray-400 text-sm font-medium leading-normal">Audio chats</p>
+</div>
+<div class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-[#2A2218] cursor-pointer">
+<span class="material-symbols-outlined text-gray-600 dark:text-gray-400" style="font-size: 20px;">travel_explore</span>
+<p class="text-gray-600 dark:text-gray-400 text-sm font-medium leading-normal">Search mode</p>
+</div>
+</div>
+<!-- Projects / Folders Section -->
+<div class="flex flex-col mt-4">
+<h3 class="text-gray-900 dark:text-gray-100 text-base font-semibold leading-tight tracking-[-0.015em] px-3 pb-2 pt-2">Projects / Folders</h3>
+<div class="flex flex-col px-1">
+<details class="flex flex-col group" open="">
+<summary class="flex cursor-pointer items-center justify-between gap-6 py-2 px-2 rounded-lg hover:bg-gray-100 dark:hover:bg-[#2A2218]">
+<p class="text-gray-800 dark:text-gray-200 text-sm font-medium leading-normal">Assignments</p>
+<span class="material-symbols-outlined text-gray-600 dark:text-gray-400 group-open:rotate-180 transition-transform" style="font-size: 20px;">expand_more</span>
+</summary>
+<div class="pl-4 border-l border-gray-200 dark:border-gray-700 ml-2 mt-1">
+<div class="flex items-center gap-2 py-1.5 px-2 text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 cursor-pointer rounded-md hover:bg-gray-100 dark:hover:bg-[#2A2218]">
+<span class="material-symbols-outlined" style="font-size: 16px;">chat_bubble</span>
+<p class="text-sm font-normal">History Essay Draft</p>
+</div>
+<div class="flex items-center gap-2 py-1.5 px-2 text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 cursor-pointer rounded-md hover:bg-gray-100 dark:hover:bg-[#2A2218]">
+<span class="material-symbols-outlined" style="font-size: 16px;">description</span>
+<p class="text-sm font-normal">Lab Report Notes</p>
+</div>
+</div>
+</details>
+<details class="flex flex-col group">
+<summary class="flex cursor-pointer items-center justify-between gap-6 py-2 px-2 rounded-lg hover:bg-gray-100 dark:hover:bg-[#2A2218]">
+<p class="text-gray-800 dark:text-gray-200 text-sm font-medium leading-normal">Essays</p>
+<span class="material-symbols-outlined text-gray-600 dark:text-gray-400 group-open:rotate-180 transition-transform" style="font-size: 20px;">expand_more</span>
+</summary>
+</details>
+<details class="flex flex-col group">
+<summary class="flex cursor-pointer items-center justify-between gap-6 py-2 px-2 rounded-lg hover:bg-gray-100 dark:hover:bg-[#2A2218]">
+<p class="text-gray-800 dark:text-gray-200 text-sm font-medium leading-normal">Research</p>
+<span class="material-symbols-outlined text-gray-600 dark:text-gray-400 group-open:rotate-180 transition-transform" style="font-size: 20px;">expand_more</span>
+</summary>
+</details>
+<details class="flex flex-col group">
+<summary class="flex cursor-pointer items-center justify-between gap-6 py-2 px-2 rounded-lg hover:bg-gray-100 dark:hover:bg-[#2A2218]">
+<p class="text-gray-800 dark:text-gray-200 text-sm font-medium leading-normal">Group Work</p>
+<span class="material-symbols-outlined text-gray-600 dark:text-gray-400 group-open:rotate-180 transition-transform" style="font-size: 20px;">expand_more</span>
+</summary>
+</details>
+</div>
+</div>
+<!-- My Agents Section -->
+<div class="flex flex-col mt-4">
+<h3 class="text-gray-900 dark:text-gray-100 text-base font-semibold leading-tight tracking-[-0.015em] px-3 pb-2 pt-2">My Agents</h3>
+<div class="flex flex-col gap-1 px-1">
+<div class="group relative flex cursor-pointer items-center gap-3 rounded-lg px-2 py-2 hover:bg-gray-100 dark:hover:bg-[#2A2218]">
+<img class="size-8 rounded-full object-cover" data-alt="avatar of a robot with circuits" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDMRXksqjYOvMXyYIi5mib8xH0kvHg6865hayRYg574HQgTJuWu6CQTPWBrn0XXH4_YkWATYMsHjwnMqMcuG_dWjsWTtY5rRB03PjfuuEYZ5LJVqrAXphMsFCTbkRJP78AcIPjJK8LsTxi1a258WFaBWF1VoJByWtIMC62y2SV89hPV5_l_Oq_imwRynv342IGKcaJx7gSf6iCr_WHaD8Cqt_TXXYOWlL11uOKP4nQR1DlbwXHExWaw47cNSCWFcVa_azb3ZbPL_la9"/>
+<p class="text-gray-800 dark:text-gray-200 text-sm font-medium leading-normal">Research Assistant</p>
+<div class="invisible absolute left-full top-1/2 -translate-y-1/2 ml-2 w-max rounded-md bg-gray-800 px-2 py-1 text-xs text-white opacity-0 transition-opacity group-hover:visible group-hover:opacity-100" role="tooltip">
+                                            Finds and summarizes academic papers.
+                                        </div>
+</div>
+<div class="group relative flex cursor-pointer items-center gap-3 rounded-lg px-2 py-2 hover:bg-gray-100 dark:hover:bg-[#2A2218]">
+<img class="size-8 rounded-full object-cover" data-alt="avatar of a friendly cartoon robot" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA-vHkHuj4sQSbKwtrePLguYfFDxbGogzaXEzr0PcObPPDGUXqR1nEHXfO1ZztVS9xeRwbBbrWvs7muMXm1aNZP6dD1DGBZOpZOZL1lnLS9L02XywjKyMj7Pz12u-PeWh_GEf1hQ9nyfJ56F2VrWJ0gxZt5d6GPY4G4-x6iu8DoWYjfs52fAndj6awsDeTparawMqx69LxHknNlaXGG4D6TBsqDoYBgMp4rpv7P-crsC3hvW5PcjrbmQOmqYDnMSgbtBqRjbOMeroMR"/>
+<p class="text-gray-800 dark:text-gray-200 text-sm font-medium leading-normal">Essay Outliner</p>
+<div class="invisible absolute left-full top-1/2 -translate-y-1/2 ml-2 w-max rounded-md bg-gray-800 px-2 py-1 text-xs text-white opacity-0 transition-opacity group-hover:visible group-hover:opacity-100" role="tooltip">
+                                            Helps structure your essays and arguments.
+                                        </div>
+</div>
+<button class="flex w-full items-center gap-3 rounded-lg px-2 py-2 mt-1 hover:bg-gray-100 dark:hover:bg-[#2A2218]">
+<span class="material-symbols-outlined text-gray-500 dark:text-gray-400" style="font-size: 20px;">add_circle</span>
+<p class="text-gray-500 dark:text-gray-400 text-sm font-medium leading-normal">Create new agent</p>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</body></html>

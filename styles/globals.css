@@ -1,0 +1,429 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ===== LIGHT THEME (class="light" or no class) ===== */
+:root,
+.light {
+  /* Backgrounds */
+  --background: 40 20% 97%;          /* soft ivory #faf9f7 */
+  --background-gradient: linear-gradient(180deg, hsl(40 20% 97%) 0%, hsl(40 15% 95%) 100%);
+  --foreground: 220 15% 15%;         /* charcoal text */
+
+  /* Muted / secondary */
+  --muted: 220 10% 96%;
+  --muted-foreground: 220 5% 45%;
+
+  /* Cards / panels */
+  --card: 0 0% 100%;
+  --card-foreground: 220 15% 15%;
+
+  /* Borders & inputs */
+  --border: 220 14% 88%;
+  --input: 220 14% 92%;
+  --input-glow: 0 0 0 transparent;
+
+  /* Primary (indigo) */
+  --primary: 221 83% 53%;
+  --primary-foreground: 0 0% 100%;
+
+  /* Secondary */
+  --secondary: 210 40% 96%;
+  --secondary-foreground: 220 15% 20%;
+
+  /* Accent (Studently orange) */
+  --accent: 24 95% 53%;              /* #f97316 */
+  --accent-foreground: 0 0% 100%;
+  --accent-glow: 0 4px 20px rgba(249, 115, 22, 0.25);
+
+  /* Destructive */
+  --destructive: 358 79% 56%;
+  --destructive-foreground: 0 0% 100%;
+
+  /* Ring / focus */
+  --ring: 24 95% 53%;
+
+  /* Radius */
+  --radius: 1.25rem;
+
+  /* Pills */
+  --pill-bg: 0 0% 100%;
+  --pill-border: 220 14% 88%;
+  --pill-text: 220 15% 30%;
+  --pill-active-bg: 24 95% 53%;
+  --pill-active-text: 0 0% 100%;
+
+  /* Grain overlay */
+  --grain-opacity: 0;
+
+  /* Vignette */
+  --vignette-opacity: 0.08;
+}
+
+/* ===== DARK THEME ===== */
+.dark {
+  /* Deep charcoal with midnight navy gradient */
+  --background: 222 30% 8%;          /* #0d1117 deep charcoal */
+  --background-gradient: linear-gradient(180deg, hsl(222 35% 10%) 0%, hsl(222 30% 6%) 100%);
+  --foreground: 40 30% 96%;          /* warm white */
+
+  /* Muted / secondary */
+  --muted: 222 20% 14%;
+  --muted-foreground: 220 10% 60%;
+
+  /* Cards / panels (dark glass) */
+  --card: 222 25% 12%;
+  --card-foreground: 40 30% 96%;
+
+  /* Borders & inputs */
+  --border: 222 20% 20%;
+  --input: 222 25% 14%;
+  --input-glow: 0 0 30px rgba(249, 115, 22, 0.08);
+
+  /* Primary */
+  --primary: 24 95% 53%;
+  --primary-foreground: 0 0% 100%;
+
+  /* Secondary */
+  --secondary: 222 20% 18%;
+  --secondary-foreground: 40 20% 90%;
+
+  /* Accent (Studently orange) */
+  --accent: 24 95% 53%;
+  --accent-foreground: 0 0% 100%;
+  --accent-glow: 0 4px 30px rgba(249, 115, 22, 0.4);
+
+  /* Destructive */
+  --destructive: 358 79% 56%;
+  --destructive-foreground: 0 0% 100%;
+
+  /* Ring / focus */
+  --ring: 24 95% 53%;
+
+  /* Radius */
+  --radius: 1.25rem;
+
+  /* Pills */
+  --pill-bg: 222 25% 14%;
+  --pill-border: 222 20% 24%;
+  --pill-text: 40 20% 80%;
+  --pill-active-bg: 24 95% 53%;
+  --pill-active-text: 0 0% 100%;
+
+  /* Grain overlay */
+  --grain-opacity: 0.03;
+
+  /* Vignette */
+  --vignette-opacity: 0.25;
+}
+
+/* ===== BASE STYLES ===== */
+body {
+  color: hsl(var(--foreground));
+  background: var(--background-gradient), hsl(var(--background));
+  background-attachment: fixed;
+}
+
+/* Subtle grain texture overlay */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9998;
+  opacity: var(--grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+}
+
+/* Vignette overlay - draws eye to centre */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9997;
+  background: radial-gradient(ellipse at center, transparent 0%, transparent 50%, rgba(0, 0, 0, var(--vignette-opacity)) 100%);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html,
+  body {
+    @apply min-h-screen overflow-x-hidden bg-background text-foreground antialiased;
+    width: 100%;
+    max-width: 100vw;
+  }
+}
+
+@layer components {
+  /* Glass panel - adapts to theme */
+  .glass-panel {
+    @apply rounded-2xl border backdrop-blur-xl shadow-lg;
+    border-color: hsl(var(--border) / 0.4);
+    background: hsl(var(--card) / 0.8);
+  }
+
+  .dark .glass-panel {
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    border-color: hsl(var(--border) / 0.3);
+    background: hsl(var(--card) / 0.6);
+  }
+
+  .light .glass-panel,
+  :root:not(.dark) .glass-panel {
+    box-shadow: 0 4px 24px rgba(100, 100, 100, 0.1);
+  }
+
+  /* Search / chat input box */
+  .chat-input-box {
+    @apply rounded-2xl border backdrop-blur-xl;
+    border-color: hsl(var(--border));
+    background: hsl(var(--card));
+    box-shadow: var(--input-glow);
+  }
+
+  .dark .chat-input-box {
+    border-color: hsl(var(--border) / 0.5);
+    background: hsl(var(--card) / 0.7);
+    box-shadow: 0 0 40px rgba(249, 115, 22, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  }
+
+  /* Glass highlight strip on search bar */
+  .chat-input-box::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 10%;
+    right: 10%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.15) 50%, transparent 100%);
+    border-radius: 1px;
+    pointer-events: none;
+  }
+
+  .dark .chat-input-box::before {
+    background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.08) 50%, transparent 100%);
+  }
+
+  /* Pills */
+  .pill {
+    @apply flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition-all;
+    background: hsl(var(--pill-bg));
+    border-color: hsl(var(--pill-border));
+    color: hsl(var(--pill-text));
+  }
+
+  .pill:hover {
+    border-color: hsl(var(--accent) / 0.5);
+  }
+
+  .pill-active {
+    background: hsl(var(--pill-active-bg));
+    border-color: hsl(var(--pill-active-bg));
+    color: hsl(var(--pill-active-text));
+    box-shadow: var(--accent-glow);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .pill-active:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 24px rgba(249, 115, 22, 0.45);
+  }
+
+  /* Sign-in button with glow */
+  .btn-signin {
+    @apply rounded-lg px-4 py-2 text-sm font-medium text-white transition-all;
+    background: linear-gradient(135deg, hsl(24 95% 53%) 0%, hsl(24 90% 48%) 100%);
+    box-shadow: var(--accent-glow);
+  }
+
+  .btn-signin:hover {
+    filter: brightness(1.1);
+  }
+
+  /* Hero headline glow for dark mode */
+  .hero-accent {
+    color: hsl(var(--accent));
+  }
+
+  .dark .hero-accent {
+    text-shadow: 0 0 50px rgba(249, 115, 22, 0.55), 0 0 80px rgba(249, 115, 22, 0.3);
+  }
+
+  /* Animated gradient sweep on hero text */
+  .hero-text-shimmer {
+    background: linear-gradient(
+      90deg,
+      hsl(var(--foreground)) 0%,
+      hsl(var(--foreground)) 40%,
+      hsl(var(--foreground) / 0.7) 50%,
+      hsl(var(--foreground)) 60%,
+      hsl(var(--foreground)) 100%
+    );
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shimmer 8s ease-in-out infinite;
+  }
+
+  .dark .hero-text-shimmer {
+    background: linear-gradient(
+      90deg,
+      hsl(40 30% 96%) 0%,
+      hsl(40 30% 96%) 40%,
+      hsl(40 30% 100%) 50%,
+      hsl(40 30% 96%) 60%,
+      hsl(40 30% 96%) 100%
+    );
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shimmer 8s ease-in-out infinite;
+  }
+
+  @keyframes shimmer {
+    0%, 100% {
+      background-position: 100% 0;
+    }
+    50% {
+      background-position: 0% 0;
+    }
+  }
+
+  .themable-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--border)) transparent;
+  }
+
+  .themable-scroll::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  .themable-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .themable-scroll::-webkit-scrollbar-thumb {
+    background: hsl(var(--muted));
+    border-radius: 9999px;
+  }
+
+  .dark .themable-scroll::-webkit-scrollbar-thumb {
+    background: hsl(var(--border));
+  }
+
+  .themable-scroll::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--accent));
+  }
+
+  .hero-grid {
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  }
+}
+
+/* ========================================
+   Accessibility Modes
+   ======================================== */
+
+/* Dyslexia-friendly font mode */
+@font-face {
+  font-family: 'OpenDyslexic';
+  src: url('https://cdn.jsdelivr.net/npm/open-dyslexic@1.0.3/woff/OpenDyslexic-Regular.woff') format('woff');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+html.dyslexia-font {
+  --font-sans: 'OpenDyslexic', system-ui, sans-serif;
+}
+
+html.dyslexia-font body {
+  font-family: 'OpenDyslexic', system-ui, sans-serif;
+  letter-spacing: 0.05em;
+  word-spacing: 0.1em;
+  line-height: 1.8;
+}
+
+/* High contrast mode */
+html.high-contrast {
+  --background: 0 0% 0%;
+  --foreground: 0 0% 100%;
+  --muted: 0 0% 15%;
+  --muted-foreground: 0 0% 85%;
+  --border: 0 0% 40%;
+  --card: 0 0% 5%;
+  --card-foreground: 0 0% 100%;
+}
+
+html.high-contrast.light {
+  --background: 0 0% 100%;
+  --foreground: 0 0% 0%;
+  --muted: 0 0% 90%;
+  --muted-foreground: 0 0% 20%;
+  --border: 0 0% 30%;
+  --card: 0 0% 98%;
+  --card-foreground: 0 0% 0%;
+}
+
+/* Reduced cognitive load mode */
+html.reduced-cognitive-load {
+  --radius: 1rem;
+}
+
+html.reduced-cognitive-load body {
+  line-height: 2;
+}
+
+html.reduced-cognitive-load * {
+  transition-duration: 0ms !important;
+  animation-duration: 0ms !important;
+}
+
+html.reduced-cognitive-load .pill,
+html.reduced-cognitive-load button {
+  padding: 0.75rem 1.25rem;
+  font-size: 1rem;
+}
+
+html.reduced-cognitive-load .chat-input-box {
+  padding: 1.5rem;
+}
+
+html.reduced-cognitive-load p,
+html.reduced-cognitive-load span,
+html.reduced-cognitive-load li {
+  font-size: 1.1rem;
+}
+
+html.reduced-cognitive-load h1 {
+  font-size: 2.5rem;
+}
+
+html.reduced-cognitive-load h2 {
+  font-size: 1.75rem;
+}
+
+/* Larger fonts mode (for visual impairment) */
+html.larger-fonts body {
+  font-size: 1.25rem;
+}
+
+html.larger-fonts h1 {
+  font-size: 3rem;
+}
+
+html.larger-fonts h2 {
+  font-size: 2rem;
+}
+
+html.larger-fonts .pill,
+html.larger-fonts button {
+  font-size: 1.1rem;
+  padding: 0.75rem 1.25rem;
+}
