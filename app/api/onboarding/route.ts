@@ -21,11 +21,13 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
 
-    // Create or update the user profile
+    // Create or update the user profile (legacy endpoint)
     await prisma.userProfile.upsert({
       where: { userId: user.id },
       create: {
+        id: crypto.randomUUID(),
         userId: user.id,
+        updatedAt: new Date(),
         primarySubject: data.primarySubject || null,
         educationalStage: data.educationalStage || null,
         academicYear: data.academicYear || null,

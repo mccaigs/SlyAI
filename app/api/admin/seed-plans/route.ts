@@ -122,14 +122,19 @@ export async function GET() {
         const results = [];
 
         for (const plan of DEFAULT_PLANS) {
+            // Only use fields that exist in the Plan model
             const created = await prisma.plan.upsert({
                 where: { slug: plan.slug },
-                create: plan,
+                create: {
+                    slug: plan.slug,
+                    name: plan.name,
+                    brand: plan.brand,
+                    isActive: plan.isActive,
+                    isHighlighted: plan.isHighlighted,
+                    displayOrder: plan.displayOrder,
+                },
                 update: {
                     name: plan.name,
-                    monthlyPriceGbp: plan.monthlyPriceGbp,
-                    limits: plan.limits,
-                    features: plan.features,
                     isActive: plan.isActive,
                     isHighlighted: plan.isHighlighted,
                     displayOrder: plan.displayOrder,

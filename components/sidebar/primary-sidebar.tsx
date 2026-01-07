@@ -72,9 +72,8 @@ export function PrimarySidebar({ collapsed = false }: PrimarySidebarProps) {
         <Link
           href={link.href as any}
           aria-current={isActive ? "page" : undefined}
-          className={`${baseClasses} ${
-            isActive ? activeClasses : inactiveClasses
-          }`}
+          className={`${baseClasses} ${isActive ? activeClasses : inactiveClasses
+            }`}
         >
           <link.icon className="h-4 w-4 shrink-0" />
           <span className={collapsed ? "sr-only" : "truncate"}>

@@ -3,21 +3,11 @@ import { auth } from "@/lib/auth";
 import { stripe } from "@/lib/stripe";
 import { absoluteUrl } from "@/lib/utils";
 import { prisma } from "@/lib/prisma";
-import type { SubscriptionPlan } from "@/lib/ai/models";
 
 interface CheckoutRequest {
-    plan: SubscriptionPlan;
-    period?: "monthly"; // extensible
+    plan: string; // Plan slug (e.g., "pro", "elite")
+    currency?: string; // Currency code (e.g., "GBP", "USD", "EUR")
 }
-
-// Map plan names to env variable keys for lookup
-const PLAN_ENV_KEYS: Record<string, string> = {
-    basic: "STRIPE_PRICE_BASIC",
-    pro: "STRIPE_PRICE_PRO",
-    elite: "STRIPE_PRICE_ELITE",
-    vip: "STRIPE_PRICE_VIP",
-    max: "STRIPE_PRICE_MAX",
-};
 
 export async function POST(req: Request) {
     try {
@@ -26,39 +16,66 @@ export async function POST(req: Request) {
             return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }
 
-        const { plan } = (await req.json()) as CheckoutRequest;
+        const { plan, currency = "GBP" } = (await req.json()) as CheckoutRequest;
 
-        if (!plan || !PLAN_ENV_KEYS[plan]) {
-            return NextResponse.json({ error: "Invalid plan" }, { status: 400 });
+        if (!plan) {
+            return NextResponse.json({ error: "Plan is required" }, { status: 400 });
         }
 
-        const priceId = process.env[PLAN_ENV_KEYS[plan]];
-        if (!priceId) {
-            return NextResponse.json({ error: "Price ID not configured" }, { status: 500 });
+        // Fetch plan from database
+        const dbPlan = await prisma.plan.findUnique({
+            where: { slug: plan },
+            include: {
+                planPrices: true,
+            },
+        });
+
+        if (!dbPlan) {
+            return NextResponse.json({ error: "Plan not found" }, { status: 404 });
+        }
+
+        if (!dbPlan.isActive) {
+            return NextResponse.json({ error: "Plan is not active" }, { status: 400 });
+        }
+
+        if (!dbPlan.isPublic) {
+            return NextResponse.json({ error: "Plan is not available for purchase" }, { status: 400 });
+        }
+
+        // Find price for requested currency, fallback to GBP
+        const planPrice = dbPlan.planPrices.find((p) => p.currency === currency) ||
+                          dbPlan.planPrices.find((p) => p.currency === "GBP");
+
+        if (!planPrice) {
+            return NextResponse.json({ error: "No price available for this plan" }, { status: 400 });
+        }
+
+        if (!planPrice.stripePriceId) {
+            return NextResponse.json({ error: "Stripe Price ID not configured for this plan/currency" }, { status: 500 });
         }
 
         // Get user from DB to check for existing customer ID
         const user = await prisma.user.findUnique({
             where: { email: session.user.email },
-            include: { subscription: true },
+            include: { Subscription: true },
         });
 
         if (!user) {
             return NextResponse.json({ error: "User not found" }, { status: 404 });
         }
 
-        // If already subscribed to this plan, redirect to portal? 
+        // If already subscribed to this plan, redirect to portal?
         // Or let them manage it there. This route is typically for NEW subscriptions.
 
         const checkoutSession = await stripe.checkout.sessions.create({
             mode: "subscription",
-            customer: user.subscription?.stripeCustomerId ?? undefined,
+            customer: user.Subscription?.stripeCustomerId ?? undefined,
             // If we don't have a customer ID, Stripe creates one.
             // We should pass email if creating new customer
-            customer_email: user.subscription?.stripeCustomerId ? undefined : user.email,
+            customer_email: user.Subscription?.stripeCustomerId ? undefined : user.email,
             line_items: [
                 {
-                    price: priceId,
+                    price: planPrice.stripePriceId,
                     quantity: 1,
                 },
             ],
@@ -66,7 +83,8 @@ export async function POST(req: Request) {
             cancel_url: absoluteUrl("/pricing"),
             metadata: {
                 userId: user.id,
-                plan: plan,
+                planSlug: dbPlan.slug,
+                currency: planPrice.currency,
             },
         });
 

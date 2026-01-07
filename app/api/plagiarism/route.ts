@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { requireActiveSubscription } from "@/lib/subscription";
+import { generateId } from "@/lib/id-utils";
 import crypto from "crypto";
 
 // Helper to create a hash of the text for caching/deduplication
@@ -135,6 +136,7 @@ export async function POST(request: Request) {
 
     await prisma.plagiarismReport.create({
       data: {
+        id: generateId(),
         userId: user.id,
         textHash,
         originalText: text,

@@ -1,28 +1,41 @@
 "use client";
 
-import { Edit, ToggleLeft, ToggleRight, Star } from "lucide-react";
+import { Edit, ToggleLeft, ToggleRight, Star, Globe } from "lucide-react";
 import { cn } from "@/lib/utils";
+
+interface PlanPrice {
+    id: string;
+    currency: string;
+    amount: number;
+    stripePriceId: string | null;
+}
 
 interface Plan {
     id: string;
     slug: string;
     name: string;
+    description: string | null;
     brand: string;
-    stripePriceId: string | null;
-    monthlyPriceGbp: number;
-    limits: unknown;
-    features: unknown;
     isActive: boolean;
+    isPublic: boolean;
     isHighlighted: boolean;
+    isFairUse: boolean;
     displayOrder: number;
+    planPrices: PlanPrice[];
 }
 
 interface PlanCardProps {
     plan: Plan;
 }
 
+const CURRENCY_SYMBOLS: Record<string, string> = {
+    GBP: "£",
+    USD: "$",
+    EUR: "€",
+};
+
 export function PlanCard({ plan }: PlanCardProps) {
-    const limits = plan.limits as Record<string, number | boolean>;
+    const sortedPrices = plan.planPrices.sort((a, b) => a.currency.localeCompare(b.currency));
 
     return (
         <div
@@ -37,10 +50,30 @@ export function PlanCard({ plan }: PlanCardProps) {
                     <div className="flex items-center gap-2">
                         <h3 className="text-lg font-semibold">{plan.name}</h3>
                         {plan.isHighlighted && <Star className="h-4 w-4 fill-orange-500 text-orange-500" />}
+                        {plan.isFairUse && (
+                            <span className="rounded-full bg-purple-500/10 px-2 py-0.5 text-[10px] font-semibold text-purple-500">
+                                Fair Use
+                            </span>
+                        )}
                     </div>
                     <p className="text-sm text-muted-foreground">{plan.slug}</p>
+                    {plan.description && (
+                        <p className="mt-1 text-xs text-muted-foreground">{plan.description}</p>
+                    )}
                 </div>
-                <div className="flex items-center gap-1">
+                <div className="flex flex-col items-end gap-1">
+                    <div className="flex items-center gap-1">
+                        {plan.isPublic ? (
+                            <div className="flex items-center gap-1 rounded-full bg-green-500/10 px-2 py-0.5 text-[10px] font-medium text-green-500">
+                                <Globe className="h-3 w-3" />
+                                Public
+                            </div>
+                        ) : (
+                            <div className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
+                                Hidden
+                            </div>
+                        )}
+                    </div>
                     {plan.isActive ? (
                         <ToggleRight className="h-5 w-5 text-green-500" />
                     ) : (
@@ -49,24 +82,16 @@ export function PlanCard({ plan }: PlanCardProps) {
                 </div>
             </div>
 
-            <div className="mb-4">
-                <span className="text-3xl font-bold">£{(plan.monthlyPriceGbp / 100).toFixed(2)}</span>
-                <span className="text-muted-foreground">/month</span>
-            </div>
-
-            <div className="mb-4 space-y-2 text-sm">
-                <div className="flex justify-between">
-                    <span className="text-muted-foreground">Deep Searches</span>
-                    <span>{limits?.deepSearches ?? "∞"}</span>
-                </div>
-                <div className="flex justify-between">
-                    <span className="text-muted-foreground">File Uploads</span>
-                    <span>{limits?.fileUploads ?? "∞"}</span>
-                </div>
-                <div className="flex justify-between">
-                    <span className="text-muted-foreground">Context Length</span>
-                    <span>{limits?.contextLength ? `${(limits.contextLength as number / 1000).toFixed(0)}k` : "∞"}</span>
-                </div>
+            <div className="mb-4 space-y-1">
+                {sortedPrices.map((price) => (
+                    <div key={price.id} className="flex items-center justify-between text-sm">
+                        <span className="text-muted-foreground">{price.currency}</span>
+                        <span className="font-semibold">
+                            {CURRENCY_SYMBOLS[price.currency] || price.currency}
+                            {(price.amount / 100).toFixed(2)}
+                        </span>
+                    </div>
+                ))}
             </div>
 
             <div className="flex items-center justify-between border-t border-border pt-4">

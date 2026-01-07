@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { RevenueChart } from "./components/revenue-chart";
 import { UserGrowthChart } from "./components/user-growth-chart";
+import { OpenRouterBalanceCard } from "@/components/admin/OpenRouterBalanceCard";
 
 async function getMetrics() {
     const now = new Date();
@@ -194,7 +195,7 @@ export default async function AdminDashboard() {
             </div>
 
             {/* Charts */}
-            <div className="grid gap-4 lg:grid-cols-2">
+            <div className="mb-8 grid gap-4 lg:grid-cols-2">
                 <div className="rounded-xl border border-border bg-card p-6">
                     <h2 className="mb-4 text-lg font-semibold">Revenue Over Time</h2>
                     <RevenueChart data={metrics.revenueData} />
@@ -203,6 +204,11 @@ export default async function AdminDashboard() {
                     <h2 className="mb-4 text-lg font-semibold">User Growth</h2>
                     <UserGrowthChart data={metrics.userGrowthData} />
                 </div>
+            </div>
+
+            {/* Provider Status */}
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <OpenRouterBalanceCard />
             </div>
         </div>
     );

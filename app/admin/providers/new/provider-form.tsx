@@ -8,6 +8,7 @@ interface FormData {
     slug: string;
     name: string;
     baseUrl: string;
+    apiKey: string;
     isEnabled: boolean;
     monthlyBudgetCents: number | null;
     isKilled: boolean;
@@ -22,6 +23,7 @@ export function ProviderForm() {
         slug: "",
         name: "",
         baseUrl: "",
+        apiKey: "",
         isEnabled: true,
         monthlyBudgetCents: null,
         isKilled: false,
@@ -62,6 +64,7 @@ export function ProviderForm() {
                     slug: formData.slug.trim(),
                     name: formData.name.trim(),
                     baseUrl: formData.baseUrl.trim() || null,
+                    apiKey: formData.apiKey.trim() || null,
                     isEnabled: formData.isEnabled,
                     monthlyBudgetCents: hasBudget ? formData.monthlyBudgetCents : null,
                     isKilled: formData.isKilled,
@@ -169,6 +172,22 @@ export function ProviderForm() {
                         />
                         <p className="mt-1 text-xs text-muted-foreground">
                             The API endpoint base URL for this provider
+                        </p>
+                    </div>
+                    <div className="sm:col-span-2">
+                        <label className="mb-1 block text-sm font-medium">
+                            API Key
+                        </label>
+                        <input
+                            type="password"
+                            value={formData.apiKey}
+                            onChange={(e) => setFormData({ ...formData, apiKey: e.target.value })}
+                            placeholder="sk-... or your provider's API key"
+                            autoComplete="off"
+                            className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-primary"
+                        />
+                        <p className="mt-1 text-xs text-muted-foreground">
+                            🔒 Stored securely and never exposed to clients. Leave empty to configure later.
                         </p>
                     </div>
                 </div>

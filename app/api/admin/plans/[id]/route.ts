@@ -1,13 +1,32 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { generateId } from "@/lib/id-utils";
 
 async function isAdmin(email: string): Promise<boolean> {
     const user = await prisma.user.findUnique({
         where: { email },
         select: { role: true },
     });
-    return user?.role === "admin" || user?.role === "superadmin";
+    return user?.role?.toUpperCase() === "ADMIN" || user?.role?.toUpperCase() === "SUPERADMIN";
+}
+
+interface PlanPriceUpdate {
+    id?: string;
+    currency: string;
+    amount: number;
+    stripePriceId: string | null;
+}
+
+interface UpdatePlanRequest {
+    name: string;
+    description: string;
+    isActive: boolean;
+    isPublic: boolean;
+    isHighlighted: boolean;
+    isFairUse: boolean;
+    displayOrder: number;
+    prices: PlanPriceUpdate[];
 }
 
 interface RouteContext {
@@ -27,7 +46,7 @@ export async function PATCH(req: Request, context: RouteContext) {
         }
 
         const { id } = await context.params;
-        const body = await req.json();
+        const body: UpdatePlanRequest = await req.json();
 
         const existingPlan = await prisma.plan.findUnique({
             where: { id },
@@ -37,18 +56,43 @@ export async function PATCH(req: Request, context: RouteContext) {
             return NextResponse.json({ error: "Plan not found" }, { status: 404 });
         }
 
+        // Update plan
         const updatedPlan = await prisma.plan.update({
             where: { id },
             data: {
                 name: body.name,
-                monthlyPriceGbp: body.monthlyPriceGbp,
-                limits: body.limits,
-                features: body.features || existingPlan.features,
+                description: body.description,
                 isActive: body.isActive,
+                isPublic: body.isPublic,
                 isHighlighted: body.isHighlighted,
+                isFairUse: body.isFairUse,
                 displayOrder: body.displayOrder,
             },
         });
+
+        // Update prices
+        for (const priceData of body.prices) {
+            if (priceData.id) {
+                // Update existing price
+                await prisma.planPrice.update({
+                    where: { id: priceData.id },
+                    data: {
+                        amount: priceData.amount,
+                        stripePriceId: priceData.stripePriceId,
+                    },
+                });
+            } else {
+                // Create new price
+                await prisma.planPrice.create({
+                    data: {
+                        planId: id,
+                        currency: priceData.currency,
+                        amount: priceData.amount,
+                        stripePriceId: priceData.stripePriceId,
+                    },
+                });
+            }
+        }
 
         // Log the action
         const admin = await prisma.user.findUnique({
@@ -59,6 +103,7 @@ export async function PATCH(req: Request, context: RouteContext) {
         if (admin) {
             await prisma.adminAuditLog.create({
                 data: {
+                    id: generateId(),
                     adminId: admin.id,
                     action: "plan.update",
                     targetType: "Plan",
@@ -111,6 +156,7 @@ export async function DELETE(req: Request, context: RouteContext) {
         if (admin) {
             await prisma.adminAuditLog.create({
                 data: {
+                    id: generateId(), // WORKAROUND: Remove after Prisma regeneration
                     adminId: admin.id,
                     action: "plan.delete",
                     targetType: "Plan",

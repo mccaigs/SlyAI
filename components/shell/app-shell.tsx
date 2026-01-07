@@ -6,6 +6,8 @@ import { Menu, X, ChevronUp, LogOut, CreditCard, HelpCircle, User } from "lucide
 import { PrimarySidebar } from "@/components/sidebar/primary-sidebar";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { LocaleSwitcher } from "@/components/locale/locale-switcher";
+import { AppFooter } from "@/components/footer/app-footer";
+import { useTranslations } from "next-intl";
 
 interface AppShellProps {
   children: React.ReactNode;
@@ -21,6 +23,7 @@ export function AppShell({ children, user, locale = "en-GB" }: AppShellProps) {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
+  const t = useTranslations("nav");
 
   const initials = user?.name
     ? user.name
@@ -103,7 +106,7 @@ export function AppShell({ children, user, locale = "en-GB" }: AppShellProps) {
                   onClick={() => setAccountOpen(false)}
                 >
                   <User className="h-4 w-4 text-muted-foreground" />
-                  Manage account
+                  {t("settings")}
                 </a>
                 <a
                   href="/pricing"
@@ -111,7 +114,7 @@ export function AppShell({ children, user, locale = "en-GB" }: AppShellProps) {
                   onClick={() => setAccountOpen(false)}
                 >
                   <CreditCard className="h-4 w-4 text-muted-foreground" />
-                  Upgrade plan
+                  {t("pricing")}
                 </a>
                 <a
                   href="/help"
@@ -119,7 +122,7 @@ export function AppShell({ children, user, locale = "en-GB" }: AppShellProps) {
                   onClick={() => setAccountOpen(false)}
                 >
                   <HelpCircle className="h-4 w-4 text-muted-foreground" />
-                  Help
+                  {t("help")}
                 </a>
                 <div className="my-1 border-t border-border" />
                 <form action="/api/auth/signout" method="POST">
@@ -128,7 +131,7 @@ export function AppShell({ children, user, locale = "en-GB" }: AppShellProps) {
                     className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-foreground transition hover:bg-muted"
                   >
                     <LogOut className="h-4 w-4 text-muted-foreground" />
-                    Log out
+                    {t("logout")}
                   </button>
                 </form>
               </motion.div>

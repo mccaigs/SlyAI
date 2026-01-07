@@ -5,6 +5,7 @@
  */
 
 import { prisma } from "./prisma";
+import { generateId } from "./id-utils";
 import type { SubscriptionPlan } from "./ai/models";
 
 export interface UserSubscription {
@@ -162,14 +163,14 @@ export async function getUserSubscription(userId: string): Promise<UserSubscript
 export async function getUserPlanByEmail(email: string): Promise<SubscriptionPlan> {
   const user = await prisma.user.findUnique({
     where: { email },
-    include: { subscription: true },
+    include: { Subscription: true },
   });
 
-  if (!user?.subscription || user.subscription.status !== "active") {
+  if (!user?.Subscription || user.Subscription.status !== "active") {
     return "free";
   }
 
-  return user.subscription.plan as SubscriptionPlan;
+  return user.Subscription.plan as SubscriptionPlan;
 }
 
 /**
@@ -207,9 +208,11 @@ export async function ensureSubscription(userId: string): Promise<void> {
     where: { userId },
     update: {},
     create: {
+      id: generateId(),
       userId,
       plan: "free",
       searchCreditsLimit: 0,
+      updatedAt: new Date(),
     },
   });
 }

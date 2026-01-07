@@ -2,72 +2,147 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Save, Loader2 } from "lucide-react";
+import { Save, Loader2, Plus, Trash2 } from "lucide-react";
+
+interface PlanPrice {
+    id: string;
+    currency: string;
+    amount: number;
+    stripePriceId: string | null;
+}
 
 interface Plan {
     id: string;
     slug: string;
     name: string;
+    description: string | null;
     brand: string;
-    stripePriceId: string | null;
-    monthlyPriceGbp: number;
-    limits: unknown;
-    features: unknown;
     isActive: boolean;
+    isPublic: boolean;
     isHighlighted: boolean;
+    isFairUse: boolean;
     displayOrder: number;
+    planPrices: PlanPrice[];
 }
 
 interface PlanFormProps {
-    plan: Plan;
+    plan?: Plan;
+    mode?: "edit" | "create";
 }
 
-export function PlanForm({ plan }: PlanFormProps) {
+const SUPPORTED_CURRENCIES = ["GBP", "USD", "EUR"];
+const CURRENCY_SYMBOLS: Record<string, string> = {
+    GBP: "£",
+    USD: "$",
+    EUR: "€",
+};
+
+export function PlanForm({ plan, mode = "edit" }: PlanFormProps) {
     const router = useRouter();
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
-    const limits = plan.limits as Record<string, number | boolean> | null;
-
     const [formData, setFormData] = useState({
-        name: plan.name,
-        monthlyPriceGbp: plan.monthlyPriceGbp,
-        isActive: plan.isActive,
-        isHighlighted: plan.isHighlighted,
-        displayOrder: plan.displayOrder,
-        deepSearches: (typeof limits?.deepSearches === 'number' ? limits.deepSearches : 0) as number,
-        fileUploads: (typeof limits?.fileUploads === 'number' ? limits.fileUploads : 0) as number,
-        contextLength: (typeof limits?.contextLength === 'number' ? limits.contextLength : 16000) as number,
-        agentAccess: (typeof limits?.agentAccess === 'boolean' ? limits.agentAccess : false) as boolean,
+        slug: plan?.slug || "",
+        name: plan?.name || "",
+        description: plan?.description || "",
+        isActive: plan?.isActive ?? true,
+        isPublic: plan?.isPublic ?? true,
+        isHighlighted: plan?.isHighlighted ?? false,
+        isFairUse: plan?.isFairUse ?? false,
+        displayOrder: plan?.displayOrder ?? 0,
+        prices: plan?.planPrices ? [...plan.planPrices] : [],
     });
+
+    const updatePrice = (index: number, field: keyof PlanPrice, value: string | number | null) => {
+        const newPrices = [...formData.prices];
+        newPrices[index] = { ...newPrices[index], [field]: value };
+        setFormData({ ...formData, prices: newPrices });
+    };
+
+    const addPrice = () => {
+        const existingCurrencies = formData.prices.map((p) => p.currency);
+        const availableCurrency = SUPPORTED_CURRENCIES.find((c) => !existingCurrencies.includes(c));
+        
+        if (!availableCurrency) {
+            setError("All supported currencies are already configured");
+            return;
+        }
+
+        setFormData({
+            ...formData,
+            prices: [
+                ...formData.prices,
+                {
+                    id: "",
+                    currency: availableCurrency,
+                    amount: 0,
+                    stripePriceId: null,
+                },
+            ],
+        });
+    };
+
+    const removePrice = (index: number) => {
+        const newPrices = formData.prices.filter((_, i) => i !== index);
+        setFormData({ ...formData, prices: newPrices });
+    };
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setSaving(true);
         setError(null);
 
+        // Validation
+        if (mode === "create" && !formData.slug.trim()) {
+            setError("Slug is required");
+            setSaving(false);
+            return;
+        }
+
+        if (!formData.name.trim()) {
+            setError("Name is required");
+            setSaving(false);
+            return;
+        }
+
+        if (formData.prices.length === 0) {
+            setError("At least one price is required");
+            setSaving(false);
+            return;
+        }
+
         try {
-            const response = await fetch(`/api/admin/plans/${plan.id}`, {
-                method: "PATCH",
+            const url = mode === "create" 
+                ? "/api/admin/plans" 
+                : `/api/admin/plans/${plan?.id}`;
+            
+            const method = mode === "create" ? "POST" : "PATCH";
+
+            const response = await fetch(url, {
+                method,
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
+                    ...(mode === "create" ? { slug: formData.slug.trim() } : {}),
                     name: formData.name,
-                    monthlyPriceGbp: formData.monthlyPriceGbp,
+                    description: formData.description,
                     isActive: formData.isActive,
+                    isPublic: formData.isPublic,
                     isHighlighted: formData.isHighlighted,
+                    isFairUse: formData.isFairUse,
                     displayOrder: formData.displayOrder,
-                    limits: {
-                        deepSearches: formData.deepSearches,
-                        fileUploads: formData.fileUploads,
-                        contextLength: formData.contextLength,
-                        agentAccess: formData.agentAccess,
-                    },
+                    prices: formData.prices.map((p) => ({
+                        id: p.id || undefined,
+                        currency: p.currency,
+                        amount: p.amount,
+                        stripePriceId: p.stripePriceId,
+                    })),
                 }),
             });
 
             if (!response.ok) {
                 const data = await response.json();
-                throw new Error(data.error || "Failed to update plan");
+                throw new Error(data.error || "Failed to save plan");
             }
 
             router.push("/admin/plans");
@@ -80,7 +155,7 @@ export function PlanForm({ plan }: PlanFormProps) {
     };
 
     return (
-        <form onSubmit={handleSubmit} className="max-w-2xl space-y-6">
+        <form onSubmit={handleSubmit} className="max-w-3xl space-y-6">
             {error && (
                 <div className="rounded-lg bg-red-500/10 p-4 text-sm text-red-500">
                     {error}
@@ -94,9 +169,10 @@ export function PlanForm({ plan }: PlanFormProps) {
                         <label className="mb-1 block text-sm font-medium">Slug</label>
                         <input
                             type="text"
-                            value={plan.slug}
-                            disabled
-                            className="w-full rounded-lg border border-border bg-muted px-3 py-2 text-sm text-muted-foreground"
+                            value={mode === "create" ? formData.slug : (plan?.slug || "")}
+                            onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
+                            disabled={mode === "edit"}
+                            className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary disabled:bg-muted"
                         />
                     </div>
                     <div>
@@ -108,17 +184,14 @@ export function PlanForm({ plan }: PlanFormProps) {
                             className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
                         />
                     </div>
-                    <div>
-                        <label className="mb-1 block text-sm font-medium">Price (pence)</label>
-                        <input
-                            type="number"
-                            value={formData.monthlyPriceGbp}
-                            onChange={(e) => setFormData({ ...formData, monthlyPriceGbp: parseInt(e.target.value) })}
+                    <div className="sm:col-span-2">
+                        <label className="mb-1 block text-sm font-medium">Description</label>
+                        <textarea
+                            value={formData.description}
+                            onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                            rows={2}
                             className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
                         />
-                        <p className="mt-1 text-xs text-muted-foreground">
-                            = £{(formData.monthlyPriceGbp / 100).toFixed(2)}/month
-                        </p>
                     </div>
                     <div>
                         <label className="mb-1 block text-sm font-medium">Display Order</label>
@@ -133,53 +206,69 @@ export function PlanForm({ plan }: PlanFormProps) {
             </div>
 
             <div className="rounded-xl border border-border bg-card p-6">
-                <h2 className="mb-4 text-lg font-semibold">Limits</h2>
-                <div className="grid gap-4 sm:grid-cols-2">
-                    <div>
-                        <label className="mb-1 block text-sm font-medium">Deep Searches</label>
-                        <input
-                            type="number"
-                            value={formData.deepSearches}
-                            onChange={(e) => setFormData({ ...formData, deepSearches: parseInt(e.target.value) })}
-                            className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-                        />
-                        <p className="mt-1 text-xs text-muted-foreground">-1 = unlimited</p>
-                    </div>
-                    <div>
-                        <label className="mb-1 block text-sm font-medium">File Uploads</label>
-                        <input
-                            type="number"
-                            value={formData.fileUploads}
-                            onChange={(e) => setFormData({ ...formData, fileUploads: parseInt(e.target.value) })}
-                            className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-                        />
-                    </div>
-                    <div>
-                        <label className="mb-1 block text-sm font-medium">Context Length</label>
-                        <input
-                            type="number"
-                            value={formData.contextLength}
-                            onChange={(e) => setFormData({ ...formData, contextLength: parseInt(e.target.value) })}
-                            className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-                        />
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <input
-                            type="checkbox"
-                            id="agentAccess"
-                            checked={formData.agentAccess}
-                            onChange={(e) => setFormData({ ...formData, agentAccess: e.target.checked })}
-                            className="h-4 w-4 rounded border-border"
-                        />
-                        <label htmlFor="agentAccess" className="text-sm font-medium">
-                            Agent Access
-                        </label>
-                    </div>
+                <div className="mb-4 flex items-center justify-between">
+                    <h2 className="text-lg font-semibold">Pricing (Multi-Currency)</h2>
+                    <button
+                        type="button"
+                        onClick={addPrice}
+                        className="flex items-center gap-1 rounded-lg border border-border px-3 py-1.5 text-sm hover:bg-muted"
+                    >
+                        <Plus className="h-4 w-4" />
+                        Add Currency
+                    </button>
+                </div>
+                <div className="space-y-3">
+                    {formData.prices.map((price, index) => (
+                        <div key={price.id || index} className="flex items-end gap-3 rounded-lg border border-border bg-background p-4">
+                            <div className="flex-1">
+                                <label className="mb-1 block text-xs font-medium">Currency</label>
+                                <select
+                                    value={price.currency}
+                                    disabled={!!price.id}
+                                    onChange={(e) => updatePrice(index, "currency", e.target.value)}
+                                    className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary disabled:bg-muted"
+                                >
+                                    {SUPPORTED_CURRENCIES.map((c) => (
+                                        <option key={c} value={c}>{c}</option>
+                                    ))}
+                                </select>
+                            </div>
+                            <div className="flex-1">
+                                <label className="mb-1 block text-xs font-medium">Price (cents)</label>
+                                <input
+                                    type="number"
+                                    value={price.amount}
+                                    onChange={(e) => updatePrice(index, "amount", parseInt(e.target.value))}
+                                    className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                                />
+                                <p className="mt-1 text-xs text-muted-foreground">
+                                    = {CURRENCY_SYMBOLS[price.currency] || price.currency}{(price.amount / 100).toFixed(2)}/month
+                                </p>
+                            </div>
+                            <div className="flex-[2]">
+                                <label className="mb-1 block text-xs font-medium">Stripe Price ID</label>
+                                <input
+                                    type="text"
+                                    value={price.stripePriceId || ""}
+                                    onChange={(e) => updatePrice(index, "stripePriceId", e.target.value || null)}
+                                    placeholder="price_..."
+                                    className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                                />
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => removePrice(index)}
+                                className="mb-1 rounded-lg p-2 text-muted-foreground hover:bg-red-500/10 hover:text-red-500"
+                            >
+                                <Trash2 className="h-4 w-4" />
+                            </button>
+                        </div>
+                    ))}
                 </div>
             </div>
 
             <div className="rounded-xl border border-border bg-card p-6">
-                <h2 className="mb-4 text-lg font-semibold">Status</h2>
+                <h2 className="mb-4 text-lg font-semibold">Visibility & Status</h2>
                 <div className="flex flex-wrap gap-6">
                     <div className="flex items-center gap-2">
                         <input
@@ -190,7 +279,19 @@ export function PlanForm({ plan }: PlanFormProps) {
                             className="h-4 w-4 rounded border-border"
                         />
                         <label htmlFor="isActive" className="text-sm font-medium">
-                            Active (visible on pricing page)
+                            Active (plan is functional)
+                        </label>
+                    </div>
+                    <div className="flex items-center gap-2">
+                        <input
+                            type="checkbox"
+                            id="isPublic"
+                            checked={formData.isPublic}
+                            onChange={(e) => setFormData({ ...formData, isPublic: e.target.checked })}
+                            className="h-4 w-4 rounded border-border"
+                        />
+                        <label htmlFor="isPublic" className="text-sm font-medium">
+                            Public (visible on pricing page)
                         </label>
                     </div>
                     <div className="flex items-center gap-2">
@@ -203,6 +304,18 @@ export function PlanForm({ plan }: PlanFormProps) {
                         />
                         <label htmlFor="isHighlighted" className="text-sm font-medium">
                             Highlighted ("Most Popular" badge)
+                        </label>
+                    </div>
+                    <div className="flex items-center gap-2">
+                        <input
+                            type="checkbox"
+                            id="isFairUse"
+                            checked={formData.isFairUse}
+                            onChange={(e) => setFormData({ ...formData, isFairUse: e.target.checked })}
+                            className="h-4 w-4 rounded border-border"
+                        />
+                        <label htmlFor="isFairUse" className="text-sm font-medium">
+                            Fair Use (unlimited)
                         </label>
                     </div>
                 </div>

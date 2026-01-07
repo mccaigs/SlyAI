@@ -1,0 +1,85 @@
+import { StudentlyLogo } from "@/components/icons/studently-logo";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
+import { LocaleSwitcher } from "@/components/locale/locale-switcher";
+import Link from "next/link";
+import { auth, signOut } from "@/lib/auth";
+import { getLocale } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
+
+export default async function PublicLayout({
+    children,
+}: {
+    children: React.ReactNode;
+}) {
+    // i18n flag is now set in (locale)/layout.tsx
+    const session = await auth();
+    const locale = await getLocale();
+    const t = await getTranslations("nav");
+
+    // NextIntlClientProvider is inherited from (locale)/layout.tsx
+    return (
+        <div className="flex min-h-screen w-full min-w-0 flex-col overflow-x-hidden bg-background">
+                {/* Top nav */}
+                <header className="flex shrink-0 items-center justify-between px-4 py-3 sm:px-6 sm:py-4">
+                    <div className="flex items-center gap-2 text-base font-semibold text-foreground sm:text-lg">
+                        <Link href="/" className="flex items-center gap-2">
+                            <StudentlyLogo className="h-6 w-8 sm:h-7 sm:w-10" />
+                            <span className="hidden xs:inline">StudentlyAI</span>
+                        </Link>
+                    </div>
+                    <div className="flex items-center gap-4 sm:gap-6">
+                        <nav className="flex items-center gap-4 text-sm font-medium sm:gap-6">
+                            <Link
+                                href="/pricing"
+                                className="text-muted-foreground transition-colors hover:text-foreground"
+                            >
+                                {t("pricing")}
+                            </Link>
+                            <Link
+                                href="/blog"
+                                className="text-muted-foreground transition-colors hover:text-foreground"
+                            >
+                                {t("blog")}
+                            </Link>
+                            <LocaleSwitcher currentLocale={locale} />
+                            {session?.user && (
+                                <Link
+                                    href="/dashboard"
+                                    className="rounded-lg bg-gradient-to-br from-orange-500 to-orange-600 px-3 py-1.5 text-xs font-semibold text-white shadow-[0_0_15px_rgba(249,115,22,0.3)] transition-all hover:scale-[1.02] hover:shadow-[0_0_20px_rgba(249,115,22,0.4)] active:scale-[0.98] sm:px-4 sm:py-2 sm:text-sm"
+                                >
+                                    {t("openApp")}
+                                </Link>
+                            )}
+                            {session?.user ? (
+                                <form
+                                    action={async () => {
+                                        "use server";
+                                        await signOut({ redirectTo: "/" });
+                                    }}
+                                >
+                                    <button
+                                        type="submit"
+                                        className="rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground transition-all hover:bg-muted hover:text-foreground sm:px-4 sm:py-2 sm:text-sm"
+                                    >
+                                        {t("logout")}
+                                    </button>
+                                </form>
+                            ) : (
+                                <Link
+                                    href="/login"
+                                    className="rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground transition-all hover:bg-muted hover:text-foreground sm:px-4 sm:py-2 sm:text-sm"
+                                >
+                                    {t("login")}
+                                </Link>
+                            )}
+                        </nav>
+                        <ThemeToggle />
+                    </div>
+                </header>
+
+                <main className="flex min-w-0 flex-1 flex-col overflow-x-hidden">
+                    {children}
+                </main>
+            </div>
+    );
+}

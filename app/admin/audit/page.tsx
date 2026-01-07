@@ -27,7 +27,7 @@ export default async function AuditPage({ searchParams }: PageProps) {
     const [logs, total] = await Promise.all([
         prisma.adminAuditLog.findMany({
             include: {
-                admin: {
+                User: {
                     select: { email: true, name: true },
                 },
             },
@@ -70,7 +70,7 @@ export default async function AuditPage({ searchParams }: PageProps) {
                                         </div>
                                     </td>
                                     <td className="px-4 py-3">
-                                        <span className="text-sm">{log.admin.name || log.admin.email}</span>
+                                        <span className="text-sm">{log.User.name || log.User.email}</span>
                                     </td>
                                     <td className="max-w-md truncate px-4 py-3">{log.summary}</td>
                                     <td className="px-4 py-3 text-muted-foreground">{log.ipAddress || "—"}</td>

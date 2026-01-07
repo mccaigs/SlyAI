@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { stripe } from "@/lib/stripe";
 import { prisma } from "@/lib/prisma";
 import { PLANS } from "@/lib/subscription";
+import { generateId } from "@/lib/id-utils";
 import type { SubscriptionPlan } from "@/lib/ai/models";
 import Stripe from "stripe";
 
@@ -51,6 +52,7 @@ export async function POST(req: Request) {
         await prisma.subscription.upsert({
             where: { userId: session.metadata.userId },
             create: {
+                id: generateId(),
                 userId: session.metadata.userId,
                 stripeSubscriptionId: subscription.id,
                 stripeCustomerId: subscription.customer as string,
@@ -60,6 +62,7 @@ export async function POST(req: Request) {
                 currentPeriodEnd: new Date(subscription.current_period_end * 1000),
                 // Set limits based on plan
                 searchCreditsLimit: PLANS[plan as keyof typeof PLANS]?.credits ?? 0,
+                updatedAt: new Date(),
             },
             update: {
                 stripeSubscriptionId: subscription.id,

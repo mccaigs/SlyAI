@@ -26,7 +26,7 @@ model Account {
 }
 
 model AdminAuditLog {
-  id         String   @id
+  id         String   @id @default(cuid())
   adminId    String
   action     String
   targetType String?
@@ -44,17 +44,71 @@ model AdminAuditLog {
 }
 
 model ApiProvider {
-  id                 String   @id
-  slug               String   @unique
+  id                 String    @id @default(cuid())
+  slug               String    @unique
   name               String
   baseUrl            String?
-  isEnabled          Boolean  @default(true)
+  apiKey             String?   // Encrypted API key - never expose to client
+  isEnabled          Boolean   @default(true)
   monthlyBudgetCents Int?
-  currentSpendCents  Int      @default(0)
-  lastBudgetReset    DateTime @default(now())
-  isKilled           Boolean  @default(false)
-  createdAt          DateTime @default(now())
-  updatedAt          DateTime
+  currentSpendCents  Int       @default(0)
+  lastBudgetReset    DateTime  @default(now())
+  lastModelSync      DateTime? // When models were last fetched from this provider
+  isKilled           Boolean   @default(false)
+  defaultModelId     String?   // Default AI model for this provider
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+  AiModel            AiModel[] // Models available through this provider
+}
+
+// AI Model discovered from provider APIs (OpenRouter, OpenAI, Anthropic, etc.)
+// Pricing is stored as USD per 1 million tokens for clarity
+model AiModel {
+  id                String   @id @default(cuid())
+  
+  // Provider relationship
+  providerId        String
+  provider          ApiProvider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  
+  // Model identification
+  modelId           String   // External ID from provider (e.g., "anthropic/claude-3.5-sonnet")
+  canonicalSlug     String   // URL-safe slug for internal use
+  name              String   // Display name
+  description       String?  // Model description from provider
+  
+  // Capabilities
+  contextLength     Int      // Max context window in tokens
+  supportsChat      Boolean  @default(true)
+  supportsTools     Boolean  @default(false)
+  supportsReasoning Boolean  @default(false) // Chain-of-thought / extended thinking
+  supportsJson      Boolean  @default(false) // Structured output / JSON mode
+  supportsVision    Boolean  @default(false) // Image input capability
+  supportsImage     Boolean  @default(false) // Image output capability
+  supportsCode      Boolean  @default(false) // Optimized for coding
+  
+  // Pricing (USD per 1 million tokens)
+  inputPricePerM    Decimal  @db.Decimal(12, 6) // e.g., 3.000000 = $3/1M tokens
+  outputPricePerM   Decimal  @db.Decimal(12, 6)
+  
+  // Raw pricing from provider (for reference/debugging)
+  rawPricing        Json?    // Original pricing object from API
+  
+  // Admin controls
+  enabled           Boolean  @default(false) // Must be explicitly enabled for use
+  displayOrder      Int      @default(0)     // For sorting in UI
+  
+  // Timestamps
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  
+  // Relations
+  planModels        PlanModel[]
+  
+  // Unique constraint: one model ID per provider
+  @@unique([providerId, modelId])
+  @@index([enabled])
+  @@index([providerId])
+  @@index([canonicalSlug])
 }
 
 model ChatMessage {
@@ -89,12 +143,12 @@ model Folder {
 }
 
 model InstitutionDomain {
-  id        String   @id
+  id        String   @id @default(cuid())
   domain    String   @unique
   label     String?
   allowed   Boolean  @default(true)
   createdAt DateTime @default(now())
-  updatedAt DateTime
+  updatedAt DateTime @updatedAt
 }
 
 model PlagiarismReport {
@@ -113,23 +167,115 @@ model PlagiarismReport {
 }
 
 model Plan {
-  id              String   @id
-  slug            String   @unique
+  id              String      @id @default(cuid())
+  slug            String      @unique
   name            String
-  brand           String   @default("studentlyai")
-  stripePriceId   String?  @unique
-  monthlyPriceGbp Int
-  limits          Json
-  features        Json     @default("{}")
-  isActive        Boolean  @default(true)
-  isHighlighted   Boolean  @default(false)
-  displayOrder    Int      @default(0)
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime
+  description     String?
+  brand           String      @default("studentlyai")
+  isActive        Boolean     @default(true)
+  isPublic        Boolean     @default(true)
+  isHighlighted   Boolean     @default(false)
+  isFairUse       Boolean     @default(false)
+  displayOrder    Int         @default(0)
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  // Relations
+  planModels      PlanModel[]
+  planFeatures    PlanFeature[]
+  planLimits      PlanLimits?
+  planPrices      PlanPrice[]
 
   @@index([brand])
   @@index([isActive])
+  @@index([isPublic])
+  @@index([displayOrder])
 }
+
+// Multi-currency pricing for plans
+model PlanPrice {
+  id             String   @id @default(cuid())
+  planId         String
+  currency       String   // "GBP", "USD", "EUR"
+  amount         Int      // Price in cents (e.g., 1900 = £19.00)
+  stripePriceId  String?  @unique // Stripe Price ID for this currency
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  plan           Plan     @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  @@unique([planId, currency])
+  @@index([planId])
+  @@index([currency])
+}
+
+// Maps which AI models are available to which plans
+// Enforces model access control and usage limits per plan
+model PlanModel {
+  id               String   @id @default(cuid())
+  planId           String
+  aiModelId        String
+  priority         Int      @default(0)        // Lower = higher priority for routing
+  maxTokens        Int?                        // Max tokens per request (null = unlimited)
+  
+  // Token limits (used when plan.tokenAllocationMode = "per_model")
+  monthlyTokenLimit Int?                       // Monthly token cap for this model
+  dailyTokenLimit   Int?                       // Daily token cap for this model
+  
+  // Spend tracking (legacy, may deprecate in favor of token tracking)
+  monthlyCapUsd    Decimal? @db.Decimal(10, 2) // Monthly spend cap for this model on this plan
+  currentMonthUsd  Decimal  @default(0) @db.Decimal(10, 6) // Current month spend
+  lastCapReset     DateTime @default(now())    // Last time monthly cap was reset
+  
+  enabled          Boolean  @default(true)     // Can be disabled without deleting mapping
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  
+  plan             Plan     @relation(fields: [planId], references: [id], onDelete: Cascade)
+  aiModel          AiModel  @relation(fields: [aiModelId], references: [id], onDelete: Cascade)
+  
+  @@unique([planId, aiModelId])
+  @@index([planId])
+  @@index([aiModelId])
+  @@index([enabled])
+}
+
+// Feature flags mapped to plans
+// Controls which features are available to which plans
+model PlanFeature {
+  id          String   @id @default(cuid())
+  planId      String
+  featureSlug String   // e.g., "deep_search", "citations", "collaboration"
+  enabled     Boolean  @default(true)
+  metadata    Json?    // Additional feature-specific config
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  plan        Plan     @relation(fields: [planId], references: [id], onDelete: Cascade)
+  
+  @@unique([planId, featureSlug])
+  @@index([planId])
+  @@index([featureSlug])
+}
+
+// Global feature flags (not plan-specific)
+// Allows instant feature toggling without redeployment
+model FeatureFlag {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  description String?
+  enabled     Boolean  @default(false)
+  environment String   @default("production") // "production", "staging", "development"
+  metadata    Json?    // Additional configuration
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@index([enabled])
+  @@index([environment])
+}
+
+
 
 model Profile {
   id        String   @id
@@ -173,33 +319,44 @@ model Subscription {
 }
 
 model UsageLog {
-  id           String   @id
+  id           String   @id @default(cuid())
   userId       String
   sessionId    String?
+  planId       String?  // User's plan at time of request
+  aiModelId    String?  // Resolved AI model used
   type         String
-  modelId      String?
+  modelId      String?  // Legacy: provider model ID string
   inputTokens  Int      @default(0)
   outputTokens Int      @default(0)
-  costCents    Int      @default(0)
+  costCents    Int      @default(0)       // Legacy: cost in cents
+  costUsd      Decimal  @default(0) @db.Decimal(10, 6) // Precise USD cost
   createdAt    DateTime @default(now())
 
   @@index([createdAt])
   @@index([type])
   @@index([userId])
+  @@index([planId])
+  @@index([aiModelId])
+}
+
+enum Role {
+  USER
+  ADMIN
+  SUPERADMIN
 }
 
 model User {
   id                  String             @id
   email               String             @unique
   createdAt           DateTime           @default(now())
-  updatedAt           DateTime
+  updatedAt           DateTime           @updatedAt
   emailVerified       DateTime?
   password            String?
   image               String?
   name                String?
   onboardingCompleted Boolean            @default(false)
   brand               String             @default("studentlyai")
-  role                String             @default("user")
+  role                Role               @default(USER)
   status              String             @default("active")
   Account             Account[]
   AdminAuditLog       AdminAuditLog[]
@@ -209,7 +366,17 @@ model User {
   Profile             Profile[]
   Session             Session[]
   Subscription        Subscription?
-  UserProfile         UserProfile?
+  userProfile         UserProfile?
+  aiWritingProfile    AIWritingProfile?
+  
+  // V1 Features
+  documents           Document[]
+  documentCollaborations DocumentCollaborator[]
+  files               UserFile[]
+  citations           Citation[]
+  audioRecordings     AudioRecording[]
+  ownedGroups         Group[]            @relation("GroupOwner")
+  groupMemberships    GroupMember[]
 }
 
 model UserProfile {
@@ -239,7 +406,74 @@ model UserProfile {
   createdAt                   DateTime @default(now())
   updatedAt                   DateTime
   locale                      String?  @default("en-GB")
+  
+  // AI Writing Style Profile
+  country                     String?
+  primaryLanguage             String?
+  subjects                    String[]
+  courseName                  String?
+  institution                 String?
+  referencingStyle            String?
+  writingSamples              WritingSample[]
+  aiStyleProfile              Json?
+  onboardingStep              Int      @default(1)
+  onboardingData              Json?
+  
   User                        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model WritingSample {
+  id          String   @id @default(cuid())
+  userId      String
+  userProfile UserProfile @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  fileName    String
+  fileType    String
+  fileSize    Int
+  fileUrl     String?
+  content     String   @db.Text
+  wordCount   Int      @default(0)
+  uploadedAt  DateTime @default(now())
+  
+  @@index([userId])
+}
+
+model AIWritingProfile {
+  id                   String   @id @default(cuid())
+  userId               String   @unique
+  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  // Spelling & Language
+  spellingConvention   String   // "british" | "american" | "mixed"
+  
+  // Style Metrics (0-1 scale where applicable)
+  formalityScore       Float    // 0 = informal, 1 = highly formal
+  sentenceComplexity   Float    // 0 = simple, 1 = complex
+  vocabularyLevel      Float    // 0 = basic, 1 = advanced
+  passiveVoiceRatio    Float    // 0 = all active, 1 = all passive
+  
+  // Descriptive Analysis
+  toneDescriptor       String   // e.g., "analytical", "conversational", "authoritative"
+  structuralPatterns   String[] // e.g., ["uses topic sentences", "employs hedging language"]
+  
+  // Statistical Markers
+  avgSentenceLength    Float
+  avgParagraphLength   Float
+  avgWordLength        Float
+  
+  // Consistency & Confidence
+  consistencyScore     Float    // How consistent the style is across samples
+  confidenceScore      Float    // AI's confidence in the analysis
+  
+  // Embedding for semantic matching (stored as JSON array of floats)
+  styleEmbedding       Json?    
+  
+  // Metadata
+  sampleCount          Int      @default(0)
+  totalWordCount       Int      @default(0)
+  analysedAt           DateTime @default(now())
+  version              Int      @default(1)
+  
+  @@index([userId])
 }
 
 model VerificationToken {
@@ -249,3 +483,423 @@ model VerificationToken {
 
   @@unique([identifier, token])
 }
+
+// Blog System
+model BlogPost {
+  id              String   @id @default(cuid())
+  title           String
+  slug            String   @unique
+  excerpt         String?
+  content         String   @db.Text
+  published       Boolean  @default(false)
+  publishedAt     DateTime?
+  seoTitle        String?
+  seoDescription  String?
+  authorId        String?
+  viewCount       Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  views           BlogPostView[]
+
+  @@index([published])
+  @@index([slug])
+}
+
+model BlogPostView {
+  id        String   @id @default(cuid())
+  postId    String
+  post      BlogPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  viewedAt  DateTime @default(now())
+  
+  @@index([postId])
+  @@index([viewedAt])
+}
+
+// Observability: Request tracking with correlation IDs
+model RequestLog {
+  id              String   @id @default(cuid())
+  correlationId   String   @unique // Trace entire request lifecycle
+  userId          String?
+  sessionId       String?
+  endpoint        String   // API endpoint called
+  method          String   // HTTP method
+  statusCode      Int?     // Response status
+  durationMs      Int?     // Request duration in milliseconds
+  errorMessage    String?  @db.Text
+  errorStack      String?  @db.Text
+  metadata        Json?    // Additional context
+  createdAt       DateTime @default(now())
+  
+  @@index([correlationId])
+  @@index([userId])
+  @@index([createdAt])
+  @@index([statusCode])
+}
+
+// Observability: AI provider health and performance tracking
+model ProviderHealthLog {
+  id              String   @id @default(cuid())
+  providerId      String
+  modelId         String?  // Specific model if applicable
+  requestCount    Int      @default(0)
+  successCount    Int      @default(0)
+  failureCount    Int      @default(0)
+  timeoutCount    Int      @default(0)
+  avgLatencyMs    Int?     // Average latency
+  p95LatencyMs    Int?     // 95th percentile
+  p99LatencyMs    Int?     // 99th percentile
+  totalCostUsd    Decimal  @default(0) @db.Decimal(10, 6)
+  windowStart     DateTime // Start of measurement window
+  windowEnd       DateTime // End of measurement window
+  createdAt       DateTime @default(now())
+  
+  @@index([providerId])
+  @@index([windowStart])
+  @@index([createdAt])
+}
+
+// Circuit Breaker state for AI providers
+model CircuitBreakerState {
+  id                String   @id @default(cuid())
+  providerId        String   @unique
+  state             String   @default("closed") // "closed", "open", "half_open"
+  failureCount      Int      @default(0)
+  lastFailureAt     DateTime?
+  openedAt          DateTime?
+  halfOpenAt        DateTime?
+  nextRetryAt       DateTime? // When to attempt half-open
+  metadata          Json?     // Failure details, thresholds, etc.
+  updatedAt         DateTime @updatedAt
+  
+  @@index([state])
+  @@index([providerId])
+}
+
+// GDPR: Data deletion requests tracking
+model DataDeletionRequest {
+  id              String   @id @default(cuid())
+  userId          String
+  requestedBy     String   // User ID who requested (could be admin)
+  status          String   @default("pending") // "pending", "processing", "completed", "failed"
+  deletionType    String   // "full", "partial"
+  itemsDeleted    Json?    // Track what was deleted
+  errorMessage    String?  @db.Text
+  requestedAt     DateTime @default(now())
+  completedAt     DateTime?
+  
+  @@index([userId])
+  @@index([status])
+  @@index([requestedAt])
+}
+
+// Encrypted secrets storage
+model EncryptedSecret {
+  id              String   @id @default(cuid())
+  key             String   @unique // Secret identifier (e.g., "openai_api_key")
+  encryptedValue  String   @db.Text // Encrypted with envelope encryption
+  keyVersion      Int      @default(1) // For key rotation
+  algorithm       String   @default("AES-256-GCM")
+  metadata        Json?    // Additional context
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  lastRotatedAt   DateTime @default(now())
+  
+  @@index([key])
+  @@index([keyVersion])
+}
+
+// V1 FEATURES: Rich Text Documents
+model Document {
+  id              String   @id @default(cuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  groupId         String?  // Optional: belongs to a group
+  group           Group?   @relation(fields: [groupId], references: [id], onDelete: SetNull)
+  
+  title           String
+  content         String   @db.Text // Rich text content (JSON or HTML)
+  contentFormat   String   @default("json") // "json" or "html"
+  
+  // Metadata
+  wordCount       Int      @default(0)
+  characterCount  Int      @default(0)
+  
+  // Version control
+  version         Int      @default(1)
+  versions        DocumentVersion[]
+  
+  // AI integration
+  aiGenerated     Boolean  @default(false)
+  lastAiEditAt    DateTime?
+  
+  // Sharing & collaboration
+  isPublic        Boolean  @default(false)
+  shareToken      String?  @unique
+  collaborators   DocumentCollaborator[]
+  
+  // Timestamps
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  lastEditedAt    DateTime @default(now())
+  
+  @@index([userId])
+  @@index([groupId])
+  @@index([createdAt])
+  @@index([shareToken])
+}
+
+// Document version history
+model DocumentVersion {
+  id              String   @id @default(cuid())
+  documentId      String
+  document        Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  
+  version         Int
+  content         String   @db.Text
+  contentFormat   String   @default("json")
+  
+  // Change tracking
+  changedBy       String   // User ID
+  changeType      String   @default("edit") // "edit", "ai_rewrite", "ai_expand", etc.
+  changeSummary   String?
+  
+  createdAt       DateTime @default(now())
+  
+  @@unique([documentId, version])
+  @@index([documentId])
+  @@index([createdAt])
+}
+
+// Document collaborators
+model DocumentCollaborator {
+  id              String   @id @default(cuid())
+  documentId      String
+  document        Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  role            String   @default("viewer") // "owner", "editor", "viewer"
+  invitedBy       String   // User ID who invited
+  
+  createdAt       DateTime @default(now())
+  
+  @@unique([documentId, userId])
+  @@index([documentId])
+  @@index([userId])
+}
+
+// V1 FEATURES: File Management
+model UserFile {
+  id              String   @id @default(cuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  groupId         String?  // Optional: belongs to a group
+  group           Group?   @relation(fields: [groupId], references: [id], onDelete: SetNull)
+  
+  // File metadata
+  filename        String
+  originalName    String
+  mimeType        String
+  fileSize        Int      // Bytes
+  
+  // Storage
+  storageKey      String   @unique // S3 key or file path
+  encryptedKey    String?  // Encryption key for file (encrypted itself)
+  
+  // AI processing
+  isProcessed     Boolean  @default(false)
+  extractedText   String?  @db.Text
+  processingError String?
+  
+  // Usage tracking
+  usedInDocuments String[] // Document IDs where this file is referenced
+  usedInChats     String[] // Chat session IDs where this file is used
+  
+  // Timestamps
+  uploadedAt      DateTime @default(now())
+  lastAccessedAt  DateTime @default(now())
+  
+  @@index([userId])
+  @@index([groupId])
+  @@index([uploadedAt])
+  @@index([storageKey])
+}
+
+// V1 FEATURES: Citations & References
+model Citation {
+  id              String   @id @default(cuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  documentId      String?  // Optional: associated with a document
+  
+  // Citation details
+  citationType    String   // "book", "article", "website", "journal", etc.
+  citationStyle   String   @default("apa") // "apa", "harvard", "mla", "chicago"
+  
+  // Common fields
+  title           String
+  authors         String[] // Array of author names
+  year            Int?
+  url             String?
+  accessDate      DateTime?
+  
+  // Book-specific
+  publisher       String?
+  isbn            String?
+  edition         String?
+  
+  // Article/Journal-specific
+  journalName     String?
+  volume          String?
+  issue           String?
+  pages           String?
+  doi             String?
+  
+  // Website-specific
+  websiteName     String?
+  publishDate     DateTime?
+  
+  // Generated citation strings
+  formattedApa    String?  @db.Text
+  formattedHarvard String? @db.Text
+  formattedMla    String?  @db.Text
+  
+  // Metadata
+  isAiGenerated   Boolean  @default(false)
+  verified        Boolean  @default(false)
+  notes           String?  @db.Text
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  @@index([userId])
+  @@index([documentId])
+  @@index([citationType])
+}
+
+// V1 FEATURES: Audio Recording & Transcription
+model AudioRecording {
+  id              String   @id @default(cuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  // Audio file
+  filename        String
+  storageKey      String   @unique
+  mimeType        String
+  fileSize        Int      // Bytes
+  duration        Int?     // Seconds
+  
+  // Transcription
+  transcription   String?  @db.Text
+  transcriptionStatus String @default("pending") // "pending", "processing", "completed", "failed"
+  transcriptionError String?
+  transcriptionCost Decimal? @db.Decimal(10, 6)
+  
+  // AI provider used
+  providerId      String?
+  modelId         String?
+  
+  // Usage
+  insertedIntoDocument String? // Document ID if inserted
+  
+  // Timestamps
+  recordedAt      DateTime @default(now())
+  transcribedAt   DateTime?
+  
+  @@index([userId])
+  @@index([transcriptionStatus])
+  @@index([recordedAt])
+}
+
+// V1 FEATURES: Groups & Collaboration
+model Group {
+  id              String   @id @default(cuid())
+  name            String
+  description     String?
+  
+  // Owner
+  ownerId         String
+  owner           User     @relation("GroupOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  
+  // Settings
+  isPublic        Boolean  @default(false)
+  inviteCode      String?  @unique
+  maxMembers      Int      @default(10)
+  
+  // Members
+  members         GroupMember[]
+  
+  // Shared resources
+  documents       Document[]
+  files           UserFile[]
+  
+  // Timestamps
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  @@index([ownerId])
+  @@index([inviteCode])
+}
+
+model GroupMember {
+  id              String   @id @default(cuid())
+  groupId         String
+  group           Group    @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  role            String   @default("member") // "owner", "admin", "editor", "viewer"
+  invitedBy       String   // User ID who invited
+  
+  joinedAt        DateTime @default(now())
+  
+  @@unique([groupId, userId])
+  @@index([groupId])
+  @@index([userId])
+}
+
+// Plan limits for V1 features
+model PlanLimits {
+  id                    String   @id @default(cuid())
+  planId                String   @unique
+  plan                  Plan     @relation(fields: [planId], references: [id], onDelete: Cascade)
+  
+  // Token Allocation Strategy
+  // "total_pool" = all models share one monthly token pool
+  // "per_model" = each model has individual limits (defined in PlanModel)
+  tokenAllocationMode   String   @default("total_pool") // "total_pool" | "per_model"
+  totalMonthlyTokens    Int?     // Used when tokenAllocationMode = "total_pool"
+  totalDailyTokens      Int?     // Optional daily cap for total pool mode
+  tokenRefillDay        Int      @default(1) // Day of month when tokens refill (1-28)
+  
+  // Document limits
+  maxDocuments          Int      @default(10)
+  maxDocumentSize       Int      @default(50000) // Characters
+  maxVersionsPerDoc     Int      @default(10)
+  
+  // File limits
+  maxFiles              Int      @default(5)
+  maxFileSize           Int      @default(10485760) // 10MB in bytes
+  maxTotalStorage       Int      @default(52428800) // 50MB in bytes
+  allowedFileTypes      String[] @default(["pdf", "docx", "txt"])
+  
+  // Audio limits
+  maxAudioDuration      Int      @default(300) // 5 minutes in seconds
+  maxAudioFiles         Int      @default(5)
+  transcriptionEnabled  Boolean  @default(false)
+  
+  // Citation limits
+  maxCitations          Int      @default(50)
+  
+  // Collaboration limits
+  maxGroups             Int      @default(1)
+  maxGroupMembers       Int      @default(5)
+  maxCollaborators      Int      @default(3)
+  
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  
+  @@index([planId])
+}
+

@@ -1,0 +1,356 @@
+{
+  "common": {
+    "appName": "StudentlyAI",
+    "loading": "Laden...",
+    "save": "Opslaan",
+    "cancel": "Annuleren",
+    "edit": "Bewerken",
+    "delete": "Verwijderen",
+    "search": "Zoeken",
+    "submit": "Verzenden",
+    "back": "Terug",
+    "next": "Volgende",
+    "finish": "Voltooien",
+    "close": "Sluiten",
+    "yes": "Ja",
+    "no": "Nee",
+    "or": "of",
+    "and": "en",
+    "saved": "Opgeslagen!",
+    "error": "Fout",
+    "success": "Succes"
+  },
+  "nav": {
+    "chat": "Chat",
+    "search": "Zoeken",
+    "notes": "Notities",
+    "agents": "Agenten",
+    "agentStore": "Agentenwinkel",
+    "files": "Bestanden",
+    "groups": "Studiegroepen",
+    "workspaces": "Werkruimtes",
+    "indexing": "Indexering",
+    "academic": "Academisch",
+    "study": "Studeren",
+    "plagiarism": "Plagiaatcontrole",
+    "settings": "Instellingen",
+    "help": "Help",
+    "pricing": "Prijzen",
+    "blog": "Blog",
+    "openApp": "App openen",
+    "login": "Inloggen",
+    "logout": "Uitloggen"
+  },
+  "home": {
+    "welcomeMessage": "Wat wilt u weten?",
+    "cta": "Waaraan wilt u vandaag werken?",
+    "greeting": {
+      "morning": "Goedemorgen",
+      "afternoon": "Goedemiddag",
+      "evening": "Goedenavond"
+    },
+    "subheadlines": {
+      "default": "Waar wilt u vandaag aan werken?",
+      "withSubject": "Zullen we vandaag aan {subject} werken?",
+      "diveInto": "Klaar om in {subject} te duiken?",
+      "withStageAndSubject": "Klaar om te herhalen voor {stage} {subject}?",
+      "tackleTopics": "Wilt u wat {topic} oefeningen aanpakken?"
+    },
+    "inputPlaceholder": "Wat wilt u weten?",
+    "legalNotice": "Door berichten te sturen naar StudentlyAI, gaat u akkoord met onze <terms>Algemene voorwaarden</terms> en ons <privacy>Privacybeleid</privacy>.",
+    "terms": "Voorwaarden",
+    "privacyPolicy": "Privacybeleid",
+    "modes": {
+      "deepSearch": "Diep zoeken",
+      "think": "Denken",
+      "study": "Studeren"
+    },
+    "quickActions": {
+      "research": "Onderzoek",
+      "brainstorm": "Brainstormen",
+      "analyseData": "Gegevens analyseren",
+      "createImages": "Afbeeldingen maken",
+      "code": "Code",
+      "more": "Meer"
+    }
+  },
+  "tools": {
+    "title": "Hulpmiddelen",
+    "plagiarismCheck": "Plagiaatcontrole"
+  },
+  "settings": {
+    "title": "Instellingen",
+    "description": "Beheer uw StudentlyAI-account en voorkeuren.",
+    "sections": {
+      "account": "Account",
+      "accessibility": "Toegankelijkheid en ondersteuningsbehoeften",
+      "notifications": "Meldingen",
+      "privacy": "Privacy en gegevens",
+      "language": "Taal en regio"
+    },
+    "profile": {
+      "title": "Uw profiel",
+      "description": "Beheer hoe u aan de AI verschijnt en personaliseer uw ervaring.",
+      "displayName": "Weergavenaam",
+      "displayNameHint": "Zo zal de AI u in gesprekken aanspreken.",
+      "email": "E-mailadres",
+      "notSet": "Niet ingesteld"
+    },
+    "academic": {
+      "title": "Academisch profiel",
+      "description": "Werk uw leercontext bij om relevantere suggesties te krijgen.",
+      "primarySubject": "Hoofdvak",
+      "educationalStage": "Opleidingsniveau",
+      "academicYear": "Academisch jaar",
+      "location": "Locatie",
+      "learningGoals": "Leerdoelen",
+      "learningGoalsPlaceholder": "Wat wilt u bereiken?",
+      "challengingTopics": "Moeilijke onderwerpen",
+      "challengingTopicsPlaceholder": "Welke onderwerpen vindt u moeilijk?"
+    },
+    "accessibility": {
+      "title": "Toegankelijkheid en ondersteuningsbehoeften",
+      "description": "Pas uw ervaring aan op uw leerbehoeften.",
+      "dyslexiaFont": "Dyslexievriendelijk lettertype",
+      "dyslexiaFontDesc": "Gebruik het OpenDyslexic-lettertype voor betere leesbaarheid",
+      "simplifiedLanguage": "Vereenvoudigde taalmodus",
+      "simplifiedLanguageDesc": "AI-antwoorden gebruiken eenvoudigere, kortere zinnen",
+      "reducedCognitiveLoad": "Verminderde cognitieve belasting",
+      "reducedCognitiveLoadDesc": "Minder rommel, grotere afstand, minder gelijktijdige acties",
+      "highContrast": "Hoog contrast-modus",
+      "highContrastDesc": "Verhoogd contrast voor betere zichtbaarheid",
+      "textToSpeech": "Tekst-naar-spraak",
+      "textToSpeechDesc": "Audio-afspelen van AI-antwoorden inschakelen",
+      "speechToText": "Spraak-naar-tekst",
+      "speechToTextDesc": "Spraakinvoer voor chatberichten inschakelen"
+    },
+    "language": {
+      "title": "Taal en regio",
+      "description": "Kies uw voorkeurstaal en regionale instellingen.",
+      "selectLanguage": "Taal selecteren",
+      "currentLanguage": "Huidige taal"
+    },
+    "notifications": {
+      "title": "Meldingsvoorkeuren",
+      "description": "Bepaal hoe en wanneer u meldingen ontvangt.",
+      "comingSoon": "Meldingsinstellingen binnenkort beschikbaar"
+    },
+    "privacySection": {
+      "title": "Privacy en gegevens",
+      "description": "Beheer uw gegevens en privacyvoorkeuren.",
+      "comingSoon": "Privacy-instellingen binnenkort beschikbaar"
+    }
+  },
+  "onboarding": {
+    "title": "Welkom bij StudentlyAI",
+    "subtitle": "Laten we uw leerervaring personaliseren",
+    "steps": {
+      "academicContext": "Academische context",
+      "supportNeeds": "Ondersteuningsbehoeften",
+      "learningStyle": "Leerstijl",
+      "deviceAccess": "Apparaat en toegang",
+      "privacyConsent": "Privacy en toestemming"
+    },
+    "academic": {
+      "title": "Vertel ons over uw studie",
+      "subtitle": "Dit helpt ons om inhoud aan te passen aan uw niveau en vakgebied.",
+      "educationalStage": "Op welk niveau studeert u?",
+      "primarySubject": "Wat is uw hoofd- of cursusvak?",
+      "primarySubjectPlaceholder": "bijv. Informatica, Bedrijfskunde",
+      "academicYear": "In welk jaar zit u?",
+      "academicYearPlaceholder": "bijv. Jaar 1, Tweede jaar",
+      "location": "Waar bent u gevestigd? (Optioneel)",
+      "townCity": "Stad/Plaats",
+      "region": "Regio/Provincie"
+    },
+    "support": {
+      "title": "Heeft u leerondersteuningsbehoeften?",
+      "subtitle": "We passen de ervaring aan om beter voor u te werken. Alle informatie blijft privé.",
+      "learningNeeds": "Welke van deze zijn op u van toepassing? (Selecteer alles wat van toepassing is)",
+      "supportTools": "Welke ondersteuningsmiddelen gebruikt u momenteel?"
+    },
+    "learning": {
+      "title": "Hoe leert u graag?",
+      "subtitle": "Help ons uw voorkeuren te begrijpen zodat we onze antwoorden kunnen aanpassen.",
+      "learningStyle": "Wat is uw voorkeursleerstijl?",
+      "goals": "Wat zijn uw belangrijkste leerdoelen?",
+      "goalsPlaceholder": "bijv. Mijn examens halen, concepten beter begrijpen, cijfers verbeteren",
+      "challenges": "Welke onderwerpen vindt u uitdagend?",
+      "challengesPlaceholder": "bijv. Essay schrijven, statistiek, programmeren",
+      "frequency": "Hoe vaak studeert u?"
+    },
+    "device": {
+      "title": "Uw instellingen",
+      "subtitle": "Dit helpt ons de ervaring voor uw apparaat te optimaliseren.",
+      "primaryDevice": "Welk apparaat gebruikt u voornamelijk?",
+      "internetAccess": "Hoe zou u uw internetverbinding omschrijven?"
+    },
+    "consent": {
+      "title": "Privacy en toestemming",
+      "subtitle": "Wij nemen uw privacy serieus. Bekijk en bevestig alstublieft.",
+      "dataPolicy": "Ik heb het gegevensbeleid en de servicevoorwaarden gelezen en ga hiermee akkoord",
+      "dataPolicyRequired": "U moet het gegevensbeleid accepteren om door te gaan",
+      "modelImprovement": "Ik stem in met het gebruik van mijn geanonimiseerde gegevens om StudentlyAI te verbeteren (optioneel)",
+      "modelImprovementNote": "Dit is volledig optioneel en u kunt dit op elk moment in de instellingen wijzigen."
+    },
+    "complete": {
+      "title": "Alles is gereed!",
+      "subtitle": "Uw gepersonaliseerde leerervaring is klaar.",
+      "startLearning": "Beginnen met leren"
+    }
+  },
+  "plagiarism": {
+    "title": "Plagiaatcontrole",
+    "description": "Controleer uw werk op mogelijk plagiaat en krijg suggesties voor verbetering.",
+    "inputLabel": "Plak uw tekst of upload een bestand",
+    "inputPlaceholder": "Plak uw essay, opdracht of een tekst die u op plagiaat wilt controleren...",
+    "uploadFile": "Bestand uploaden",
+    "supportedFormats": "Ondersteund: .txt, .docx, .pdf",
+    "checkButton": "Controleren op plagiaat",
+    "checking": "Analyseren...",
+    "results": {
+      "title": "Resultaten",
+      "similarityScore": "Overeenkomstsscore",
+      "riskLevel": "Risiconiveau",
+      "sourcesFound": "Bronnen gevonden",
+      "noSources": "Geen overeenkomende bronnen gevonden",
+      "rewriteWithAI": "Herschrijven met AI"
+    },
+    "riskLevels": {
+      "low": "Laag risico",
+      "medium": "Middelmatig risico",
+      "high": "Hoog risico"
+    },
+    "recentChecks": {
+      "title": "Recente controles",
+      "noChecks": "Geen recente plagiaatcontroles",
+      "similarity": "overeenkomst"
+    }
+  },
+  "educationalStages": {
+    "accessToHE": "Toegang tot hoger onderwijs",
+    "foundationYear": "Propedeusejaar",
+    "hncHnd": "HNC/HND",
+    "undergraduate": "Bachelor",
+    "postgraduate": "Master",
+    "phd": "Promotie",
+    "professionalQualification": "Professionele kwalificatie",
+    "adultLearning": "Volwasseneneducatie",
+    "apprenticeship": "Leerwerktraject",
+    "tLevel": "T-Level",
+    "other": "Anders"
+  },
+  "stageGreetings": {
+    "apprenticeship": "Klaar om uw vaardigheden op te bouwen?",
+    "accessToHE": "Klaar om u voor te bereiden op de universiteit?",
+    "foundationYear": "Zullen we aan uw propedeuse werken?",
+    "hncHnd": "Klaar om uw HNC/HND-opdrachten aan te pakken?",
+    "undergraduate": "Zullen we aan uw bachelorstudie werken?",
+    "undergraduateAlt": "Klaar om in uw opdrachten te duiken?",
+    "postgraduate": "Klaar om uw onderzoek vooruit te helpen?",
+    "postgraduateAlt": "Zullen we aan uw scriptie werken?",
+    "phd": "Klaar om uw onderzoek vooruit te helpen?",
+    "phdAlt": "Zullen we uw proefschriftonderwerp verkennen?",
+    "professionalQualification": "Klaar om aan uw kwalificatie te werken?",
+    "adultLearning": "Wat wilt u vandaag verkennen?",
+    "tLevel": "Klaar om aan uw T-Level-project te werken?"
+  },
+  "errors": {
+    "unauthorised": "Ongeautoriseerd",
+    "notFound": "Niet gevonden",
+    "serverError": "Er is iets misgegaan. Probeer het opnieuw.",
+    "networkError": "Netwerkfout. Controleer uw verbinding."
+  },
+  "pricing": {
+    "title": "Prijzen",
+    "subtitle": "Kies een abonnement dat meegroeit met uw studie.",
+    "plans": {
+      "basic": {
+        "name": "Basic",
+        "price": "€ 9,99",
+        "description": "Voor lichte wekelijkse opdrachten en herhaling.",
+        "features": [
+          "50 diepe zoekopdrachten per maand",
+          "Snellere reactieprioriteit",
+          "Notities en citaten exporteren"
+        ]
+      },
+      "pro": {
+        "name": "Pro",
+        "price": "€ 19,99",
+        "highlight": "Meest populair",
+        "description": "Best voor actieve studenten in meerdere modules.",
+        "features": [
+          "200 diepe zoekopdrachten per maand",
+          "Prioriteits toegang tot nieuwe agenten",
+          "Groepswerkruimtes en gedeelde agenten"
+        ]
+      },
+      "elite": {
+        "name": "Elite",
+        "price": "€ 29,99",
+        "description": "Zwaar onderzoek, projecten en scripties.",
+        "features": [
+          "500 diepe zoekopdrachten per maand",
+          "Geavanceerde onderzoekagenten",
+          "Ondersteuning voor lange essays"
+        ]
+      },
+      "vip": {
+        "name": "VIP",
+        "price": "€ 39,99",
+        "description": "Voor power-gebruikers en student-creators.",
+        "features": [
+          "1.000 diepe zoekopdrachten per maand",
+          "Prioriteit e-mailondersteuning",
+          "Vroegtijdige toegang tot nieuwe functies"
+        ]
+      },
+      "max": {
+        "name": "MAX",
+        "price": "€ 49,99",
+        "description": "Maximale ruimte voor intensief academisch gebruik.",
+        "features": [
+          "Onbeperkte diepe zoekopdrachten (redelijk gebruik)",
+          "Hoogste prioriteit in de wachtrij",
+          "Samenwerkende werkruimtes voor groepen"
+        ]
+      }
+    },
+    "perMonth": "/ maand",
+    "getStarted": "Beginnen",
+    "processing": "Verwerken...",
+    "footer": "Alle prijzen in euro. Gebruikslimieten en abonnementen worden afgedwongen via Stripe-abonnementen en zoekcredits."
+  },
+  "blog": {
+    "title": "StudentlyAI Blog",
+    "subtitle": "Ontdek tips voor slimmer studeren, productupdates en inzichten in AI-aangedreven leren.",
+    "noPosts": "Geen blogberichten gevonden. Kom snel terug!",
+    "readMore": "Meer lezen"
+  },
+  "auth": {
+    "login": {
+      "title": "Inloggen",
+      "subtitle": "Voer uw e-mailadres en wachtwoord in om toegang te krijgen tot uw account",
+      "emailLabel": "E-mail",
+      "emailPlaceholder": "Voer uw e-mailadres in",
+      "passwordLabel": "Wachtwoord",
+      "passwordPlaceholder": "Voer uw wachtwoord in",
+      "submitButton": "Inloggen",
+      "noAccount": "Heeft u geen account?",
+      "signUpLink": "Registreren"
+    },
+    "register": {
+      "title": "Account maken",
+      "subtitle": "Voer uw e-mailadres en wachtwoord in om uw account aan te maken",
+      "emailLabel": "E-mail",
+      "emailPlaceholder": "Voer uw e-mailadres in",
+      "passwordLabel": "Wachtwoord",
+      "passwordPlaceholder": "Maak een wachtwoord",
+      "submitButton": "Account maken",
+      "creating": "Account aanmaken...",
+      "hasAccount": "Heeft u al een account?",
+      "signInLink": "Inloggen"
+    }
+  }
+}
