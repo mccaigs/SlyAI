@@ -10,7 +10,6 @@ import {
   ImageIcon,
   Code2,
   ArrowUp,
-  ChevronDown,
   BookOpen,
   MoreHorizontal,
   X,
@@ -87,7 +86,7 @@ function getPersonalisedSubheadline(
       suggestions.push("Ready to build your skills?");
     } else if (educationalStage === "Foundation Year") {
       suggestions.push("Shall we work on your foundation studies?");
-    // Higher Education
+      // Higher Education
     } else if (educationalStage === "HNC/HND") {
       suggestions.push("Ready to tackle your HNC/HND coursework?");
     } else if (educationalStage === "Undergraduate Degree") {
@@ -99,7 +98,7 @@ function getPersonalisedSubheadline(
     } else if (educationalStage === "PhD/Doctorate") {
       suggestions.push("Ready to progress your research?");
       suggestions.push("Shall we explore your thesis topic?");
-    // Other
+      // Other
     } else if (educationalStage === "Professional Qualification") {
       suggestions.push("Ready to work towards your qualification?");
     } else if (educationalStage === "Adult Learning") {
@@ -183,6 +182,7 @@ export function AuthenticatedHero({
 
   const handleModeToggle = (mode: ChatMode) => {
     setSelectedMode(mode === selectedMode ? "default" : mode);
+    setInput(""); // Clear input on mode change
   };
 
   return (
@@ -238,21 +238,18 @@ export function AuthenticatedHero({
               </button>
             </div>
             <div className="flex items-center justify-end gap-2">
-              {/* Model selector next to send button */}
-              <button className="flex items-center gap-1 rounded-full border border-transparent px-2 py-1.5 text-sm text-muted-foreground hover:bg-muted hover:text-foreground transition-colors">
-                <span className="truncate">StudentlyAI 3</span>
-                <ChevronDown className="h-4 w-4 shrink-0" />
-              </button>
-              
+              {/* Model indicator */}
+              <span className="text-sm text-muted-foreground">
+                Auto
+              </span>
               <button
                 type="button"
                 onClick={handleSubmit}
                 disabled={!input.trim() || isSubmitting}
-                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors ${
-                  input.trim() && !isSubmitting
-                    ? "bg-primary text-primary-foreground hover:bg-primary/90"
-                    : "bg-muted text-muted-foreground"
-                }`}
+                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors ${input.trim() && !isSubmitting
+                  ? "bg-primary text-primary-foreground hover:bg-primary/90"
+                  : "bg-muted text-muted-foreground"
+                  }`}
               >
                 {isSubmitting ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -271,7 +268,7 @@ export function AuthenticatedHero({
             {quickActionKeys.map((action) => (
               <button key={action.key} className="pill text-sm">
                 <action.icon className="h-4 w-4" />
-                {t(`quickActions.${action.key}`)}
+                {t(`home.quickActions.${action.key}`)}
               </button>
             ))}
           </div>
@@ -316,7 +313,7 @@ export function AuthenticatedHero({
                         className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-foreground transition hover:bg-muted"
                       >
                         <action.icon className="h-4 w-4 text-muted-foreground" />
-                        {t(`quickActions.${action.key}`)}
+                        {t(`home.quickActions.${action.key}`)}
                       </button>
                     ))}
                   </motion.div>
@@ -329,11 +326,11 @@ export function AuthenticatedHero({
         {/* Footer note */}
         <p className="mt-8 text-center text-xs text-muted-foreground sm:mt-10">
           By messaging StudentlyAI, you agree to our{" "}
-          <a href="#" className="underline hover:text-foreground">
+          <a href="/terms" className="underline hover:text-foreground">
             Terms
           </a>{" "}
           and{" "}
-          <a href="#" className="underline hover:text-foreground">
+          <a href="/privacy" className="underline hover:text-foreground">
             Privacy Policy
           </a>
           .

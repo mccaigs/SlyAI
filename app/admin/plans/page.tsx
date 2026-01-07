@@ -1,10 +1,30 @@
 import { prisma } from "@/lib/prisma";
 import { PlanCard } from "./plan-card";
 
+// Ensure we always get fresh data from the database
+export const dynamic = "force-dynamic";
+
 export default async function PlansPage() {
-    const plans = await prisma.plan.findMany({
-        orderBy: { displayOrder: "asc" },
-    });
+    // Requirements: Load directly from database, log errors, no silent fallbacks
+    let plans;
+    try {
+        plans = await prisma.plan.findMany({
+            orderBy: { displayOrder: "asc" },
+            include: {
+                planPrices: {
+                    orderBy: { currency: "asc" },
+                },
+            },
+        });
+
+        // Log success for visibility in server logs
+        console.log(`[Admin] Successfully fetched ${plans.length} plans from database.`);
+    } catch (error) {
+        // Explicitly log database failures
+        console.error("[Admin] Critical failure fetching plans from database:", error);
+        // Throw the error to be handled by the error boundary rather than showing empty state
+        throw error;
+    }
 
     return (
         <div className="p-8">

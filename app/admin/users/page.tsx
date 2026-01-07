@@ -21,11 +21,11 @@ export default async function UsersPage({ searchParams }: PageProps) {
         }
         : {};
 
-    const [users, total] = await Promise.all([
+    const [rawUsers, total] = await Promise.all([
         prisma.user.findMany({
             where,
             include: {
-                subscription: {
+                Subscription: {
                     select: {
                         plan: true,
                         status: true,
@@ -39,6 +39,12 @@ export default async function UsersPage({ searchParams }: PageProps) {
         }),
         prisma.user.count({ where }),
     ]);
+
+    // Map Prisma's 'Subscription' (uppercase) to 'subscription' (lowercase) for UI consistency
+    const users = rawUsers.map(({ Subscription, ...rest }) => ({
+        ...rest,
+        subscription: Subscription,
+    }));
 
     const totalPages = Math.ceil(total / pageSize);
 

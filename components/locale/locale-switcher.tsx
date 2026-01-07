@@ -2,7 +2,10 @@
 
 import { useState, useTransition } from "react";
 import { Globe, Check, ChevronDown } from "lucide-react";
-import { locales, localeNames, localeFlags, type Locale } from "@/i18n";
+import { SUPPORTED_LOCALES, localeNames, localeFlags, type Locale } from "@/i18n";
+
+// Filter out base "en" - users should select a specific variant like en-GB, en-US
+const SELECTABLE_LOCALES = SUPPORTED_LOCALES.filter(l => l !== "en");
 
 interface LocaleSwitcherProps {
   currentLocale: string;
@@ -68,16 +71,15 @@ export function LocaleSwitcher({ currentLocale }: LocaleSwitcherProps) {
           {/* Dropdown */}
           <div className="absolute right-0 top-full z-50 mt-2 w-56 rounded-xl border border-border bg-card p-1 shadow-lg">
             <div className="max-h-80 overflow-y-auto themable-scroll">
-              {locales.map((locale) => (
+              {SELECTABLE_LOCALES.map((locale) => (
                 <button
                   key={locale}
                   type="button"
                   onClick={() => handleLocaleChange(locale)}
-                  className={`flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm transition ${
-                    selectedLocale === locale
-                      ? "bg-muted text-foreground"
-                      : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                  }`}
+                  className={`flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm transition ${selectedLocale === locale
+                    ? "bg-muted text-foreground"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                    }`}
                 >
                   <span className="flex items-center gap-2">
                     <span className="text-base">{localeFlags[locale]}</span>

@@ -63,7 +63,7 @@
 - [x] Remove legacy workspace folder UI, redirect /workspace to /chat
 - [ ] Implement folders/projects CRUD (drag, rename, delete)
 - [ ] Add search/filter for chats and projects
-- [ ] Persist layout + folder state via Prisma
+- [x] Persist layout + folder state via Prisma
 - [ ] Build file viewer previews (images, PDFs, audio waveforms)
 
 ## Phase 9 — Payments & Guards
@@ -85,35 +85,35 @@
 > **Core Requirements**: Build a reusable first-party admin dashboard using Next.js, TypeScript, Tailwind, shadcn/ui, Supabase, and Stripe.
 
 ### 1. Global Admin Shell
-- [ ] `/admin` route group with admin-only access (role-based, DB enforced)
-- [ ] Sidebar layout inspired by Cursor IDE
-- [ ] Brand selector dropdown (StudentlyAI / PupilsAI / TeachersAI)
-- [ ] Dark mode support
+- [x] `/admin` route group with admin-only access (role-based, DB enforced)
+- [x] Sidebar layout inspired by Cursor IDE
+- [x] Brand selector dropdown (StudentlyAI / PupilsAI / TeachersAI)
+- [x] Dark mode support
 
 ### 2. Dashboard (Graphs & KPIs)
-- [ ] Real-time Metrics: MRR, Active subscriptions, New vs cancelled subs
-- [ ] Visualizations: Revenue by plan/brand, Monthly growth chart (Recharts)
-- [ ] Data sources: Stripe API + Internal subscription table
+- [x] Real-time Metrics: MRR, Active subscriptions, New vs cancelled subs
+- [x] Visualizations: Revenue by plan/brand, Monthly growth chart (Recharts)
+- [x] Data sources: Stripe API + Internal subscription table
 
 ### 3. Plan & Feature Management
-- [ ] DB-stored plans (Name, Price ID, Monthly price)
-- [ ] JSON-based Limits: Deep searches, File uploads, Context length, Agent access
-- [ ] Feature flags (on/off per plan) with instant application
+- [x] DB-stored plans (Name, Price ID, Monthly price)
+- [x] JSON-based Limits: Deep searches, File uploads, Context length, Agent access
+- [x] Feature flags (on/off per plan) with instant application
 
 ### 4. User Management
-- [ ] User search & Subscription status view
-- [ ] Actions: Suspend/ban, Grant temporary access, Override limits, Cancel subscription
+- [x] User search & Subscription status view
+- [x] Actions: Suspend/ban, Grant temporary access, Override limits, Cancel subscription
 
 ### 5. Subscription Management
-- [ ] List all subscriptions with status (active, past_due, cancelled)
+- [x] List all subscriptions with status (active, past_due, cancelled)
 - [ ] Filter by Plan tier and Brand association
 
 ### 6. API & Cost Controls
-- [ ] Provider management (Toggle on/off, Rotate keys)
-- [ ] Cost ceilings & Emergency kill-switch
+- [x] Provider management (Toggle on/off, Rotate keys)
+- [x] Cost ceilings & Emergency kill-switch
 
 ### 7. Audit & Safety
-- [ ] Full immutable audit log of all admin actions (Who changed what and when)
+- [x] Full immutable audit log of all admin actions (Who changed what and when)
 
 ## Phase 12 — Security, Privacy & Compliance
 (Required for any consumer SaaS)
@@ -125,9 +125,9 @@
 
 ## Phase 13 — AI Platform Reliability Layer
 (The hidden engine behind the app)
-- [ ] Provider fallback routing
+- [x] Provider fallback routing
 - [ ] System prompt versioning
-- [ ] Centralised AI wrapper
+- [x] Centralised AI wrapper
 - [ ] Cached responses for cost efficiency
 - [ ] Embeddings job queue
 - [ ] Streaming proxy tuning
@@ -162,7 +162,7 @@
 - [x] Create translation files with UK/US spelling variants
 - [x] Auto-detect locale from browser/user profile
 - [x] Remove school-level options (GCSE, KS3) - reserved for PupilsAI
-- [ ] AI-generated study plans
+- [x] AI-generated study plans
 - [ ] Weekly recap emails
 - [ ] Referral system
 - [ ] Shareable content

@@ -8,6 +8,13 @@ export default async function AdminLayout({
 }: {
     children: React.ReactNode;
 }) {
+    // ❌ DEV-TIME GUARD: Fail loudly if localization leaks into admin
+    if (process.env.NODE_ENV !== "production") {
+        if ((globalThis as any).__NEXT_INTL_ACTIVE__) {
+            throw new Error("❌ Localization must never be used in /admin");
+        }
+    }
+
     const session = await auth();
 
     if (!session?.user?.email) {
@@ -20,14 +27,17 @@ export default async function AdminLayout({
         select: { role: true, name: true, email: true },
     });
 
-    if (!user || (user.role !== "admin" && user.role !== "superadmin")) {
+    if (!user || (user.role.toUpperCase() !== "ADMIN" && user.role.toUpperCase() !== "SUPERADMIN")) {
         redirect("/chat");
     }
 
     return (
-        <div className="flex h-screen bg-background">
+        <div className="flex min-h-screen bg-background">
+            {/* Sidebar - natural height */}
             <AdminSidebar user={{ name: user.name, email: user.email, role: user.role }} />
-            <main className="flex-1 overflow-auto">
+
+            {/* Main content - follows document scroll */}
+            <main className="flex-1">
                 {children}
             </main>
         </div>

@@ -35,10 +35,15 @@
     "plagiarism": "Plagiarism Check",
     "settings": "Settings",
     "help": "Help",
-    "pricing": "Pricing"
+    "pricing": "Pricing",
+    "blog": "Blog",
+    "openApp": "Open App",
+    "login": "Log in",
+    "logout": "Log out"
   },
   "home": {
     "welcomeMessage": "What would you like to know?",
+    "cta": "What would you like to work on today?",
     "greeting": {
       "morning": "Good morning",
       "afternoon": "Good afternoon",
@@ -52,22 +57,22 @@
       "tackleTopics": "Want to tackle some {topic} practice?"
     },
     "inputPlaceholder": "What would you like to know?",
-    "legalNotice": "By messaging StudentlyAI, you agree to our {terms} and {privacy}.",
+    "legalNotice": "By messaging StudentlyAI, you agree to our <terms>Terms</terms> and <privacy>Privacy Policy</privacy>.",
     "terms": "Terms",
-    "privacyPolicy": "Privacy Policy"
-  },
-  "modes": {
-    "deepSearch": "DeepSearch",
-    "think": "Think",
-    "study": "Study"
-  },
-  "quickActions": {
-    "research": "Research",
-    "brainstorm": "Brainstorm",
-    "analyzeData": "Analyze Data",
-    "createImages": "Create images",
-    "code": "Code",
-    "more": "More"
+    "privacyPolicy": "Privacy Policy",
+    "modes": {
+      "deepSearch": "DeepSearch",
+      "think": "Think",
+      "study": "Study"
+    },
+    "quickActions": {
+      "research": "Research",
+      "brainstorm": "Brainstorm",
+      "analyseData": "Analyze Data",
+      "createImages": "Create images",
+      "code": "Code",
+      "more": "More"
+    }
   },
   "tools": {
     "title": "Tools",
@@ -251,9 +256,101 @@
     "tLevel": "Ready to work on your technical project?"
   },
   "errors": {
-    "unauthorized": "Unauthorized",
+    "unauthorised": "Unauthorized",
     "notFound": "Not found",
     "serverError": "Something went wrong. Please try again.",
     "networkError": "Network error. Please check your connection."
+  },
+  "pricing": {
+    "title": "Pricing",
+    "subtitle": "Choose a plan that grows with your studies.",
+    "plans": {
+      "basic": {
+        "name": "Basic",
+        "price": "£9.99",
+        "description": "For light weekly coursework and revision.",
+        "features": [
+          "50 DeepSearches per month",
+          "Faster response priority",
+          "Export notes & citations"
+        ]
+      },
+      "pro": {
+        "name": "Pro",
+        "price": "£19.99",
+        "highlight": "Most popular",
+        "description": "Best for active students across multiple modules.",
+        "features": [
+          "200 DeepSearches per month",
+          "Priority access to new agents",
+          "Group workspaces & shared agents"
+        ]
+      },
+      "elite": {
+        "name": "Elite",
+        "price": "£29.99",
+        "description": "Heavy research, projects and dissertations.",
+        "features": [
+          "500 DeepSearches per month",
+          "Advanced research agents",
+          "Long-context essay support"
+        ]
+      },
+      "vip": {
+        "name": "VIP",
+        "price": "£39.99",
+        "description": "For power users and student creators.",
+        "features": [
+          "1,000 DeepSearches per month",
+          "Priority email support",
+          "Early access to new features"
+        ]
+      },
+      "max": {
+        "name": "MAX",
+        "price": "£49.99",
+        "description": "Maximum headroom for intensive academic use.",
+        "features": [
+          "Unlimited DeepSearches (fair use)",
+          "Highest priority queueing",
+          "Collaborative workspaces for groups"
+        ]
+      }
+    },
+    "perMonth": "/ month",
+    "getStarted": "Get started",
+    "processing": "Processing...",
+    "footer": "All prices in GBP. Usage limits and plan guards are enforced via Stripe subscriptions and search credits."
+  },
+  "blog": {
+    "title": "StudentlyAI Blog",
+    "subtitle": "Discover tips for smarter studying, product updates, and insights into AI-powered learning.",
+    "noPosts": "No blog posts found. Check back soon!",
+    "readMore": "Read more"
+  },
+  "auth": {
+    "login": {
+      "title": "Sign in",
+      "subtitle": "Enter your email and password to access your account",
+      "emailLabel": "Email",
+      "emailPlaceholder": "Enter your email",
+      "passwordLabel": "Password",
+      "passwordPlaceholder": "Enter your password",
+      "submitButton": "Sign in",
+      "noAccount": "Don't have an account?",
+      "signUpLink": "Sign up"
+    },
+    "register": {
+      "title": "Create account",
+      "subtitle": "Enter your email and password to create your account",
+      "emailLabel": "Email",
+      "emailPlaceholder": "Enter your email",
+      "passwordLabel": "Password",
+      "passwordPlaceholder": "Create a password",
+      "submitButton": "Create account",
+      "creating": "Creating account...",
+      "hasAccount": "Already have an account?",
+      "signInLink": "Sign in"
+    }
   }
 }

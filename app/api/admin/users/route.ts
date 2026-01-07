@@ -2,13 +2,14 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { stripe } from "@/lib/stripe";
+import { generateId } from "@/lib/id-utils";
 
 async function isAdmin(email: string): Promise<boolean> {
     const user = await prisma.user.findUnique({
         where: { email },
         select: { role: true },
     });
-    return user?.role === "admin" || user?.role === "superadmin";
+    return user?.role?.toUpperCase() === "ADMIN" || user?.role?.toUpperCase() === "SUPERADMIN";
 }
 
 async function logAdminAction(
@@ -21,6 +22,7 @@ async function logAdminAction(
 ) {
     await prisma.adminAuditLog.create({
         data: {
+            id: generateId(), // WORKAROUND: Remove after Prisma regeneration
             adminId,
             action,
             targetType,

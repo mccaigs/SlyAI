@@ -16,7 +16,7 @@ export default async function SubscriptionsPage({ searchParams }: PageProps) {
         prisma.subscription.findMany({
             where,
             include: {
-                user: {
+                User: {
                     select: { email: true, name: true },
                 },
             },
@@ -76,8 +76,8 @@ export default async function SubscriptionsPage({ searchParams }: PageProps) {
                             <tr key={sub.id} className="hover:bg-muted/30">
                                 <td className="px-4 py-3">
                                     <div>
-                                        <p className="font-medium">{sub.user.name || "—"}</p>
-                                        <p className="text-xs text-muted-foreground">{sub.user.email}</p>
+                                        <p className="font-medium">{sub.User.name || "—"}</p>
+                                        <p className="text-xs text-muted-foreground">{sub.User.email}</p>
                                     </div>
                                 </td>
                                 <td className="px-4 py-3 capitalize">—</td>

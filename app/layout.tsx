@@ -4,8 +4,6 @@ import "@/styles/globals.css";
 
 import { Providers } from "@/providers/app-providers";
 import { ThemeScript } from "@/components/theme/theme-script";
-import { NextIntlClientProvider } from "next-intl";
-import { getLocale, getMessages } from "next-intl/server";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -14,18 +12,19 @@ export const metadata: Metadata = {
   description: "Modern AI workspace for students",
 };
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const locale = await getLocale();
-  const messages = await getMessages();
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  // 🛡️ Ensure i18n flag is reset for this request branch in dev mode
+  if (process.env.NODE_ENV !== "production") {
+    (globalThis as any).__NEXT_INTL_ACTIVE__ = false;
+  }
 
   return (
-    <html lang={locale} suppressHydrationWarning className="overflow-x-hidden">
-      <head />
-      <body className={`${inter.variable} w-full min-w-0 overflow-x-hidden font-sans antialiased`}>
+    <html lang="en" suppressHydrationWarning className="overflow-x-hidden">
+      <head>
         <ThemeScript />
-        <NextIntlClientProvider messages={messages}>
-          <Providers>{children}</Providers>
-        </NextIntlClientProvider>
+      </head>
+      <body className={`${inter.variable} w-full min-w-0 overflow-x-hidden font-sans antialiased`}>
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

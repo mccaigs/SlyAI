@@ -20,8 +20,11 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Normalize email to lowercase for case-insensitive lookup
+    const normalizedEmail = email.toLowerCase().trim();
+
     const user = await prisma.user.findUnique({
-      where: { email },
+      where: { email: normalizedEmail },
     });
 
     if (!user || !user.password) {
@@ -44,26 +47,31 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Use signIn with the normalized email
+    // The signIn function may throw a NEXT_REDIRECT which is expected
     try {
       await signIn("credentials", {
-        email,
+        email: normalizedEmail,
         password,
         redirect: false,
       });
     } catch (error: unknown) {
+      // NEXT_REDIRECT is expected behavior from NextAuth when redirect: false
+      // but authentication was successful. We can safely ignore this.
       const message = error instanceof Error ? error.message : String(error);
-      if (message.includes("NEXT_REDIRECT")) {
-        throw error;
+      if (!message.includes("NEXT_REDIRECT")) {
+        // Only log and redirect for actual errors
+        console.error("signIn error:", error);
+        return NextResponse.redirect(
+          new URL(
+            `/login?error=${encodeURIComponent(
+              "Sign in failed. Please try again."
+            )}`,
+            request.url
+          )
+        );
       }
-
-      return NextResponse.redirect(
-        new URL(
-          `/login?error=${encodeURIComponent(
-            "Sign in failed. Please try again."
-          )}`,
-          request.url
-        )
-      );
+      // NEXT_REDIRECT means auth was successful, continue to redirect
     }
 
     return NextResponse.redirect(new URL("/chat", request.url));

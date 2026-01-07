@@ -1,57 +1,77 @@
 import { getRequestConfig } from "next-intl/server";
-import { cookies, headers } from "next/headers";
-import { defaultLocale, locales, type Locale } from "@/i18n";
+import { cookies } from "next/headers";
+import {
+  defaultLocale,
+  SUPPORTED_LOCALES,
+  isValidLocale,
+  type Locale,
+} from "@/i18n";
+
+/**
+ * =============================================================================
+ * STRICT LOCALE MESSAGE LOADER
+ * =============================================================================
+ * 
+ * ⚠️  NO SILENT FALLBACK TO ENGLISH
+ * ⚠️  If a locale file is missing or invalid, this will THROW
+ * ⚠️  Locales must come from explicit user selection or stored preference
+ * 
+ * =============================================================================
+ */
+
+/**
+ * Load messages for a given locale. Throws if file is missing or invalid.
+ * NEVER silently falls back to English.
+ */
+async function getMessages(locale: string): Promise<Record<string, unknown>> {
+  // Validate that the locale is in our supported list
+  if (!isValidLocale(locale)) {
+    throw new Error(
+      `❌ Unsupported locale: "${locale}". ` +
+      `Supported locales: ${SUPPORTED_LOCALES.join(", ")}`
+    );
+  }
+
+  try {
+    const messages = (await import(`@/messages/${locale}.json`)).default;
+
+    if (!messages || typeof messages !== "object") {
+      throw new Error(`❌ Invalid locale file content: ${locale}.json`);
+    }
+
+    return messages;
+  } catch (error) {
+    // Re-throw with clear error message
+    if (error instanceof Error && error.message.startsWith("❌")) {
+      throw error;
+    }
+    throw new Error(
+      `❌ Missing or invalid locale file: messages/${locale}.json. ` +
+      `Make sure the file exists and contains valid JSON.`
+    );
+  }
+}
 
 export default getRequestConfig(async () => {
-  // Try to get locale from cookie first
+  // 1. Try to get locale from cookie (explicit user selection)
   const cookieStore = await cookies();
   const localeCookie = cookieStore.get("NEXT_LOCALE")?.value;
 
-  if (localeCookie && locales.includes(localeCookie as Locale)) {
+  // 2. If cookie exists and is valid, use it
+  if (localeCookie && isValidLocale(localeCookie)) {
+    const messages = await getMessages(localeCookie);
     return {
       locale: localeCookie,
-      messages: (await import(`@/messages/${localeCookie}.json`)).default,
+      messages,
     };
   }
 
-  // Fall back to Accept-Language header
-  const headersList = await headers();
-  const acceptLanguage = headersList.get("accept-language");
-
-  if (acceptLanguage) {
-    // Parse Accept-Language header
-    const browserLocales = acceptLanguage
-      .split(",")
-      .map((lang) => {
-        const [locale, q = "1"] = lang.trim().split(";q=");
-        return { locale: locale.trim(), quality: parseFloat(q) };
-      })
-      .sort((a, b) => b.quality - a.quality);
-
-    // Find the first matching locale
-    for (const { locale } of browserLocales) {
-      // Check exact match
-      if (locales.includes(locale as Locale)) {
-        return {
-          locale,
-          messages: (await import(`@/messages/${locale}.json`)).default,
-        };
-      }
-      // Check language-only match (e.g., "en" matches "en-GB")
-      const langOnly = locale.split("-")[0];
-      const matchingLocale = locales.find((l) => l.startsWith(langOnly));
-      if (matchingLocale) {
-        return {
-          locale: matchingLocale,
-          messages: (await import(`@/messages/${matchingLocale}.json`)).default,
-        };
-      }
-    }
-  }
-
-  // Default to en-GB
+  // 3. NO browser auto-detection - use default locale
+  //    Users must explicitly select their language via the language switcher.
+  //    This prevents silent fallback issues and ensures predictable behavior.
+  const messages = await getMessages(defaultLocale);
   return {
     locale: defaultLocale,
-    messages: (await import(`@/messages/${defaultLocale}.json`)).default,
+    messages,
   };
 });

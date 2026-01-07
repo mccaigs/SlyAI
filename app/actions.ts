@@ -1,6 +1,7 @@
 "use server";
 
 import prisma from "@/lib/prisma";
+import { generateId, generateTimestamp } from "@/lib/id-utils";
 
 import { auth } from "@/lib/auth";
 import { requireActiveSubscription } from "@/lib/subscription";
@@ -14,7 +15,7 @@ export async function getChatSessions() {
     where: { userId: session.user.id },
     include: {
       _count: {
-        select: { messages: true },
+        select: { ChatMessage: true },
       },
     },
     orderBy: { updatedAt: "desc" },
@@ -32,8 +33,10 @@ export async function createChatSession(title?: string) {
 
   const sessionData = await prisma.chatSession.create({
     data: {
+      id: generateId(),
       title,
       userId: session.user.id,
+      updatedAt: generateTimestamp(),
     },
   });
 
