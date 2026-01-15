@@ -120,26 +120,81 @@ model ChatMessage {
   ChatSession ChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
 }
 
+enum ChatScope {
+  GLOBAL
+  PROJECT
+}
+
 model ChatSession {
-  id          String        @id
-  title       String?
-  userId      String
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime
-  folderId    String?
-  ChatMessage ChatMessage[]
-  Folder      Folder?       @relation(fields: [folderId], references: [id])
-  User        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id            String        @id
+  title         String?
+  userId        String
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime
+  folderId      String?
+  scope         ChatScope     @default(GLOBAL)
+  memoryEnabled Boolean       @default(false)
+  ChatMessage   ChatMessage[]
+  Folder        Folder?       @relation(fields: [folderId], references: [id])
+  User          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@index([userId, scope])
+  @@index([updatedAt])
+}
+
+enum MemoryScope {
+  PROJECT_ONLY
+  GLOBAL
 }
 
 model Folder {
-  id          String        @id
-  userId      String
-  name        String
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime
-  ChatSession ChatSession[]
-  User        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id              String        @id
+  userId          String
+  name            String
+  icon            String?       // Emoji or icon identifier
+  color           String?       // Hex color for UI accent
+  systemPrompt    String?       @db.Text // Custom system prompt for chats in this project
+  instructions    String?       @db.Text // Custom instructions appended to prompts
+  memoryScope     MemoryScope   @default(PROJECT_ONLY) // IMMUTABLE after creation
+  isDefault       Boolean       @default(false) // Default "General" project
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime
+  ChatSession     ChatSession[]
+  FileProject     FileProject[]
+  User            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@index([userId])
+  @@index([isDefault])
+}
+
+model File {
+  id            String        @id @default(uuid())
+  userId        String
+  name          String
+  mimeType      String
+  size          Int
+  storageKey    String        // Path or key to stored file
+  extractedText String?       @db.Text // Extracted text content for AI context
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  
+  projects      FileProject[]
+  User          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@index([userId])
+  @@index([createdAt])
+}
+
+model FileProject {
+  fileId    String
+  projectId String
+  createdAt DateTime @default(now())
+  
+  File      File   @relation(fields: [fileId], references: [id], onDelete: Cascade)
+  Folder    Folder @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  
+  @@id([fileId, projectId])
+  @@index([projectId])
 }
 
 model InstitutionDomain {
@@ -179,6 +234,9 @@ model Plan {
   displayOrder    Int         @default(0)
   createdAt       DateTime    @default(now())
   updatedAt       DateTime    @updatedAt
+  
+  // Default model for "Auto" selection - must be one of the plan's allowed models
+  defaultAutoModelId String?
 
   // Relations
   planModels      PlanModel[]
@@ -373,10 +431,16 @@ model User {
   documents           Document[]
   documentCollaborations DocumentCollaborator[]
   files               UserFile[]
+  uploadedFiles       File[]
   citations           Citation[]
   audioRecordings     AudioRecording[]
   ownedGroups         Group[]            @relation("GroupOwner")
   groupMemberships    GroupMember[]
+  agents              Agent[]
+  usage               UserUsage?
+  workspaces          Workspace[]
+  workspaceMemberships WorkspaceMember[]
+  deepSearchRuns      DeepSearchRun[]
 }
 
 model UserProfile {
@@ -833,6 +897,7 @@ model Group {
   // Shared resources
   documents       Document[]
   files           UserFile[]
+  agentLinks      AgentGroupLink[]
   
   // Timestamps
   createdAt       DateTime @default(now())
@@ -859,6 +924,128 @@ model GroupMember {
   @@index([userId])
 }
 
+// AI Agents - Specialized AI copilots for different workflows
+model Agent {
+  id                String   @id @default(cuid())
+  
+  // Ownership
+  userId            String?  // null = system prebuilt agent
+  user              User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  // Identity
+  name              String
+  slug              String   @unique
+  description       String?
+  icon              String?  // Emoji or icon identifier
+  color             String?  // Hex color for accent
+  
+  // Configuration
+  systemPrompt      String   @db.Text
+  welcomeMessage    String?  @db.Text
+  
+  // Behavior settings
+  tone              String   @default("friendly") // formal, friendly, strict, socratic
+  academicLevel     String   @default("undergraduate") // school, undergraduate, postgraduate
+  
+  // Tool access (stored as JSON array of allowed tools)
+  allowedTools      String[] @default(["chat"])
+  
+  // Categorization
+  category          String   @default("general") // writing, research, revision, planning, citations
+  tags              String[]
+  
+  // Status
+  status            String   @default("active") // active, draft, archived
+  isPrebuilt        Boolean  @default(false) // System-provided agents
+  isPublic          Boolean  @default(false) // Visible in marketplace
+  isFeatured        Boolean  @default(false) // Featured in store
+  
+  // Usage tracking
+  usageCount        Int      @default(0)
+  
+  // Timestamps
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  
+  // Relations
+  sessions          AgentSession[]
+  workspaceLinks    AgentWorkspaceLink[]
+  groupLinks        AgentGroupLink[]
+  
+  @@index([userId])
+  @@index([status])
+  @@index([isPrebuilt])
+  @@index([category])
+  @@index([slug])
+}
+
+// Agent chat sessions - separate from main chat
+model AgentSession {
+  id          String   @id @default(cuid())
+  agentId     String
+  agent       Agent    @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  userId      String
+  
+  title       String?
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  messages    AgentMessage[]
+  
+  @@index([agentId])
+  @@index([userId])
+  @@index([updatedAt])
+}
+
+model AgentMessage {
+  id          String   @id @default(cuid())
+  sessionId   String
+  session     AgentSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  
+  role        String   // user, assistant
+  content     String   @db.Text
+  
+  // Optional metadata
+  toolCalls   Json?    // Tools used in this message
+  metadata    Json?    // Additional context
+  
+  createdAt   DateTime @default(now())
+  
+  @@index([sessionId])
+  @@index([createdAt])
+}
+
+// Link agents to workspaces
+model AgentWorkspaceLink {
+  id          String   @id @default(cuid())
+  agentId     String
+  agent       Agent    @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  workspaceId String   // Reference to workspace (future)
+  userId      String
+  
+  createdAt   DateTime @default(now())
+  
+  @@unique([agentId, workspaceId])
+  @@index([workspaceId])
+  @@index([userId])
+}
+
+// Link agents to study groups
+model AgentGroupLink {
+  id          String   @id @default(cuid())
+  agentId     String
+  agent       Agent    @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  groupId     String
+  group       Group    @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  addedBy     String
+  
+  createdAt   DateTime @default(now())
+  
+  @@unique([agentId, groupId])
+  @@index([groupId])
+}
+
 // Plan limits for V1 features
 model PlanLimits {
   id                    String   @id @default(cuid())
@@ -883,6 +1070,7 @@ model PlanLimits {
   maxFileSize           Int      @default(10485760) // 10MB in bytes
   maxTotalStorage       Int      @default(52428800) // 50MB in bytes
   allowedFileTypes      String[] @default(["pdf", "docx", "txt"])
+  fileUploadsPerMonth   Int      @default(10) // Monthly upload limit
   
   // Audio limits
   maxAudioDuration      Int      @default(300) // 5 minutes in seconds
@@ -897,9 +1085,237 @@ model PlanLimits {
   maxGroupMembers       Int      @default(5)
   maxCollaborators      Int      @default(3)
   
+  // === CAPABILITY LIMITS (per billing cycle) ===
+  
+  // Academic Assistant
+  academicRunsPerMonth  Int      @default(10) // Essay outlines, academic writing assistance
+  
+  // Plagiarism Checker
+  plagiarismChecksPerMonth Int   @default(5) // Plagiarism detection runs
+  
+  // Agent System
+  agentInvocationsPerMonth Int   @default(50) // Agent chat interactions
+  maxCustomAgents       Int      @default(1) // User-created agents
+  
+  // Study Tools
+  studyPlansPerMonth    Int      @default(10) // Study plan generations
+  
+  // Chat Responses
+  chatResponsesPerMonth Int      @default(100) // AI chat responses per month
+  
+  // === FEATURE FLAGS (boolean entitlements) ===
+  
+  // Study Groups
+  studyGroupsEnabled    Boolean  @default(false)
+  maxStudyGroups        Int      @default(0) // 0 = disabled
+  groupAiInteractionsPerMonth Int @default(0) // AI responses in group context
+  
+  // Workspaces
+  workspacesEnabled     Boolean  @default(false)
+  maxWorkspaces         Int      @default(0)
+  
+  // Style Analyser
+  styleAnalyserEnabled  Boolean  @default(false)
+  styleAnalysisPerMonth Int      @default(0) // Re-analysis of writing style
+  
+  // ASN/SEND Support (always available but tracked)
+  asnSendEnabled        Boolean  @default(true) // Accessibility features
+  
+  // Deep Search (existing feature)
+  deepSearchEnabled     Boolean  @default(false)
+  
   createdAt             DateTime @default(now())
   updatedAt             DateTime @updatedAt
   
   @@index([planId])
+}
+
+// Workspaces - academic containers for assignments, coursework, dissertations
+// Each workspace = one academic goal with persistent AI context
+model Workspace {
+  id              String   @id @default(cuid())
+  userId          String   // Owner of the workspace
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  name            String
+  description     String?
+  color           String?  // Hex color for UI
+  icon            String?  // Emoji or icon identifier
+  
+  // Collaboration settings
+  inviteCode      String?  @unique // For invite-based collaboration
+  
+  // Timestamps
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  lastAccessedAt  DateTime @default(now())
+  
+  // Relations
+  files           WorkspaceFile[]
+  notes           WorkspaceNote[]
+  chatSessions    WorkspaceChatSession[]
+  members         WorkspaceMember[]
+  messages        WorkspaceMessage[]
+  
+  @@index([userId])
+  @@index([inviteCode])
+}
+
+// Workspace members for collaboration (group coursework)
+model WorkspaceMember {
+  id          String    @id @default(cuid())
+  workspaceId String
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  role        String    @default("member") // "owner" | "member"
+  invitedBy   String?   // User ID who invited (null for owner)
+  
+  joinedAt    DateTime  @default(now())
+  
+  @@unique([workspaceId, userId])
+  @@index([workspaceId])
+  @@index([userId])
+}
+
+// Workspace chat messages - dedicated persistent chat per workspace
+model WorkspaceMessage {
+  id          String    @id @default(cuid())
+  workspaceId String
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  userId      String    // Who sent the message
+  
+  role        String    // "user" | "assistant"
+  content     String    @db.Text
+  
+  // AI metadata
+  modelId     String?   // AI model used for assistant messages
+  toolCalls   Json?     // Tools used in response
+  
+  createdAt   DateTime  @default(now())
+  
+  @@index([workspaceId])
+  @@index([userId])
+  @@index([createdAt])
+}
+
+// Link files to workspaces
+model WorkspaceFile {
+  id          String    @id @default(cuid())
+  workspaceId String
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  fileId      String
+  addedAt     DateTime  @default(now())
+  
+  @@unique([workspaceId, fileId])
+  @@index([workspaceId])
+  @@index([fileId])
+}
+
+// Workspace notes (quick notes within a workspace)
+model WorkspaceNote {
+  id          String    @id @default(cuid())
+  workspaceId String
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  
+  title       String?
+  content     String    @db.Text
+  
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  
+  @@index([workspaceId])
+}
+
+// Link chat sessions to workspaces
+model WorkspaceChatSession {
+  id            String    @id @default(cuid())
+  workspaceId   String
+  workspace     Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  chatSessionId String
+  addedAt       DateTime  @default(now())
+  
+  @@unique([workspaceId, chatSessionId])
+  @@index([workspaceId])
+  @@index([chatSessionId])
+}
+
+// DeepSearch Research Runs - Persisted research queries
+model DeepSearchRun {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  // Query parameters
+  query         String   @db.Text
+  depth         String   @default("standard") // "quick" | "standard" | "exhaustive"
+  sources       String   @default("mixed")    // "web" | "academic" | "government" | "mixed"
+  citationStyle String   @default("apa")      // "apa" | "harvard" | "mla" | "chicago"
+  
+  // Response data
+  response      Json     // Full structured response including summary, analysis, citations
+  
+  // Metadata
+  status        String   @default("completed") // "pending" | "processing" | "completed" | "failed"
+  errorMessage  String?
+  
+  // Usage tracking
+  inputTokens   Int      @default(0)
+  outputTokens  Int      @default(0)
+  costUsd       Decimal  @default(0) @db.Decimal(10, 6)
+  durationMs    Int      @default(0)
+  
+  // Timestamps
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  
+  @@index([userId])
+  @@index([createdAt])
+  @@index([status])
+}
+
+// User Usage Tracking - tracks per-user usage per billing cycle
+// Resets monthly based on subscription billing date
+model UserUsage {
+  id                    String   @id @default(cuid())
+  userId                String   @unique
+  user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  // Current billing period
+  periodStart           DateTime @default(now())
+  periodEnd             DateTime
+  
+  // File usage
+  fileUploadsUsed       Int      @default(0)
+  storageUsedBytes      Int      @default(0)
+  
+  // Academic tools
+  academicRunsUsed      Int      @default(0)
+  plagiarismChecksUsed  Int      @default(0)
+  studyPlansUsed        Int      @default(0)
+  
+  // Agent usage
+  agentInvocationsUsed  Int      @default(0)
+  
+  // Chat responses
+  chatResponsesUsed     Int      @default(0)
+  
+  // Group AI usage (per-user even in group context)
+  groupAiInteractionsUsed Int    @default(0)
+  
+  // Style analysis
+  styleAnalysisUsed     Int      @default(0)
+  
+  // Deep search (existing)
+  searchCreditsUsed     Int      @default(0)
+  
+  // Timestamps
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  lastResetAt           DateTime @default(now())
+  
+  @@index([userId])
+  @@index([periodEnd])
 }
 

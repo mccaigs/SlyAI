@@ -12,7 +12,14 @@ async function isAdmin(email: string): Promise<boolean> {
 }
 
 export default async function AdminModelsPage() {
-    const session = await auth();
+    let session = null;
+    try {
+        session = await auth();
+    } catch (error) {
+        console.error("[Admin Models] Auth error:", error);
+        redirect("/login");
+    }
+    
     if (!session?.user?.email) {
         redirect("/login");
     }

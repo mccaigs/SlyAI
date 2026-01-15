@@ -85,11 +85,17 @@ export async function GET(req: Request, context: RouteContext) {
         }
 
         const data = await response.json();
+        
+        // Log the raw response for debugging
+        console.log("[Balance API] OpenRouter response:", JSON.stringify(data, null, 2));
 
-        // OpenRouter response shape: { total_credits: number, total_usage: number }
-        const totalCredits = data.total_credits || 0;
-        const totalUsage = data.total_usage || 0;
+        // OpenRouter response shape: { data: { total_credits: number, total_usage: number } }
+        // The values are nested inside a "data" object
+        const totalCredits = data.data?.total_credits || 0;
+        const totalUsage = data.data?.total_usage || 0;
         const remainingCredits = totalCredits - totalUsage;
+        
+        console.log("[Balance API] Parsed values:", { totalCredits, totalUsage, remainingCredits });
 
         return NextResponse.json({
             totalCredits,

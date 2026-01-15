@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Menu, X, ChevronUp, LogOut, CreditCard, HelpCircle, User } from "lucide-react";
+import { X, ChevronUp, LogOut, CreditCard, HelpCircle, User } from "lucide-react";
 import { PrimarySidebar } from "@/components/sidebar/primary-sidebar";
+import { SidebarLogo } from "@/components/sidebar/sidebar-logo";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { LocaleSwitcher } from "@/components/locale/locale-switcher";
 import { AppFooter } from "@/components/footer/app-footer";
@@ -44,9 +45,11 @@ export function AppShell({ children, user, locale = "en-GB" }: AppShellProps) {
         <button
           type="button"
           onClick={() => setAccountOpen((v) => !v)}
-          className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-muted text-sm font-medium text-foreground"
+          className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
         >
-          {initials}
+          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-muted text-xs font-medium text-foreground">
+            {initials}
+          </div>
         </button>
       );
     }
@@ -152,17 +155,8 @@ export function AppShell({ children, user, locale = "en-GB" }: AppShellProps) {
         transition={{ type: "spring", stiffness: 260, damping: 30 }}
         style={{ minWidth: sidebarOpen ? 260 : 72 }}
       >
-        <div className="flex h-14 shrink-0 items-center justify-between px-3">
-          <button
-            type="button"
-            onClick={() => setSidebarOpen((v) => !v)}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted"
-          >
-            <Menu className="h-5 w-5" />
-          </button>
-          {sidebarOpen && (
-            <span className="truncate text-sm font-semibold text-foreground">StudentlyAI</span>
-          )}
+        <div className="flex h-14 shrink-0 items-center justify-center px-3">
+          <SidebarLogo collapsed={!sidebarOpen} onToggle={() => setSidebarOpen((v) => !v)} />
         </div>
         <div className="flex-1 overflow-y-auto overflow-x-hidden px-2 themable-scroll">
           <PrimarySidebar collapsed={!sidebarOpen} />
@@ -193,13 +187,13 @@ export function AppShell({ children, user, locale = "en-GB" }: AppShellProps) {
               transition={{ type: "spring", stiffness: 300, damping: 30 }}
             >
               <div className="flex h-14 shrink-0 items-center justify-between px-3">
-                <span className="truncate text-sm font-semibold text-foreground">StudentlyAI</span>
+                <SidebarLogo collapsed={false} onToggle={() => setMobileOpen(false)} />
                 <button
                   type="button"
                   onClick={() => setMobileOpen(false)}
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
                 >
-                  <X className="h-5 w-5" />
+                  <X className="h-5 w-5 text-current" />
                 </button>
               </div>
               <div className="flex-1 overflow-y-auto overflow-x-hidden px-2 themable-scroll">
@@ -218,14 +212,7 @@ export function AppShell({ children, user, locale = "en-GB" }: AppShellProps) {
         {/* Top bar with toggle on mobile */}
         <header className="flex h-14 shrink-0 items-center justify-between gap-3 px-4 md:hidden">
           <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => setMobileOpen(true)}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted"
-            >
-              <Menu className="h-5 w-5" />
-            </button>
-            <span className="truncate text-sm font-semibold text-foreground">StudentlyAI</span>
+            <SidebarLogo collapsed={false} onToggle={() => setMobileOpen(true)} />
           </div>
           <div className="flex items-center gap-2">
             <LocaleSwitcher currentLocale={locale} />

@@ -1,7 +1,7 @@
 "use client";
 
-import { useChat } from 'ai/react';
-import { useState, useRef, useEffect } from "react";
+import { useChat, type Message } from 'ai/react';
+import { useState, useRef, useEffect, useCallback } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
     Search,
@@ -13,10 +13,16 @@ import {
     BarChart3,
     ImageIcon,
     Code2,
+    AlertCircle,
+    Zap,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useTranslations } from "next-intl";
 import { FileUploadButton } from "@/components/chat/file-upload-button";
+import { ChatMessageContent } from "@/components/chat/chat-message-content";
+import { ThinkingIndicator } from "@/components/chat/thinking-indicator";
+import { ModelSelector } from "@/components/chat/model-selector";
+import { useChatStore } from "@/stores/chat-store";
 
 const quickActions = [
     { id: "research", label: "Research", icon: Search, prompt: "Research this topic and summarise the key findings: ", mode: "deepSearch" },
@@ -26,11 +32,23 @@ const quickActions = [
     { id: "code", label: "Code", icon: Code2, prompt: "Write code to help with the following task: ", mode: "default" },
 ];
 
+interface EntitlementError {
+    error: string;
+    allowed: boolean;
+    remaining: number;
+    used: number;
+    limit: number;
+    reason: string;
+    upgradeRequired: boolean;
+}
+
 interface SimpleChatInterfaceProps {
     userName?: string | null;
     educationalStage?: string | null;
     primarySubject?: string | null;
     challengingTopics?: string | null;
+    projectId?: string | null;
+    sessionId?: string | null;
 }
 
 export function SimpleChatInterface({
@@ -38,17 +56,97 @@ export function SimpleChatInterface({
     educationalStage,
     primarySubject,
     challengingTopics,
+    projectId,
+    sessionId,
 }: SimpleChatInterfaceProps) {
     const [selectedMode, setSelectedMode] = useState("default");
     const [selectedAction, setSelectedAction] = useState<string | null>(null);
     const [activePreset, setActivePreset] = useState<string>("");
-    const { messages, input, setInput, handleInputChange, handleSubmit, isLoading } = useChat({
+    const [entitlementError, setEntitlementError] = useState<EntitlementError | null>(null);
+    
+    // Thinking state - shown immediately on submit before streaming starts
+    const [isThinking, setIsThinking] = useState(false);
+    
+    // Project state isolation and model selection
+    const { setProjectId, projectId: storeProjectId, selectedModelId } = useChatStore();
+    
+    // Sync project state and clear messages when project changes
+    useEffect(() => {
+        if (projectId !== storeProjectId) {
+            setProjectId(projectId || null);
+        }
+    }, [projectId, storeProjectId, setProjectId]);
+    
+    const handleError = useCallback((error: Error) => {
+        // Check if this is an entitlement error (HTTP 402)
+        // The error message from useChat contains the response body for non-ok responses
+        try {
+            const parsed = JSON.parse(error.message);
+            if (parsed.upgradeRequired !== undefined) {
+                setEntitlementError(parsed as EntitlementError);
+                return;
+            }
+        } catch {
+            // Not a JSON error, handle normally
+        }
+        console.error('Chat error:', error);
+    }, []);
+
+    // Build unique chat ID for state isolation: projectId + sessionId
+    const chatId = sessionId 
+        ? `chat-${projectId || 'default'}-${sessionId}` 
+        : projectId 
+            ? `chat-${projectId}-new` 
+            : 'chat-default';
+
+    const { messages, input, setInput, handleInputChange, handleSubmit, isLoading, error, setMessages } = useChat({
         api: '/api/chat',
+        id: chatId,
         body: {
             mode: selectedMode,
             actionType: selectedAction,
+            projectId,
+            sessionId,
+            modelId: selectedModelId,
+        },
+        onError: (err) => {
+            setIsThinking(false);
+            handleError(err);
+        },
+        onResponse: () => {
+            // First chunk received - transition from thinking to streaming
+            setIsThinking(false);
+            setEntitlementError(null);
         },
     });
+    
+    // Load existing messages when sessionId is provided
+    useEffect(() => {
+        if (sessionId) {
+            fetch(`/api/chat/sessions/${sessionId}`)
+                .then(res => res.ok ? res.json() : null)
+                .then(data => {
+                    if (data?.ChatMessage) {
+                        const loadedMessages = data.ChatMessage.map((m: any) => ({
+                            id: m.id,
+                            role: m.role,
+                            content: m.content,
+                        }));
+                        setMessages(loadedMessages);
+                    }
+                })
+                .catch(console.error);
+        }
+    }, [sessionId, setMessages]);
+    
+    // Clear messages when project changes
+    const prevProjectIdRef = useRef(projectId);
+    useEffect(() => {
+        if (prevProjectIdRef.current !== projectId) {
+            setMessages([]);
+            prevProjectIdRef.current = projectId;
+        }
+    }, [projectId, setMessages]);
 
     const textareaRef = useRef<HTMLTextAreaElement>(null);
     const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -105,6 +203,11 @@ export function SimpleChatInterface({
     };
 
     const onFormSubmit = (e: React.FormEvent) => {
+        if (!input.trim()) return;
+        
+        // Immediately set thinking state BEFORE network request
+        setIsThinking(true);
+        
         handleSubmit(e);
         setSelectedAction(null);
         setActivePreset("");
@@ -176,17 +279,12 @@ export function SimpleChatInterface({
                                             <Sparkles className="h-4 w-4 text-white" />
                                         </div>
                                     )}
-                                    <div
-                                        className={cn(
-                                            "max-w-[85%] rounded-2xl px-4 py-3 shadow-sm",
-                                            m.role === "user"
-                                                ? "bg-primary text-primary-foreground"
-                                                : "bg-card border border-border"
-                                        )}
-                                    >
-                                        <div className="whitespace-pre-wrap text-sm leading-relaxed">
-                                            {m.content}
-                                        </div>
+                                    <div className="flex-1">
+                                        <ChatMessageContent
+                                            content={m.content}
+                                            role={m.role as "user" | "assistant"}
+                                            isStreaming={isLoading && m.role === "assistant" && m === messages[messages.length - 1]}
+                                        />
                                     </div>
                                     {m.role === "user" && (
                                         <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground border border-border">
@@ -197,6 +295,73 @@ export function SimpleChatInterface({
                             ))}
                         </AnimatePresence>
                     )}
+                    
+                    {/* Thinking bubble - shown immediately on submit before streaming starts */}
+                    <AnimatePresence>
+                        {isThinking && (
+                            <motion.div
+                                key="thinking-bubble"
+                                initial={{ opacity: 0, y: 10 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={{ opacity: 0, y: -10 }}
+                                transition={{ duration: 0.2 }}
+                                className="flex gap-4 justify-start"
+                            >
+                                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-orange-400 to-orange-600 shadow-sm">
+                                    <Sparkles className="h-4 w-4 text-white" />
+                                </div>
+                                <div className="max-w-[85%]">
+                                    <div className="max-w-[65ch] flex-none rounded-2xl bg-card border border-border px-4 py-3 shadow-sm">
+                                        <ThinkingIndicator />
+                                    </div>
+                                </div>
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
+                    
+                    {/* Entitlement Error Banner */}
+                    {entitlementError && (
+                        <motion.div
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            className="rounded-xl border border-amber-200 bg-amber-50 dark:border-amber-900 dark:bg-amber-950/50 p-4"
+                        >
+                            <div className="flex items-start gap-3">
+                                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-900">
+                                    <AlertCircle className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+                                </div>
+                                <div className="flex-1">
+                                    <h3 className="font-medium text-amber-900 dark:text-amber-100">
+                                        {entitlementError.reason === 'no_subscription' 
+                                            ? 'Subscription Required'
+                                            : 'Usage Limit Reached'}
+                                    </h3>
+                                    <p className="mt-1 text-sm text-amber-700 dark:text-amber-300">
+                                        {entitlementError.reason === 'no_subscription'
+                                            ? 'You need an active subscription to use the AI chat.'
+                                            : `You've used ${entitlementError.used} of ${entitlementError.limit} chat responses this month.`}
+                                    </p>
+                                    {entitlementError.upgradeRequired && (
+                                        <a
+                                            href="/settings/billing"
+                                            className="mt-3 inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-orange-500 to-orange-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition-all hover:from-orange-600 hover:to-orange-700 hover:shadow-md"
+                                        >
+                                            <Zap className="h-4 w-4" />
+                                            Upgrade Plan
+                                        </a>
+                                    )}
+                                </div>
+                                <button
+                                    onClick={() => setEntitlementError(null)}
+                                    className="text-amber-500 hover:text-amber-700 dark:text-amber-400 dark:hover:text-amber-200"
+                                >
+                                    <span className="sr-only">Dismiss</span>
+                                    ×
+                                </button>
+                            </div>
+                        </motion.div>
+                    )}
+                    
                     <div ref={messagesEndRef} className="h-4" />
                 </div>
             </div>
@@ -252,9 +417,7 @@ export function SimpleChatInterface({
                                     </button>
                                 </div>
                                 <div className="flex items-center justify-end gap-2">
-                                    <span className="text-sm text-muted-foreground">
-                                        Auto
-                                    </span>
+                                    <ModelSelector disabled={isLoading} />
                                     <button
                                         type="submit"
                                         disabled={!input.trim() || isLoading}

@@ -37,8 +37,16 @@ import { prisma } from "@/lib/prisma";
  */
 
 function isPublicRoute(pathname: string): boolean {
-  // Remove locale prefix if present (e.g., /en/pricing -> /pricing)
-  const withoutLocale = pathname.replace(/^\/[a-z]{2}(-[A-Z]{2})?/, "");
+  // Split into segments and filter out empty strings
+  const segments = pathname.split("/").filter(Boolean);
+  
+  // If first segment is a supported locale, remove it to check the base path
+  if (segments.length > 0 && isValidLocale(segments[0])) {
+    segments.shift();
+  }
+  
+  // Reconstruct path (e.g., /en/login -> /login, /en -> /)
+  const cleanPath = "/" + segments.join("/");
 
   // Public routes
   const publicRoutes = [
@@ -49,51 +57,46 @@ function isPublicRoute(pathname: string): boolean {
     "/register",
   ];
 
-  return publicRoutes.includes(withoutLocale);
+  const isPublic = publicRoutes.includes(cleanPath);
+  return isPublic;
 }
 
 async function handleAuthCheck(request: NextRequest, pathname: string): Promise<NextResponse | null> {
+  const isPublic = isPublicRoute(pathname);
+  
   // Skip auth check for public routes
-  if (isPublicRoute(pathname)) {
+  if (isPublic) {
     return null;
   }
 
   // Check authentication
-  const session = await auth();
+  let session = null;
+  try {
+    session = await auth();
+  } catch (error) {
+    console.error("[Middleware] Auth error in handleAuthCheck:", error);
+    session = null;
+  }
 
   if (!session?.user) {
+    // Prevent redirecting /login (or locale equivalents) to /login
+    const segments = pathname.split("/").filter(Boolean);
+    const cleanPath = segments.length > 0 && isValidLocale(segments[0]) 
+      ? "/" + segments.slice(1).join("/")
+      : "/" + segments.join("/");
+      
+    if (cleanPath === "/login") {
+      return null;
+    }
+
     // Redirect to login with callback URL
     const loginUrl = new URL("/login", request.url);
     loginUrl.searchParams.set("callbackUrl", pathname);
     return NextResponse.redirect(loginUrl);
   }
 
-  // SECURITY: Admin role enforcement for /admin routes
-  if (pathname.startsWith("/admin")) {
-    try {
-      const user = await prisma.user.findUnique({
-        where: { email: session.user.email! },
-        select: { role: true },
-      });
-
-      const isAdmin = user?.role === "ADMIN" || user?.role === "SUPERADMIN";
-
-      if (!isAdmin) {
-        // Log unauthorized access attempt
-        console.warn("Unauthorized admin access attempt", {
-          email: session.user.email,
-          role: user?.role,
-          path: pathname,
-        });
-
-        // Return 403 Forbidden
-        return new NextResponse("Forbidden", { status: 403 });
-      }
-    } catch (error) {
-      console.error("Admin role check failed", error);
-      return new NextResponse("Internal Server Error", { status: 500 });
-    }
-  }
+  // Note: Admin role enforcement is handled in the admin layout
+  // Cannot use Prisma in middleware (Edge Runtime limitation)
 
   return null;
 }

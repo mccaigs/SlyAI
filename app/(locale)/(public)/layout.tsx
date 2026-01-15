@@ -12,7 +12,14 @@ export default async function PublicLayout({
     children: React.ReactNode;
 }) {
     // i18n flag is now set in (locale)/layout.tsx
-    const session = await auth();
+    let session = null;
+    try {
+        session = await auth();
+    } catch (error) {
+        // Handle JWT errors gracefully (e.g., invalid/expired tokens)
+        // Treat as no session rather than redirecting
+        session = null;
+    }
     const locale = await getLocale();
     const t = await getTranslations("nav");
 

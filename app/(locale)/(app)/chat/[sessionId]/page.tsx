@@ -19,10 +19,10 @@ export default async function ChatSessionPage({ params }: ChatSessionPageProps) 
   const chatSession = await prisma.chatSession.findUnique({
     where: { id: sessionId },
     include: {
-      messages: {
+      ChatMessage: {
         orderBy: { createdAt: "asc" },
       },
-      user: {
+      User: {
         select: { email: true },
       },
     },
@@ -33,12 +33,12 @@ export default async function ChatSessionPage({ params }: ChatSessionPageProps) 
     notFound();
   }
 
-  if (chatSession.user.email !== session.user.email) {
+  if (chatSession.User.email !== session.user.email) {
     notFound();
   }
 
   // Convert messages to the format expected by ChatInterface
-  const initialMessages = chatSession.messages.map((msg) => ({
+  const initialMessages = chatSession.ChatMessage.map((msg) => ({
     id: msg.id,
     role: msg.role as "user" | "assistant",
     content: msg.content,
@@ -50,12 +50,10 @@ export default async function ChatSessionPage({ params }: ChatSessionPageProps) 
     initialMessages[0].role === "user";
 
   return (
-    <div className="flex h-full min-h-0 flex-1 flex-col">
-      <ChatSessionClient 
-        sessionId={sessionId} 
-        initialMessages={initialMessages}
-        autoSendFirst={needsInitialResponse}
-      />
-    </div>
+    <ChatSessionClient 
+      sessionId={sessionId} 
+      initialMessages={initialMessages}
+      autoSendFirst={needsInitialResponse}
+    />
   );
 }

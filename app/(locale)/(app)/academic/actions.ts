@@ -4,7 +4,8 @@ import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { executeAiTaskStructured, AiExecutionError } from "@/lib/ai";
-import { requireActiveSubscription } from "@/lib/subscription";
+import { canUse, incrementUsage, formatEntitlementError } from "@/lib/entitlements";
+import { generateId } from "@/lib/id-utils";
 
 const essayOutlineSchema = z.object({
   title: z.string(),
@@ -39,10 +40,17 @@ export async function generateEssayOutline(topic: string, type: string) {
     throw new Error("User not found");
   }
 
-  // Step 3: Validate subscription
-  const hasAccess = await requireActiveSubscription(user.id);
-  if (!hasAccess) {
-    return { success: false, error: "Active subscription required" };
+  // Step 3: Check entitlement via canUse()
+  const entitlement = await canUse(user.id, "academic_assistant");
+  if (!entitlement.allowed) {
+    const errorMessage = formatEntitlementError(entitlement, "Academic Assistant");
+    return { 
+      success: false, 
+      error: errorMessage,
+      code: entitlement.reason,
+      remaining: entitlement.remaining,
+      limit: entitlement.limit,
+    };
   }
 
   // Step 4: Get plan ID for routing
@@ -77,6 +85,7 @@ export async function generateEssayOutline(topic: string, type: string) {
   // Step 6: Execute through central execution layer
   try {
     const result = await executeAiTaskStructured({
+      requestId: generateId(),
       userId: user.id,
       planId: plan.id,
       prompt,
@@ -86,7 +95,14 @@ export async function generateEssayOutline(topic: string, type: string) {
       },
     });
 
-    return { success: true, outline: result.object };
+    // Step 7: Increment usage after successful execution
+    await incrementUsage(user.id, "academic_assistant");
+
+    return { 
+      success: true, 
+      outline: result.object,
+      remaining: entitlement.remaining - 1,
+    };
   } catch (error) {
     console.error("Failed to generate outline:", error);
 

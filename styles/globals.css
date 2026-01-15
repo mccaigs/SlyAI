@@ -65,7 +65,7 @@
   /* Deep charcoal with midnight navy gradient */
   --background: 222 30% 8%;          /* #0d1117 deep charcoal */
   --background-gradient: linear-gradient(180deg, hsl(222 35% 10%) 0%, hsl(222 30% 6%) 100%);
-  --foreground: 40 30% 96%;          /* warm white */
+  --foreground: 40 25% 92%;          /* soft warm white - reduced glare */
 
   /* Muted / secondary */
   --muted: 222 20% 14%;
@@ -323,6 +323,50 @@ body::after {
 
   .hero-grid {
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  }
+
+  /* ========================================
+     Chat Typography - Optimized for Readability
+     ======================================== */
+  .prose-studently {
+    @apply text-sm;
+    line-height: 1.7;
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Softer text color for dark mode - reduces glare */
+  .dark .prose-studently {
+    color: hsl(40 25% 92%);
+  }
+
+  /* Ensure headings use proper foreground color */
+  .prose-studently h1,
+  .prose-studently h2,
+  .prose-studently h3 {
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  /* List items with better spacing */
+  .prose-studently ul,
+  .prose-studently ol {
+    line-height: 1.7;
+  }
+
+  .prose-studently li {
+    line-height: 1.7;
+  }
+
+  /* Code blocks - maintain existing styling */
+  .prose-studently code {
+    font-size: 0.875em;
+  }
+
+  /* Links with subtle styling */
+  .prose-studently a {
+    font-weight: 500;
   }
 }
 

@@ -37,11 +37,11 @@ export async function GET(req: Request, context: RouteContext) {
 
         const { id: planId } = await context.params;
 
-        // Verify plan exists
-        const plan = await prisma.plan.findUnique({
+        // Verify plan exists (cast needed until Prisma client regenerated after migration)
+        const plan = await (prisma.plan.findUnique as any)({
             where: { id: planId },
-            select: { id: true, name: true, slug: true },
-        });
+            select: { id: true, name: true, slug: true, defaultAutoModelId: true },
+        }) as { id: string; name: string; slug: string; defaultAutoModelId: string | null } | null;
 
         if (!plan) {
             return NextResponse.json({ error: "Plan not found" }, { status: 404 });
@@ -293,6 +293,19 @@ export async function DELETE(req: Request, context: RouteContext) {
             return NextResponse.json({ error: "Mapping does not belong to this plan" }, { status: 400 });
         }
 
+        // Check if this model is the default auto model - if so, clear it
+        const currentPlan = await (prisma.plan.findUnique as any)({
+            where: { id: planId },
+            select: { defaultAutoModelId: true },
+        }) as { defaultAutoModelId: string | null } | null;
+        
+        if (currentPlan?.defaultAutoModelId === planModel.aiModelId) {
+            await (prisma.plan.update as any)({
+                where: { id: planId },
+                data: { defaultAutoModelId: null },
+            });
+        }
+
         // Delete the mapping
         await prisma.planModel.delete({
             where: { id: body.planModelId },
@@ -438,6 +451,95 @@ export async function PATCH(req: Request, context: RouteContext) {
 
     } catch (error) {
         console.error("Update plan model error:", error);
+        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+    }
+}
+
+/**
+ * PUT /api/admin/plans/[id]/models
+ * 
+ * Set the default auto model for a plan.
+ * Expects { defaultAutoModelId } in the request body.
+ */
+export async function PUT(req: Request, context: RouteContext) {
+    try {
+        const session = await auth();
+        if (!session?.user?.email) {
+            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+        }
+
+        const isAdminUser = await isAdmin(session.user.email);
+        if (!isAdminUser) {
+            return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+        }
+
+        const { id: planId } = await context.params;
+        const body = await req.json();
+
+        // Validate: defaultAutoModelId must be provided (can be null to clear)
+        if (!("defaultAutoModelId" in body)) {
+            return NextResponse.json({ error: "defaultAutoModelId is required" }, { status: 400 });
+        }
+
+        const { defaultAutoModelId } = body;
+
+        // If setting a model, verify it's assigned to this plan
+        if (defaultAutoModelId !== null) {
+            const planModel = await prisma.planModel.findFirst({
+                where: {
+                    planId,
+                    aiModelId: defaultAutoModelId,
+                },
+            });
+
+            if (!planModel) {
+                return NextResponse.json({
+                    error: "Default auto model must be one of the plan's allowed models"
+                }, { status: 400 });
+            }
+        }
+
+        // Update the plan
+        await (prisma.plan.update as any)({
+            where: { id: planId },
+            data: { defaultAutoModelId },
+        });
+
+        // Log the action
+        const admin = await prisma.user.findUnique({
+            where: { email: session.user.email },
+            select: { id: true },
+        });
+
+        const plan = await prisma.plan.findUnique({
+            where: { id: planId },
+            select: { name: true },
+        });
+
+        if (admin && plan) {
+            await prisma.adminAuditLog.create({
+                data: {
+                    id: generateId(),
+                    adminId: admin.id,
+                    action: "plan.updateDefaultModel",
+                    targetType: "Plan",
+                    targetId: planId,
+                    summary: defaultAutoModelId 
+                        ? `Set default auto model for plan "${plan.name}"` 
+                        : `Cleared default auto model for plan "${plan.name}"`,
+                    metadata: JSON.parse(JSON.stringify({
+                        planId,
+                        planName: plan.name,
+                        defaultAutoModelId,
+                    })),
+                },
+            });
+        }
+
+        return NextResponse.json({ success: true, defaultAutoModelId });
+
+    } catch (error) {
+        console.error("Set default auto model error:", error);
         return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
     }
 }

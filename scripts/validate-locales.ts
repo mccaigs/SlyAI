@@ -58,12 +58,25 @@ if (!fs.existsSync(baseLocalePath)) {
     process.exit(1);
 }
 
+// Helper to strip BOM from file content
+function stripBOM(content: string): string {
+    // Remove UTF-8 BOM and UTF-16 BOM
+    if (content.charCodeAt(0) === 0xFEFF) {
+        return content.slice(1);
+    }
+    // Handle null bytes from UTF-16
+    return content.replace(/\0/g, '');
+}
+
 // Load base locale for key comparison
 let baseLocale: Record<string, unknown>;
 try {
-    baseLocale = JSON.parse(fs.readFileSync(baseLocalePath, "utf8"));
-} catch {
+    const rawContent = fs.readFileSync(baseLocalePath, "utf8");
+    const cleanContent = stripBOM(rawContent);
+    baseLocale = JSON.parse(cleanContent);
+} catch (err) {
     console.error("❌ Failed to parse base locale file: messages/en.json");
+    console.error("   Error:", err instanceof Error ? err.message : err);
     process.exit(1);
 }
 
@@ -89,7 +102,9 @@ for (const locale of SUPPORTED_LOCALES) {
     // Parse the locale file
     let localeData: Record<string, unknown>;
     try {
-        localeData = JSON.parse(fs.readFileSync(localeFile, "utf8"));
+        const rawContent = fs.readFileSync(localeFile, "utf8");
+        const cleanContent = stripBOM(rawContent);
+        localeData = JSON.parse(cleanContent);
     } catch {
         errors.push(`❌ Invalid JSON in locale file: messages/${locale}.json`);
         hasErrors = true;

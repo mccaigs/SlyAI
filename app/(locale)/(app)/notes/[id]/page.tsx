@@ -35,6 +35,7 @@ export default function NoteEditorPage({ params }: NoteEditorPageProps) {
   const [title, setTitle] = useState("");
 
   const editor = useEditor({
+    immediatelyRender: false,
     extensions: [
       StarterKit,
       Link.configure({
@@ -49,7 +50,7 @@ export default function NoteEditorPage({ params }: NoteEditorPageProps) {
     ],
     editorProps: {
       attributes: {
-        class: "prose prose-sm sm:prose lg:prose-lg xl:prose-xl focus:outline-none min-h-[500px] max-w-none",
+        class: "prose prose-sm sm:prose lg:prose-lg xl:prose-xl dark:prose-invert focus:outline-none min-h-[500px] max-w-none text-foreground",
       },
     },
     onUpdate: ({ editor }) => {

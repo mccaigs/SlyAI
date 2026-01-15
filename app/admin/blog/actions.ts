@@ -6,7 +6,13 @@ import { revalidatePath } from "next/cache";
 import { Role } from "@prisma/client";
 
 async function ensureAdmin() {
-    const session = await auth();
+    let session = null;
+    try {
+        session = await auth();
+    } catch (error) {
+        console.error("[Admin Actions] Auth error:", error);
+        throw new Error("Unauthorized");
+    }
     if (!session?.user?.email) throw new Error("Unauthorized");
 
     const user = await prisma.user.findUnique({

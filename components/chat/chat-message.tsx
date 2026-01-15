@@ -13,15 +13,9 @@ const roleStyles: Record<string, string> = {
 export function ChatMessage({ role, content }: ChatMessageProps) {
   const isUser = role === "user";
   return (
-    <div
-      className={cn(
-        "max-w-[85%] whitespace-pre-wrap text-sm leading-relaxed",
-        roleStyles[role] ?? "bg-white border border-slate-200",
-        isUser ? "text-left" : "text-left"
-      )}
-    >
+    <div className="max-w-[85%]">
       <div className="px-4 py-3">
-        <p className="text-xs uppercase tracking-widest text-white/70">
+        <p className="text-xs uppercase tracking-widest opacity-70">
           {isUser ? "You" : "StudentlyAI"}
         </p>
         <p className="mt-1 text-sm text-current">{content}</p>

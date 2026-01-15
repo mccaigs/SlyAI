@@ -7,6 +7,8 @@
 import { create } from "zustand";
 import type { ChatMode } from "@/lib/ai/router";
 
+export type ChatStatus = 'idle' | 'thinking' | 'streaming';
+
 export interface ChatMessage {
   id: string;
   role: "user" | "assistant" | "system";
@@ -19,12 +21,13 @@ export interface ChatMessage {
 }
 
 interface ChatState {
-  // Current session
+  // Current context
+  projectId: string | null;
   sessionId: string | null;
   messages: ChatMessage[];
   
   // UI state
-  isLoading: boolean;
+  status: ChatStatus;
   error: string | null;
   
   // Model selection
@@ -32,13 +35,14 @@ interface ChatState {
   mode: ChatMode;
   
   // Actions
+  setProjectId: (id: string | null) => void;
   setSessionId: (id: string | null) => void;
   setMessages: (messages: ChatMessage[]) => void;
   addMessage: (message: ChatMessage) => void;
   updateMessage: (id: string, updates: Partial<ChatMessage>) => void;
   appendToMessage: (id: string, content: string) => void;
   clearMessages: () => void;
-  setLoading: (loading: boolean) => void;
+  setStatus: (status: ChatStatus) => void;
   setError: (error: string | null) => void;
   setSelectedModelId: (modelId: string | null) => void;
   setMode: (mode: ChatMode) => void;
@@ -46,9 +50,10 @@ interface ChatState {
 }
 
 const initialState = {
+  projectId: null,
   sessionId: null,
   messages: [],
-  isLoading: false,
+  status: 'idle' as ChatStatus,
   error: null,
   selectedModelId: null,
   mode: "default" as ChatMode,
@@ -57,7 +62,29 @@ const initialState = {
 export const useChatStore = create<ChatState>((set) => ({
   ...initialState,
 
-  setSessionId: (id) => set({ sessionId: id }),
+  setProjectId: (id) => set((state) => {
+    // Clear messages and reset model selection when switching projects/contexts
+    // This handles both project changes and switching between standalone/project chats
+    if (state.projectId !== id) {
+      return { 
+        projectId: id, 
+        sessionId: null, 
+        messages: [], 
+        status: 'idle', 
+        error: null,
+        selectedModelId: null, // Reset to Auto on context switch
+      };
+    }
+    return { projectId: id };
+  }),
+  
+  setSessionId: (id) => set((state) => {
+    // Reset model to Auto when starting a new session (id becomes null)
+    if (id === null && state.sessionId !== null) {
+      return { sessionId: id, selectedModelId: null };
+    }
+    return { sessionId: id };
+  }),
   
   setMessages: (messages) => set({ messages }),
   
@@ -80,7 +107,7 @@ export const useChatStore = create<ChatState>((set) => ({
   
   clearMessages: () => set({ messages: [] }),
   
-  setLoading: (loading) => set({ isLoading: loading }),
+  setStatus: (status) => set({ status }),
   
   setError: (error) => set({ error }),
   

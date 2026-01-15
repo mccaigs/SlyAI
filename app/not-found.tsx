@@ -3,7 +3,13 @@ import { auth } from "@/lib/auth";
 import { StudentlyLogo } from "@/components/icons/studently-logo";
 
 export default async function NotFound() {
-    const session = await auth();
+    let session = null;
+    try {
+        session = await auth();
+    } catch (error) {
+        console.error("[Not Found] Auth error:", error);
+        session = null;
+    }
     const isLoggedIn = !!session?.user;
 
     return (

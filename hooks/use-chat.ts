@@ -7,7 +7,7 @@
 "use client";
 
 import { useCallback } from "react";
-import { useChatStore, generateMessageId, type ChatMessage } from "@/stores/chat-store";
+import { useChatStore, generateMessageId, type ChatMessage, type ChatStatus } from "@/stores/chat-store";
 
 interface UseChatOptions {
   sessionId?: string;
@@ -18,23 +18,24 @@ interface UseChatOptions {
 export function useChat(options: UseChatOptions = {}) {
   const {
     messages,
-    isLoading,
+    status,
     error,
     selectedModelId,
     mode,
     addMessage,
     updateMessage,
     appendToMessage,
-    setLoading,
+    setStatus,
     setError,
   } = useChatStore();
 
   const sendMessage = useCallback(
     async (content: string) => {
-      if (!content.trim() || isLoading) return;
+      if (!content.trim() || status !== 'idle') return;
 
       setError(null);
-      setLoading(true);
+      // Immediately set thinking state before any async work
+      setStatus('thinking');
 
       // Add user message
       const userMessage: ChatMessage = {
@@ -87,6 +88,7 @@ export function useChat(options: UseChatOptions = {}) {
         const reader = response.body.getReader();
         const decoder = new TextDecoder();
         let fullContent = "";
+        let hasReceivedFirstChunk = false;
 
         while (true) {
           const { done, value } = await reader.read();
@@ -103,6 +105,11 @@ export function useChat(options: UseChatOptions = {}) {
                 const jsonStr = line.slice(2);
                 const text = JSON.parse(jsonStr);
                 if (typeof text === "string") {
+                  // Transition to streaming on first actual content
+                  if (!hasReceivedFirstChunk) {
+                    hasReceivedFirstChunk = true;
+                    setStatus('streaming');
+                  }
                   fullContent += text;
                   appendToMessage(assistantMessageId, text);
                 }
@@ -135,26 +142,27 @@ export function useChat(options: UseChatOptions = {}) {
         });
         options.onError?.(error);
       } finally {
-        setLoading(false);
+        setStatus('idle');
       }
     },
     [
       messages,
-      isLoading,
+      status,
       selectedModelId,
       mode,
       options,
       addMessage,
       updateMessage,
       appendToMessage,
-      setLoading,
+      setStatus,
       setError,
     ]
   );
 
   return {
     messages,
-    isLoading,
+    status,
+    isLoading: status !== 'idle',
     error,
     sendMessage,
   };

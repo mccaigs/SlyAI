@@ -78,6 +78,8 @@ export interface ExecuteAiTaskRequest {
     planId: string;
     taskType: TaskType;
     messages: CoreMessage[];
+    /** Optional: specific model ID to use (bypasses auto-routing if valid) */
+    modelId?: string | null;
     options?: {
         systemPrompt?: string;
         maxTokens?: number;
@@ -682,7 +684,7 @@ export async function executeAiTask(
 export async function executeAiTaskStream(
     request: ExecuteAiTaskRequest
 ): Promise<ExecuteAiTaskStreamResult> {
-    const { requestId, userId, planId, taskType, messages, options = {} } = request;
+    const { requestId, userId, planId, taskType, messages, modelId, options = {} } = request;
     const timestamp = new Date();
     const startTime = Date.now();
 
@@ -719,13 +721,14 @@ export async function executeAiTaskStream(
     // Step 1: Estimate tokens
     const tokenEstimate = estimateTotalTokens(messages, taskType, options.maxTokens);
 
-    // Step 2: Route to best model for plan
+    // Step 2: Route to best model for plan (or use specific model if provided)
     const routingResult = await routeModelByPlan({
         planId,
         taskType,
         requirements: taskTypeToRequirements(taskType),
         estimatedInputTokens: tokenEstimate.estimatedInputTokens,
         estimatedOutputTokens: tokenEstimate.estimatedOutputTokens,
+        specificModelId: modelId,
     });
 
     if (!routingResult.success) {

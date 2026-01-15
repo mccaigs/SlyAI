@@ -607,19 +607,12 @@ export function ProviderForm({ provider }: ProviderFormProps) {
                         )}
 
                         {!balanceError && balance && (
-                            <div className="space-y-2">
-                                <div className="flex justify-between text-sm">
-                                    <span translate="no" className="text-muted-foreground">Total credits</span>
-                                    <span translate="no" className="font-medium">{balance.totalCredits.toFixed(2)} credits</span>
-                                </div>
-                                <div className="flex justify-between text-sm">
-                                    <span translate="no" className="text-muted-foreground">Credits used</span>
-                                    <span translate="no" className="font-medium">{balance.totalUsage.toFixed(2)} credits</span>
-                                </div>
-                                <div className="flex justify-between text-sm pt-2 border-t border-border">
-                                    <span translate="no" className="text-muted-foreground font-medium">Remaining</span>
-                                    <span translate="no" className="font-bold text-green-600">{balance.remainingCredits.toFixed(2)} credits</span>
-                                </div>
+                            <div className="flex flex-col items-center justify-center py-4">
+                                <p translate="no" className="text-sm text-muted-foreground mb-2">Remaining Balance</p>
+                                <p translate="no" className="text-4xl font-bold text-green-600">
+                                    ${balance.remainingCredits.toFixed(2)}
+                                </p>
+                                <p translate="no" className="text-sm text-muted-foreground mt-1">USD</p>
                             </div>
                         )}
 

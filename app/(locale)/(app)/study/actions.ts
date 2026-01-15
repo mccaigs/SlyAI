@@ -4,7 +4,8 @@ import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { executeAiTaskStructured, AiExecutionError } from "@/lib/ai";
-import { requireActiveSubscription } from "@/lib/subscription";
+import { canUse, incrementUsage, formatEntitlementError } from "@/lib/entitlements";
+import { generateId } from "@/lib/id-utils";
 
 // Define the schema for the study plan
 const studyPlanSchema = z.object({
@@ -44,10 +45,17 @@ export async function generateStudyPlan(topic: string) {
     throw new Error("User not found");
   }
 
-  // Step 3: Validate subscription
-  const hasAccess = await requireActiveSubscription(user.id);
-  if (!hasAccess) {
-    return { success: false, error: "Active subscription required" };
+  // Step 3: Check entitlement via canUse()
+  const entitlement = await canUse(user.id, "study_plan");
+  if (!entitlement.allowed) {
+    const errorMessage = formatEntitlementError(entitlement, "Study Planner");
+    return { 
+      success: false, 
+      error: errorMessage,
+      code: entitlement.reason,
+      remaining: entitlement.remaining,
+      limit: entitlement.limit,
+    };
   }
 
   // Step 4: Get plan ID for routing
@@ -90,6 +98,7 @@ Focus on active recall and spaced repetition.`;
   // Step 6: Execute through central execution layer
   try {
     const result = await executeAiTaskStructured({
+      requestId: generateId(),
       userId: user.id,
       planId: plan.id,
       prompt,
@@ -99,7 +108,14 @@ Focus on active recall and spaced repetition.`;
       },
     });
 
-    return { success: true, plan: result.object };
+    // Step 7: Increment usage after successful execution
+    await incrementUsage(user.id, "study_plan");
+
+    return { 
+      success: true, 
+      plan: result.object,
+      remaining: entitlement.remaining - 1,
+    };
   } catch (error) {
     console.error("Failed to generate study plan:", error);
 

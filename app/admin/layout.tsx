@@ -15,7 +15,13 @@ export default async function AdminLayout({
         }
     }
 
-    const session = await auth();
+    let session = null;
+    try {
+        session = await auth();
+    } catch (error) {
+        console.error("[Admin Layout] Auth error:", error);
+        redirect("/login");
+    }
 
     if (!session?.user?.email) {
         redirect("/login");

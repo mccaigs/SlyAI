@@ -2,12 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { Moon, Sun } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 type Theme = "dark" | "light";
 
 export function ThemeToggle() {
   const [theme, setTheme] = useState<Theme>("dark");
   const [mounted, setMounted] = useState(false);
+  const t = useTranslations("theme");
 
   useEffect(() => {
     setMounted(true);
@@ -29,7 +31,7 @@ export function ThemeToggle() {
   if (!mounted) {
     return (
       <button
-        aria-label="Toggle theme"
+        aria-label={t("toggleLabel")}
         className="flex h-9 w-9 items-center justify-center rounded-full border border-transparent bg-transparent"
       >
         <span className="h-4 w-4" />
@@ -40,7 +42,7 @@ export function ThemeToggle() {
   return (
     <button
       onClick={toggle}
-      aria-label="Toggle theme"
+      aria-label={t("toggleLabel")}
       className="flex h-9 w-9 items-center justify-center rounded-full border border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--foreground))] transition-all duration-200 hover:bg-[hsl(var(--muted))] hover:scale-105 active:scale-95"
     >
       <span className="transition-transform duration-200">

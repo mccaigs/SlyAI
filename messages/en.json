@@ -1,4 +1,4 @@
-{
+﻿{
   "common": {
     "appName": "StudentlyAI",
     "loading": "Loading...",
@@ -29,7 +29,6 @@
     "files": "Files",
     "groups": "Study Groups",
     "workspaces": "Workspaces",
-    "indexing": "Indexing",
     "academic": "Academic",
     "study": "Study",
     "plagiarism": "Plagiarism Check",
@@ -352,5 +351,19 @@
       "hasAccount": "Already have an account?",
       "signInLink": "Sign in"
     }
+  },
+  "footer": {
+    "privacyPolicy": "Privacy Policy",
+    "termsOfService": "Terms of Service",
+    "cookiePolicy": "Cookie Policy",
+    "contact": "Contact",
+    "copyright": "© 2026 McCaigs Group Ltd. All rights reserved.",
+    "companyInfo": "McCaigs Group Ltd • 93 George Street • Edinburgh • EH2 3ES • United Kingdom"
+  },
+  "theme": {
+    "toggleLabel": "Toggle theme"
+  },
+  "locale": {
+    "changeLanguage": "Change language"
   }
 }

@@ -1,0 +1,221 @@
+"use client";
+
+import { useState, useEffect, useRef } from "react";
+import { ChevronDown, Sparkles, Check } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { useChatStore } from "@/stores/chat-store";
+
+interface AllowedModel {
+    id: string;
+    name: string;
+    description?: string | null;
+    capabilities?: {
+        reasoning?: boolean;
+        vision?: boolean;
+        tools?: boolean;
+    };
+}
+
+interface ModelSelectorProps {
+    disabled?: boolean;
+    className?: string;
+}
+
+export function ModelSelector({ disabled, className }: ModelSelectorProps) {
+    const [isOpen, setIsOpen] = useState(false);
+    const [allowedModels, setAllowedModels] = useState<AllowedModel[]>([]);
+    const [defaultAutoModelId, setDefaultAutoModelId] = useState<string | null>(null);
+    const [loading, setLoading] = useState(true);
+    const dropdownRef = useRef<HTMLDivElement>(null);
+    
+    const { selectedModelId, setSelectedModelId } = useChatStore();
+
+    // Fetch allowed models on mount
+    useEffect(() => {
+        async function fetchModels() {
+            try {
+                const response = await fetch("/api/user/models");
+                if (response.ok) {
+                    const data = await response.json();
+                    setAllowedModels(data.allowedModels || []);
+                    setDefaultAutoModelId(data.defaultAutoModelId);
+                }
+            } catch (err) {
+                console.error("Failed to fetch models:", err);
+            } finally {
+                setLoading(false);
+            }
+        }
+        fetchModels();
+    }, []);
+
+    // Close dropdown when clicking outside
+    useEffect(() => {
+        function handleClickOutside(event: MouseEvent) {
+            if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+                setIsOpen(false);
+            }
+        }
+        document.addEventListener("mousedown", handleClickOutside);
+        return () => document.removeEventListener("mousedown", handleClickOutside);
+    }, []);
+
+    // Keyboard navigation for dropdown
+    useEffect(() => {
+        function handleKeyDown(event: KeyboardEvent) {
+            if (event.key === "Escape") {
+                setIsOpen(false);
+            }
+            // Arrow keys only when open
+            if (isOpen && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
+                event.preventDefault();
+                const buttons = dropdownRef.current?.querySelectorAll('[role="option"]');
+                if (buttons && buttons.length > 0) {
+                    const focused = document.activeElement;
+                    const currentIndex = Array.from(buttons).indexOf(focused as Element);
+                    let nextIndex = event.key === "ArrowDown" 
+                        ? (currentIndex + 1) % buttons.length 
+                        : (currentIndex - 1 + buttons.length) % buttons.length;
+                    (buttons[nextIndex] as HTMLElement).focus();
+                }
+            }
+        }
+        document.addEventListener("keydown", handleKeyDown);
+        return () => document.removeEventListener("keydown", handleKeyDown);
+    }, [isOpen]);
+
+    const handleSelect = (modelId: string | null) => {
+        setSelectedModelId(modelId);
+        setIsOpen(false);
+    };
+
+    // Get display name for current selection
+    const getDisplayName = () => {
+        if (!selectedModelId || selectedModelId === "auto") {
+            return "Auto";
+        }
+        const model = allowedModels.find(m => m.id === selectedModelId);
+        return model?.name || "Auto";
+    };
+
+    // Don't render if no models available or still loading
+    if (loading) {
+        return (
+            <div className={cn("h-8 w-20 animate-pulse rounded-lg bg-muted", className)} />
+        );
+    }
+
+    // If no models and no default, show nothing (plan has no models configured)
+    if (allowedModels.length === 0 && !defaultAutoModelId) {
+        return null;
+    }
+
+    return (
+        <div ref={dropdownRef} className={cn("relative", className)}>
+            <button
+                type="button"
+                onClick={() => setIsOpen(!isOpen)}
+                disabled={disabled}
+                className={cn(
+                    "flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors",
+                    "border border-border/60 bg-background hover:bg-muted/50",
+                    "focus:outline-none focus:ring-2 focus:ring-primary/30",
+                    disabled && "opacity-50 cursor-not-allowed"
+                )}
+                aria-haspopup="listbox"
+                aria-expanded={isOpen}
+            >
+                <Sparkles className="h-3 w-3 text-muted-foreground" />
+                <span className="max-w-[100px] truncate">{getDisplayName()}</span>
+                <ChevronDown className={cn(
+                    "h-3 w-3 text-muted-foreground transition-transform",
+                    isOpen && "rotate-180"
+                )} />
+            </button>
+
+            {isOpen && (
+                <div
+                    className={cn(
+                        "absolute bottom-full left-0 mb-1 z-50 min-w-[180px] max-w-[240px]",
+                        "rounded-xl border border-white/10 bg-background/95 backdrop-blur-md",
+                        "shadow-xl shadow-black/40",
+                        "animate-in fade-in-0 zoom-in-95 slide-in-from-bottom-2"
+                    )}
+                    role="listbox"
+                >
+                    <div className="p-1 max-h-[280px] overflow-y-auto">
+                        {/* Auto option - always first */}
+                        {defaultAutoModelId && (
+                            <button
+                                type="button"
+                                onClick={() => handleSelect(null)}
+                                className={cn(
+                                    "flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm",
+                                    "hover:bg-muted/50 focus:bg-muted/50 focus:outline-none",
+                                    (!selectedModelId || selectedModelId === "auto") && "bg-primary/10"
+                                )}
+                                role="option"
+                                aria-selected={!selectedModelId || selectedModelId === "auto"}
+                            >
+                                <div className="flex h-5 w-5 items-center justify-center rounded bg-gradient-to-br from-amber-400 to-orange-500">
+                                    <Sparkles className="h-3 w-3 text-white" />
+                                </div>
+                                <div className="flex-1 min-w-0">
+                                    <div className="font-medium">Auto</div>
+                                    <div className="text-xs text-muted-foreground truncate">
+                                        Uses your plan's default model
+                                    </div>
+                                </div>
+                                {(!selectedModelId || selectedModelId === "auto") && (
+                                    <Check className="h-4 w-4 text-primary shrink-0" />
+                                )}
+                            </button>
+                        )}
+
+                        {/* Divider if we have both Auto and models */}
+                        {defaultAutoModelId && allowedModels.length > 0 && (
+                            <div className="my-1 border-t border-border/60" />
+                        )}
+
+                        {/* Model options */}
+                        {allowedModels.map(model => (
+                            <button
+                                key={model.id}
+                                type="button"
+                                onClick={() => handleSelect(model.id)}
+                                className={cn(
+                                    "flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm",
+                                    "hover:bg-muted/50 focus:bg-muted/50 focus:outline-none",
+                                    selectedModelId === model.id && "bg-primary/10"
+                                )}
+                                role="option"
+                                aria-selected={selectedModelId === model.id}
+                            >
+                                <div className="flex-1 min-w-0">
+                                    <div className="font-medium truncate">{model.name}</div>
+                                    {model.capabilities && (
+                                        <div className="flex gap-1 mt-0.5">
+                                            {model.capabilities.reasoning && (
+                                                <span className="text-[10px] px-1 rounded bg-purple-500/10 text-purple-600">
+                                                    Think
+                                                </span>
+                                            )}
+                                            {model.capabilities.vision && (
+                                                <span className="text-[10px] px-1 rounded bg-emerald-500/10 text-emerald-600">
+                                                    Vision
+                                                </span>
+                                            )}
+                                        </div>
+                                    )}
+                                </div>
+                                {selectedModelId === model.id && (
+                                    <Check className="h-4 w-4 text-primary shrink-0" />
+                                )}
+                            </button>
+                        ))}
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+}

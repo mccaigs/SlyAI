@@ -1,12 +1,15 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { generateId } from "@/lib/id-utils";
 
 interface CreateSessionRequest {
   title?: string;
   folderId?: string;
   /** Initial message to start the conversation */
   initialMessage?: string;
+  /** Explicit scope - defaults based on folderId if not provided */
+  scope?: 'GLOBAL' | 'PROJECT';
 }
 
 /**
@@ -20,7 +23,7 @@ export async function POST(req: Request) {
     }
 
     const body = (await req.json()) as CreateSessionRequest;
-    const { title, folderId, initialMessage } = body;
+    const { title, folderId, initialMessage, scope: requestedScope } = body;
 
     // Get user
     const user = await prisma.user.findUnique({
@@ -36,12 +39,19 @@ export async function POST(req: Request) {
       ? initialMessage.slice(0, 50) + (initialMessage.length > 50 ? "..." : "")
       : "New Chat");
 
+    // Determine scope: use explicit scope if provided, otherwise infer from folderId
+    const scope = requestedScope || (folderId ? 'PROJECT' : 'GLOBAL');
+
     // Create the session
     const chatSession = await prisma.chatSession.create({
       data: {
+        id: generateId(),
         userId: user.id,
         title: sessionTitle,
         folderId: folderId || null,
+        scope,
+        memoryEnabled: false, // Default to false for now
+        updatedAt: new Date(),
       },
     });
 
@@ -49,6 +59,7 @@ export async function POST(req: Request) {
     if (initialMessage) {
       await prisma.chatMessage.create({
         data: {
+          id: generateId(),
           sessionId: chatSession.id,
           role: "user",
           content: initialMessage,
@@ -72,6 +83,11 @@ export async function POST(req: Request) {
 
 /**
  * GET /api/chat/sessions - List user's chat sessions
+ * Query params:
+ * - standalone: "true" to get only standalone chats (folderId = null)
+ * - projectId: filter by specific project/folder
+ * - limit: pagination limit (default 20)
+ * - cursor: pagination cursor
  */
 export async function GET(req: Request) {
   try {
@@ -83,6 +99,8 @@ export async function GET(req: Request) {
     const { searchParams } = new URL(req.url);
     const limit = parseInt(searchParams.get("limit") || "20", 10);
     const cursor = searchParams.get("cursor");
+    const standalone = searchParams.get("standalone") === "true";
+    const projectId = searchParams.get("projectId");
 
     // Get user
     const user = await prisma.user.findUnique({
@@ -93,9 +111,21 @@ export async function GET(req: Request) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
 
+    // Build where clause based on filters
+    const whereClause: any = { userId: user.id };
+    
+    if (standalone) {
+      // Only standalone/global chats - use scope field (preferred) with folderId fallback
+      whereClause.scope = 'GLOBAL';
+    } else if (projectId) {
+      // Only chats for specific project
+      whereClause.folderId = projectId;
+    }
+    // If neither, return all chats
+
     // Fetch sessions with pagination
     const sessions = await prisma.chatSession.findMany({
-      where: { userId: user.id },
+      where: whereClause,
       orderBy: { updatedAt: "desc" },
       take: limit + 1, // Fetch one extra to check if there are more
       ...(cursor && {
@@ -107,8 +137,11 @@ export async function GET(req: Request) {
         title: true,
         createdAt: true,
         updatedAt: true,
+        folderId: true,
+        scope: true,
+        memoryEnabled: true,
         _count: {
-          select: { messages: true },
+          select: { ChatMessage: true },
         },
       },
     });
@@ -119,12 +152,15 @@ export async function GET(req: Request) {
     const nextCursor = hasMore ? results[results.length - 1]?.id : null;
 
     return NextResponse.json({
-      sessions: results.map((s) => ({
+      sessions: results.map((s: any) => ({
         id: s.id,
         title: s.title,
         createdAt: s.createdAt,
         updatedAt: s.updatedAt,
-        messageCount: s._count.messages,
+        folderId: s.folderId,
+        scope: s.scope,
+        memoryEnabled: s.memoryEnabled,
+        messageCount: s._count.ChatMessage,
       })),
       nextCursor,
     });

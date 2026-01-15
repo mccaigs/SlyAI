@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { requireActiveSubscription } from "@/lib/subscription";
+import { canUse, incrementUsage, formatEntitlementError } from "@/lib/entitlements";
 import { generateId } from "@/lib/id-utils";
 import crypto from "crypto";
 
@@ -119,11 +119,18 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
 
-    // Guard: Require active subscription
-    const hasAccess = await requireActiveSubscription(user.id);
-    if (!hasAccess) {
+    // Guard: Check entitlement via canUse()
+    const entitlement = await canUse(user.id, "plagiarism_check");
+    if (!entitlement.allowed) {
+      const errorMessage = formatEntitlementError(entitlement, "Plagiarism Check");
       return NextResponse.json(
-        { error: "Active subscription required", code: "SUBSCRIPTION_REQUIRED" },
+        { 
+          error: errorMessage, 
+          code: entitlement.reason === "no_subscription" ? "SUBSCRIPTION_REQUIRED" : "LIMIT_REACHED",
+          remaining: entitlement.remaining,
+          limit: entitlement.limit,
+          used: entitlement.used,
+        },
         { status: 402 }
       );
     }
@@ -146,7 +153,13 @@ export async function POST(request: Request) {
       },
     });
 
-    return NextResponse.json(result);
+    // Increment usage after successful check
+    await incrementUsage(user.id, "plagiarism_check");
+
+    return NextResponse.json({
+      ...result,
+      remaining: entitlement.remaining - 1,
+    });
   } catch (error) {
     console.error("Plagiarism check error:", error);
     return NextResponse.json(

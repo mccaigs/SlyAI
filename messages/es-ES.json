@@ -1,356 +1,369 @@
-{
-  "common": {
-    "appName": "StudentlyAI",
-    "loading": "Cargando...",
-    "save": "Guardar",
-    "cancel": "Cancelar",
-    "edit": "Editar",
-    "delete": "Eliminar",
-    "search": "Buscar",
-    "submit": "Enviar",
-    "back": "Atrás",
-    "next": "Siguiente",
-    "finish": "Finalizar",
-    "close": "Cerrar",
-    "yes": "Sí",
-    "no": "No",
-    "or": "o",
-    "and": "y",
-    "saved": "¡Guardado!",
-    "error": "Error",
-    "success": "Éxito"
-  },
-  "nav": {
-    "chat": "Chat",
-    "search": "Búsqueda",
-    "notes": "Notas",
-    "agents": "Agentes",
-    "agentStore": "Tienda de agentes",
-    "files": "Archivos",
-    "groups": "Grupos de estudio",
-    "workspaces": "Espacios de trabajo",
-    "indexing": "Indexación",
-    "academic": "Académico",
-    "study": "Estudiar",
-    "plagiarism": "Verificación de plagio",
-    "settings": "Configuración",
-    "help": "Ayuda",
-    "pricing": "Precios",
-    "blog": "Blog",
-    "openApp": "Abrir aplicación",
-    "login": "Iniciar sesión",
-    "logout": "Cerrar sesión"
-  },
-  "home": {
-    "welcomeMessage": "¿Qué te gustaría saber?",
-    "cta": "¿En qué te gustaría trabajar hoy?",
-    "greeting": {
-      "morning": "Buenos días",
-      "afternoon": "Buenas tardes",
-      "evening": "Buenas noches"
-    },
-    "subheadlines": {
-      "default": "¿En qué le gustaría trabajar hoy?",
-      "withSubject": "¿Trabajaremos en {subject} hoy?",
-      "diveInto": "¿Listo para sumergirse en {subject}?",
-      "withStageAndSubject": "¿Listo para repasar {stage} {subject}?",
-      "tackleTopics": "¿Quiere abordar algunos ejercicios de {topic}?"
-    },
-    "inputPlaceholder": "¿Qué le gustaría saber?",
-    "legalNotice": "Al enviar mensajes a StudentlyAI, acepta nuestros <terms>Términos</terms> y nuestra <privacy>Política de privacidad</privacy>.",
-    "terms": "Términos",
-    "privacyPolicy": "Política de privacidad",
-    "modes": {
-      "deepSearch": "Búsqueda profunda",
-      "think": "Pensar",
-      "study": "Estudiar"
-    },
-    "quickActions": {
-      "research": "Investigación",
-      "brainstorm": "Lluvia de ideas",
-      "analyseData": "Analizar datos",
-      "createImages": "Crear imágenes",
-      "code": "Código",
-      "more": "Más"
-    }
-  },
-  "tools": {
-    "title": "Herramientas",
-    "plagiarismCheck": "Verificación de plagio"
-  },
-  "settings": {
-    "title": "Configuración",
-    "description": "Gestione su cuenta StudentlyAI y sus preferencias.",
-    "sections": {
-      "account": "Cuenta",
-      "accessibility": "Accesibilidad y necesidades de apoyo",
-      "notifications": "Notificaciones",
-      "privacy": "Privacidad y datos",
-      "language": "Idioma y región"
-    },
-    "profile": {
-      "title": "Su perfil",
-      "description": "Gestione cómo aparece ante la IA y personalice su experiencia.",
-      "displayName": "Nombre para mostrar",
-      "displayNameHint": "Así es como la IA se dirigirá a usted en las conversaciones.",
-      "email": "Dirección de correo electrónico",
-      "notSet": "No establecido"
-    },
-    "academic": {
-      "title": "Perfil académico",
-      "description": "Actualice su contexto de aprendizaje para obtener sugerencias más relevantes.",
-      "primarySubject": "Asignatura principal",
-      "educationalStage": "Nivel educativo",
-      "academicYear": "Año académico",
-      "location": "Ubicación",
-      "learningGoals": "Objetivos de aprendizaje",
-      "learningGoalsPlaceholder": "¿Qué le gustaría lograr?",
-      "challengingTopics": "Temas difíciles",
-      "challengingTopicsPlaceholder": "¿Qué temas encuentra difíciles?"
-    },
-    "accessibility": {
-      "title": "Accesibilidad y necesidades de apoyo",
-      "description": "Personalice su experiencia para adaptarse a sus necesidades de aprendizaje.",
-      "dyslexiaFont": "Fuente amigable para la dislexia",
-      "dyslexiaFontDesc": "Usar la fuente OpenDyslexic para mejorar la legibilidad",
-      "simplifiedLanguage": "Modo de lenguaje simplificado",
-      "simplifiedLanguageDesc": "Las respuestas de la IA usarán oraciones más simples y cortas",
-      "reducedCognitiveLoad": "Carga cognitiva reducida",
-      "reducedCognitiveLoadDesc": "Menos desorden, mayor espaciado, menos acciones simultáneas",
-      "highContrast": "Modo de alto contraste",
-      "highContrastDesc": "Contraste aumentado para mejor visibilidad",
-      "textToSpeech": "Texto a voz",
-      "textToSpeechDesc": "Activar reproducción de audio de las respuestas de la IA",
-      "speechToText": "Voz a texto",
-      "speechToTextDesc": "Activar entrada de voz para mensajes de chat"
-    },
-    "language": {
-      "title": "Idioma y región",
-      "description": "Elija su idioma preferido y configuración regional.",
-      "selectLanguage": "Seleccionar idioma",
-      "currentLanguage": "Idioma actual"
-    },
-    "notifications": {
-      "title": "Preferencias de notificación",
-      "description": "Controle cómo y cuándo recibe notificaciones.",
-      "comingSoon": "Configuración de notificaciones próximamente"
-    },
-    "privacySection": {
-      "title": "Privacidad y datos",
-      "description": "Gestione sus datos y preferencias de privacidad.",
-      "comingSoon": "Configuración de privacidad próximamente"
-    }
-  },
-  "onboarding": {
-    "title": "Bienvenido a StudentlyAI",
-    "subtitle": "Personalicemos su experiencia de aprendizaje",
-    "steps": {
-      "academicContext": "Contexto académico",
-      "supportNeeds": "Necesidades de apoyo",
-      "learningStyle": "Estilo de aprendizaje",
-      "deviceAccess": "Dispositivo y acceso",
-      "privacyConsent": "Privacidad y consentimiento"
-    },
-    "academic": {
-      "title": "Cuéntenos sobre sus estudios",
-      "subtitle": "Esto nos ayuda a adaptar el contenido a su nivel y área temática.",
-      "educationalStage": "¿En qué nivel está estudiando?",
-      "primarySubject": "¿Cuál es su asignatura o curso principal?",
-      "primarySubjectPlaceholder": "ej. Informática, Estudios empresariales",
-      "academicYear": "¿En qué año está?",
-      "academicYearPlaceholder": "ej. 1º año, 2º año",
-      "location": "¿Dónde está ubicado? (Opcional)",
-      "townCity": "Ciudad",
-      "region": "Región/Provincia"
-    },
-    "support": {
-      "title": "¿Tiene necesidades de apoyo de aprendizaje?",
-      "subtitle": "Adaptaremos la experiencia para que funcione mejor para usted. Toda la información se mantiene privada.",
-      "learningNeeds": "¿Alguna de estas se aplica a usted? (Seleccione todas las que apliquen)",
-      "supportTools": "¿Qué herramientas de apoyo utiliza actualmente?"
-    },
-    "learning": {
-      "title": "¿Cómo le gusta aprender?",
-      "subtitle": "Ayúdenos a entender sus preferencias para que podamos adaptar nuestras respuestas.",
-      "learningStyle": "¿Cuál es su estilo de aprendizaje preferido?",
-      "goals": "¿Cuáles son sus principales objetivos de aprendizaje?",
-      "goalsPlaceholder": "ej. Aprobar mis exámenes, entender mejor los conceptos, mejorar las calificaciones",
-      "challenges": "¿Qué temas encuentra desafiantes?",
-      "challengesPlaceholder": "ej. Escritura de ensayos, estadística, programación",
-      "frequency": "¿Con qué frecuencia estudia?"
-    },
-    "device": {
-      "title": "Su configuración",
-      "subtitle": "Esto nos ayuda a optimizar la experiencia para su dispositivo.",
-      "primaryDevice": "¿Qué dispositivo usa principalmente?",
-      "internetAccess": "¿Cómo describiría su conexión a internet?"
-    },
-    "consent": {
-      "title": "Privacidad y consentimiento",
-      "subtitle": "Nos tomamos su privacidad en serio. Por favor revise y confirme.",
-      "dataPolicy": "He leído y acepto la Política de Datos y Términos de Servicio",
-      "dataPolicyRequired": "Debe aceptar la política de datos para continuar",
-      "modelImprovement": "Consiento que mis datos anonimizados se usen para mejorar StudentlyAI (opcional)",
-      "modelImprovementNote": "Esto es completamente opcional y puede cambiarlo en cualquier momento en la configuración."
-    },
-    "complete": {
-      "title": "¡Todo está listo!",
-      "subtitle": "Su experiencia de aprendizaje personalizada está lista.",
-      "startLearning": "Comenzar a aprender"
-    }
-  },
-  "plagiarism": {
-    "title": "Verificador de plagio",
-    "description": "Verifique su trabajo para detectar posible plagio y obtenga sugerencias de mejora.",
-    "inputLabel": "Pegue su texto o cargue un archivo",
-    "inputPlaceholder": "Pegue su ensayo, tarea o cualquier texto que desee verificar para plagio...",
-    "uploadFile": "Cargar archivo",
-    "supportedFormats": "Compatible: .txt, .docx, .pdf",
-    "checkButton": "Verificar plagio",
-    "checking": "Analizando...",
-    "results": {
-      "title": "Resultados",
-      "similarityScore": "Puntuación de similitud",
-      "riskLevel": "Nivel de riesgo",
-      "sourcesFound": "Fuentes encontradas",
-      "noSources": "No se encontraron fuentes coincidentes",
-      "rewriteWithAI": "Reescribir con IA"
-    },
-    "riskLevels": {
-      "low": "Riesgo bajo",
-      "medium": "Riesgo medio",
-      "high": "Riesgo alto"
-    },
-    "recentChecks": {
-      "title": "Verificaciones recientes",
-      "noChecks": "No hay verificaciones de plagio recientes",
-      "similarity": "similitud"
-    }
-  },
-  "educationalStages": {
-    "accessToHE": "Acceso a la educación superior",
-    "foundationYear": "Año de fundación",
-    "hncHnd": "HNC/HND",
-    "undergraduate": "Grado",
-    "postgraduate": "Máster",
-    "phd": "Doctorado",
-    "professionalQualification": "Cualificación profesional",
-    "adultLearning": "Educación para adultos",
-    "apprenticeship": "Aprendizaje",
-    "tLevel": "T-Level",
-    "other": "Otro"
-  },
-  "stageGreetings": {
-    "apprenticeship": "¿Listo para desarrollar sus habilidades?",
-    "accessToHE": "¿Listo para prepararse para la universidad?",
-    "foundationYear": "¿Trabajaremos en sus estudios de fundación?",
-    "hncHnd": "¿Listo para abordar sus tareas HNC/HND?",
-    "undergraduate": "¿Trabajaremos en sus estudios de grado?",
-    "undergraduateAlt": "¿Listo para sumergirse en sus tareas?",
-    "postgraduate": "¿Listo para avanzar en su investigación?",
-    "postgraduateAlt": "¿Trabajaremos en su disertación?",
-    "phd": "¿Listo para progresar en su investigación?",
-    "phdAlt": "¿Exploraremos su tema de tesis?",
-    "professionalQualification": "¿Listo para trabajar hacia su cualificación?",
-    "adultLearning": "¿Qué le gustaría explorar hoy?",
-    "tLevel": "¿Listo para trabajar en su proyecto T-Level?"
-  },
-  "errors": {
-    "unauthorised": "No autorizado",
-    "notFound": "No encontrado",
-    "serverError": "Algo salió mal. Por favor inténtelo de nuevo.",
-    "networkError": "Error de red. Por favor verifique su conexión."
-  },
-  "pricing": {
-    "title": "Precios",
-    "subtitle": "Elija un plan que crezca con sus estudios.",
-    "plans": {
-      "basic": {
-        "name": "Basic",
-        "price": "9,99 €",
-        "description": "Para tareas semanales ligeras y repaso.",
-        "features": [
-          "50 búsquedas profundas por mes",
-          "Prioridad de respuesta más rápida",
-          "Exportar notas y citas"
-        ]
-      },
-      "pro": {
-        "name": "Pro",
-        "price": "19,99 €",
-        "highlight": "Más popular",
-        "description": "Ideal para estudiantes activos en múltiples módulos.",
-        "features": [
-          "200 búsquedas profundas por mes",
-          "Acceso prioritario a nuevos agentes",
-          "Espacios de trabajo de grupo y agentes compartidos"
-        ]
-      },
-      "elite": {
-        "name": "Elite",
-        "price": "29,99 €",
-        "description": "Investigación intensiva, proyectos y disertaciones.",
-        "features": [
-          "500 búsquedas profundas por mes",
-          "Agentes de investigación avanzados",
-          "Soporte para ensayos de contexto largo"
-        ]
-      },
-      "vip": {
-        "name": "VIP",
-        "price": "39,99 €",
-        "description": "Para usuarios avanzados y creadores estudiantes.",
-        "features": [
-          "1.000 búsquedas profundas por mes",
-          "Soporte de correo electrónico prioritario",
-          "Acceso temprano a nuevas funciones"
-        ]
-      },
-      "max": {
-        "name": "MAX",
-        "price": "49,99 €",
-        "description": "Máximo margen para uso académico intensivo.",
-        "features": [
-          "Búsquedas profundas ilimitadas (uso razonable)",
-          "Cola de máxima prioridad",
-          "Espacios de trabajo colaborativos para grupos"
-        ]
-      }
-    },
-    "perMonth": "/ mes",
-    "getStarted": "Comenzar",
-    "processing": "Procesando...",
-    "footer": "Todos los precios en euros. Los límites de uso y protecciones de plan se aplican mediante suscripciones Stripe y créditos de búsqueda."
-  },
-  "blog": {
-    "title": "Blog StudentlyAI",
-    "subtitle": "Descubra consejos para estudiar de forma más inteligente, actualizaciones del producto e información sobre el aprendizaje impulsado por IA.",
-    "noPosts": "No se encontraron publicaciones de blog. ¡Vuelva pronto!",
-    "readMore": "Leer más"
-  },
-  "auth": {
-    "login": {
-      "title": "Iniciar sesión",
-      "subtitle": "Ingrese su correo electrónico y contraseña para acceder a su cuenta",
-      "emailLabel": "Correo electrónico",
-      "emailPlaceholder": "Ingrese su correo electrónico",
-      "passwordLabel": "Contraseña",
-      "passwordPlaceholder": "Ingrese su contraseña",
-      "submitButton": "Iniciar sesión",
-      "noAccount": "¿No tiene una cuenta?",
-      "signUpLink": "Registrarse"
-    },
-    "register": {
-      "title": "Crear cuenta",
-      "subtitle": "Ingrese su correo electrónico y contraseña para crear su cuenta",
-      "emailLabel": "Correo electrónico",
-      "emailPlaceholder": "Ingrese su correo electrónico",
-      "passwordLabel": "Contraseña",
-      "passwordPlaceholder": "Crear una contraseña",
-      "submitButton": "Crear cuenta",
-      "creating": "Creando cuenta...",
-      "hasAccount": "¿Ya tiene una cuenta?",
-      "signInLink": "Iniciar sesión"
-    }
-  }
+﻿{
+    "common":  {
+                   "appName":  "StudentlyAI",
+                   "loading":  "Cargando...",
+                   "save":  "Guardar",
+                   "cancel":  "Cancelar",
+                   "edit":  "Editar",
+                   "delete":  "Eliminar",
+                   "search":  "Buscar",
+                   "submit":  "Enviar",
+                   "back":  "AtrÃ¡s",
+                   "next":  "Siguiente",
+                   "finish":  "Finalizar",
+                   "close":  "Cerrar",
+                   "yes":  "SÃ­",
+                   "no":  "No",
+                   "or":  "o",
+                   "and":  "y",
+                   "saved":  "Â¡Guardado!",
+                   "error":  "Error",
+                   "success":  "Ã‰xito"
+               },
+    "nav":  {
+                "chat":  "Chat",
+                "search":  "BÃºsqueda",
+                "notes":  "Notas",
+                "agents":  "Agentes",
+                "agentStore":  "Tienda de agentes",
+                "files":  "Archivos",
+                "groups":  "Grupos de estudio",
+                "workspaces":  "Espacios de trabajo",
+                "academic":  "AcadÃ©mico",
+                "study":  "Estudiar",
+                "plagiarism":  "VerificaciÃ³n de plagio",
+                "settings":  "ConfiguraciÃ³n",
+                "help":  "Ayuda",
+                "pricing":  "Precios",
+                "blog":  "Blog",
+                "openApp":  "Abrir aplicaciÃ³n",
+                "login":  "Iniciar sesiÃ³n",
+                "logout":  "Cerrar sesiÃ³n"
+            },
+    "home":  {
+                 "welcomeMessage":  "Â¿QuÃ© te gustarÃ­a saber?",
+                 "cta":  "Â¿En quÃ© te gustarÃ­a trabajar hoy?",
+                 "greeting":  {
+                                  "morning":  "Buenos dÃ­as",
+                                  "afternoon":  "Buenas tardes",
+                                  "evening":  "Buenas noches"
+                              },
+                 "subheadlines":  {
+                                      "default":  "Â¿En quÃ© le gustarÃ­a trabajar hoy?",
+                                      "withSubject":  "Â¿Trabajaremos en {subject} hoy?",
+                                      "diveInto":  "Â¿Listo para sumergirse en {subject}?",
+                                      "withStageAndSubject":  "Â¿Listo para repasar {stage} {subject}?",
+                                      "tackleTopics":  "Â¿Quiere abordar algunos ejercicios de {topic}?"
+                                  },
+                 "inputPlaceholder":  "Â¿QuÃ© le gustarÃ­a saber?",
+                 "legalNotice":  "Al enviar mensajes a StudentlyAI, acepta nuestros \u003cterms\u003eTÃ©rminos\u003c/terms\u003e y nuestra \u003cprivacy\u003ePolÃ­tica de privacidad\u003c/privacy\u003e.",
+                 "terms":  "TÃ©rminos",
+                 "privacyPolicy":  "PolÃ­tica de privacidad",
+                 "modes":  {
+                               "deepSearch":  "BÃºsqueda profunda",
+                               "think":  "Pensar",
+                               "study":  "Estudiar"
+                           },
+                 "quickActions":  {
+                                      "research":  "InvestigaciÃ³n",
+                                      "brainstorm":  "Lluvia de ideas",
+                                      "analyseData":  "Analizar datos",
+                                      "createImages":  "Crear imÃ¡genes",
+                                      "code":  "CÃ³digo",
+                                      "more":  "MÃ¡s"
+                                  }
+             },
+    "tools":  {
+                  "title":  "Herramientas",
+                  "plagiarismCheck":  "VerificaciÃ³n de plagio"
+              },
+    "settings":  {
+                     "title":  "ConfiguraciÃ³n",
+                     "description":  "Gestione su cuenta StudentlyAI y sus preferencias.",
+                     "sections":  {
+                                      "account":  "Cuenta",
+                                      "accessibility":  "Accesibilidad y necesidades de apoyo",
+                                      "notifications":  "Notificaciones",
+                                      "privacy":  "Privacidad y datos",
+                                      "language":  "Idioma y regiÃ³n"
+                                  },
+                     "profile":  {
+                                     "title":  "Su perfil",
+                                     "description":  "Gestione cÃ³mo aparece ante la IA y personalice su experiencia.",
+                                     "displayName":  "Nombre para mostrar",
+                                     "displayNameHint":  "AsÃ­ es como la IA se dirigirÃ¡ a usted en las conversaciones.",
+                                     "email":  "DirecciÃ³n de correo electrÃ³nico",
+                                     "notSet":  "No establecido"
+                                 },
+                     "academic":  {
+                                      "title":  "Perfil acadÃ©mico",
+                                      "description":  "Actualice su contexto de aprendizaje para obtener sugerencias mÃ¡s relevantes.",
+                                      "primarySubject":  "Asignatura principal",
+                                      "educationalStage":  "Nivel educativo",
+                                      "academicYear":  "AÃ±o acadÃ©mico",
+                                      "location":  "UbicaciÃ³n",
+                                      "learningGoals":  "Objetivos de aprendizaje",
+                                      "learningGoalsPlaceholder":  "Â¿QuÃ© le gustarÃ­a lograr?",
+                                      "challengingTopics":  "Temas difÃ­ciles",
+                                      "challengingTopicsPlaceholder":  "Â¿QuÃ© temas encuentra difÃ­ciles?"
+                                  },
+                     "accessibility":  {
+                                           "title":  "Accesibilidad y necesidades de apoyo",
+                                           "description":  "Personalice su experiencia para adaptarse a sus necesidades de aprendizaje.",
+                                           "dyslexiaFont":  "Fuente amigable para la dislexia",
+                                           "dyslexiaFontDesc":  "Usar la fuente OpenDyslexic para mejorar la legibilidad",
+                                           "simplifiedLanguage":  "Modo de lenguaje simplificado",
+                                           "simplifiedLanguageDesc":  "Las respuestas de la IA usarÃ¡n oraciones mÃ¡s simples y cortas",
+                                           "reducedCognitiveLoad":  "Carga cognitiva reducida",
+                                           "reducedCognitiveLoadDesc":  "Menos desorden, mayor espaciado, menos acciones simultÃ¡neas",
+                                           "highContrast":  "Modo de alto contraste",
+                                           "highContrastDesc":  "Contraste aumentado para mejor visibilidad",
+                                           "textToSpeech":  "Texto a voz",
+                                           "textToSpeechDesc":  "Activar reproducciÃ³n de audio de las respuestas de la IA",
+                                           "speechToText":  "Voz a texto",
+                                           "speechToTextDesc":  "Activar entrada de voz para mensajes de chat"
+                                       },
+                     "language":  {
+                                      "title":  "Idioma y regiÃ³n",
+                                      "description":  "Elija su idioma preferido y configuraciÃ³n regional.",
+                                      "selectLanguage":  "Seleccionar idioma",
+                                      "currentLanguage":  "Idioma actual"
+                                  },
+                     "notifications":  {
+                                           "title":  "Preferencias de notificaciÃ³n",
+                                           "description":  "Controle cÃ³mo y cuÃ¡ndo recibe notificaciones.",
+                                           "comingSoon":  "ConfiguraciÃ³n de notificaciones prÃ³ximamente"
+                                       },
+                     "privacySection":  {
+                                            "title":  "Privacidad y datos",
+                                            "description":  "Gestione sus datos y preferencias de privacidad.",
+                                            "comingSoon":  "ConfiguraciÃ³n de privacidad prÃ³ximamente"
+                                        }
+                 },
+    "onboarding":  {
+                       "title":  "Bienvenido a StudentlyAI",
+                       "subtitle":  "Personalicemos su experiencia de aprendizaje",
+                       "steps":  {
+                                     "academicContext":  "Contexto acadÃ©mico",
+                                     "supportNeeds":  "Necesidades de apoyo",
+                                     "learningStyle":  "Estilo de aprendizaje",
+                                     "deviceAccess":  "Dispositivo y acceso",
+                                     "privacyConsent":  "Privacidad y consentimiento"
+                                 },
+                       "academic":  {
+                                        "title":  "CuÃ©ntenos sobre sus estudios",
+                                        "subtitle":  "Esto nos ayuda a adaptar el contenido a su nivel y Ã¡rea temÃ¡tica.",
+                                        "educationalStage":  "Â¿En quÃ© nivel estÃ¡ estudiando?",
+                                        "primarySubject":  "Â¿CuÃ¡l es su asignatura o curso principal?",
+                                        "primarySubjectPlaceholder":  "ej. InformÃ¡tica, Estudios empresariales",
+                                        "academicYear":  "Â¿En quÃ© aÃ±o estÃ¡?",
+                                        "academicYearPlaceholder":  "ej. 1Âº aÃ±o, 2Âº aÃ±o",
+                                        "location":  "Â¿DÃ³nde estÃ¡ ubicado? (Opcional)",
+                                        "townCity":  "Ciudad",
+                                        "region":  "RegiÃ³n/Provincia"
+                                    },
+                       "support":  {
+                                       "title":  "Â¿Tiene necesidades de apoyo de aprendizaje?",
+                                       "subtitle":  "Adaptaremos la experiencia para que funcione mejor para usted. Toda la informaciÃ³n se mantiene privada.",
+                                       "learningNeeds":  "Â¿Alguna de estas se aplica a usted? (Seleccione todas las que apliquen)",
+                                       "supportTools":  "Â¿QuÃ© herramientas de apoyo utiliza actualmente?"
+                                   },
+                       "learning":  {
+                                        "title":  "Â¿CÃ³mo le gusta aprender?",
+                                        "subtitle":  "AyÃºdenos a entender sus preferencias para que podamos adaptar nuestras respuestas.",
+                                        "learningStyle":  "Â¿CuÃ¡l es su estilo de aprendizaje preferido?",
+                                        "goals":  "Â¿CuÃ¡les son sus principales objetivos de aprendizaje?",
+                                        "goalsPlaceholder":  "ej. Aprobar mis exÃ¡menes, entender mejor los conceptos, mejorar las calificaciones",
+                                        "challenges":  "Â¿QuÃ© temas encuentra desafiantes?",
+                                        "challengesPlaceholder":  "ej. Escritura de ensayos, estadÃ­stica, programaciÃ³n",
+                                        "frequency":  "Â¿Con quÃ© frecuencia estudia?"
+                                    },
+                       "device":  {
+                                      "title":  "Su configuraciÃ³n",
+                                      "subtitle":  "Esto nos ayuda a optimizar la experiencia para su dispositivo.",
+                                      "primaryDevice":  "Â¿QuÃ© dispositivo usa principalmente?",
+                                      "internetAccess":  "Â¿CÃ³mo describirÃ­a su conexiÃ³n a internet?"
+                                  },
+                       "consent":  {
+                                       "title":  "Privacidad y consentimiento",
+                                       "subtitle":  "Nos tomamos su privacidad en serio. Por favor revise y confirme.",
+                                       "dataPolicy":  "He leÃ­do y acepto la PolÃ­tica de Datos y TÃ©rminos de Servicio",
+                                       "dataPolicyRequired":  "Debe aceptar la polÃ­tica de datos para continuar",
+                                       "modelImprovement":  "Consiento que mis datos anonimizados se usen para mejorar StudentlyAI (opcional)",
+                                       "modelImprovementNote":  "Esto es completamente opcional y puede cambiarlo en cualquier momento en la configuraciÃ³n."
+                                   },
+                       "complete":  {
+                                        "title":  "Â¡Todo estÃ¡ listo!",
+                                        "subtitle":  "Su experiencia de aprendizaje personalizada estÃ¡ lista.",
+                                        "startLearning":  "Comenzar a aprender"
+                                    }
+                   },
+    "plagiarism":  {
+                       "title":  "Verificador de plagio",
+                       "description":  "Verifique su trabajo para detectar posible plagio y obtenga sugerencias de mejora.",
+                       "inputLabel":  "Pegue su texto o cargue un archivo",
+                       "inputPlaceholder":  "Pegue su ensayo, tarea o cualquier texto que desee verificar para plagio...",
+                       "uploadFile":  "Cargar archivo",
+                       "supportedFormats":  "Compatible: .txt, .docx, .pdf",
+                       "checkButton":  "Verificar plagio",
+                       "checking":  "Analizando...",
+                       "results":  {
+                                       "title":  "Resultados",
+                                       "similarityScore":  "PuntuaciÃ³n de similitud",
+                                       "riskLevel":  "Nivel de riesgo",
+                                       "sourcesFound":  "Fuentes encontradas",
+                                       "noSources":  "No se encontraron fuentes coincidentes",
+                                       "rewriteWithAI":  "Reescribir con IA"
+                                   },
+                       "riskLevels":  {
+                                          "low":  "Riesgo bajo",
+                                          "medium":  "Riesgo medio",
+                                          "high":  "Riesgo alto"
+                                      },
+                       "recentChecks":  {
+                                            "title":  "Verificaciones recientes",
+                                            "noChecks":  "No hay verificaciones de plagio recientes",
+                                            "similarity":  "similitud"
+                                        }
+                   },
+    "educationalStages":  {
+                              "accessToHE":  "Acceso a la educaciÃ³n superior",
+                              "foundationYear":  "AÃ±o de fundaciÃ³n",
+                              "hncHnd":  "HNC/HND",
+                              "undergraduate":  "Grado",
+                              "postgraduate":  "MÃ¡ster",
+                              "phd":  "Doctorado",
+                              "professionalQualification":  "CualificaciÃ³n profesional",
+                              "adultLearning":  "EducaciÃ³n para adultos",
+                              "apprenticeship":  "Aprendizaje",
+                              "tLevel":  "T-Level",
+                              "other":  "Otro"
+                          },
+    "stageGreetings":  {
+                           "apprenticeship":  "Â¿Listo para desarrollar sus habilidades?",
+                           "accessToHE":  "Â¿Listo para prepararse para la universidad?",
+                           "foundationYear":  "Â¿Trabajaremos en sus estudios de fundaciÃ³n?",
+                           "hncHnd":  "Â¿Listo para abordar sus tareas HNC/HND?",
+                           "undergraduate":  "Â¿Trabajaremos en sus estudios de grado?",
+                           "undergraduateAlt":  "Â¿Listo para sumergirse en sus tareas?",
+                           "postgraduate":  "Â¿Listo para avanzar en su investigaciÃ³n?",
+                           "postgraduateAlt":  "Â¿Trabajaremos en su disertaciÃ³n?",
+                           "phd":  "Â¿Listo para progresar en su investigaciÃ³n?",
+                           "phdAlt":  "Â¿Exploraremos su tema de tesis?",
+                           "professionalQualification":  "Â¿Listo para trabajar hacia su cualificaciÃ³n?",
+                           "adultLearning":  "Â¿QuÃ© le gustarÃ­a explorar hoy?",
+                           "tLevel":  "Â¿Listo para trabajar en su proyecto T-Level?"
+                       },
+    "errors":  {
+                   "unauthorised":  "No autorizado",
+                   "notFound":  "No encontrado",
+                   "serverError":  "Algo saliÃ³ mal. Por favor intÃ©ntelo de nuevo.",
+                   "networkError":  "Error de red. Por favor verifique su conexiÃ³n."
+               },
+    "pricing":  {
+                    "title":  "Precios",
+                    "subtitle":  "Elija un plan que crezca con sus estudios.",
+                    "plans":  {
+                                  "basic":  {
+                                                "name":  "Basic",
+                                                "price":  "9,99 â‚¬",
+                                                "description":  "Para tareas semanales ligeras y repaso.",
+                                                "features":  [
+                                                                 "50 bÃºsquedas profundas por mes",
+                                                                 "Prioridad de respuesta mÃ¡s rÃ¡pida",
+                                                                 "Exportar notas y citas"
+                                                             ]
+                                            },
+                                  "pro":  {
+                                              "name":  "Pro",
+                                              "price":  "19,99 â‚¬",
+                                              "highlight":  "MÃ¡s popular",
+                                              "description":  "Ideal para estudiantes activos en mÃºltiples mÃ³dulos.",
+                                              "features":  [
+                                                               "200 bÃºsquedas profundas por mes",
+                                                               "Acceso prioritario a nuevos agentes",
+                                                               "Espacios de trabajo de grupo y agentes compartidos"
+                                                           ]
+                                          },
+                                  "elite":  {
+                                                "name":  "Elite",
+                                                "price":  "29,99 â‚¬",
+                                                "description":  "InvestigaciÃ³n intensiva, proyectos y disertaciones.",
+                                                "features":  [
+                                                                 "500 bÃºsquedas profundas por mes",
+                                                                 "Agentes de investigaciÃ³n avanzados",
+                                                                 "Soporte para ensayos de contexto largo"
+                                                             ]
+                                            },
+                                  "vip":  {
+                                              "name":  "VIP",
+                                              "price":  "39,99 â‚¬",
+                                              "description":  "Para usuarios avanzados y creadores estudiantes.",
+                                              "features":  [
+                                                               "1.000 bÃºsquedas profundas por mes",
+                                                               "Soporte de correo electrÃ³nico prioritario",
+                                                               "Acceso temprano a nuevas funciones"
+                                                           ]
+                                          },
+                                  "max":  {
+                                              "name":  "MAX",
+                                              "price":  "49,99 â‚¬",
+                                              "description":  "MÃ¡ximo margen para uso acadÃ©mico intensivo.",
+                                              "features":  [
+                                                               "BÃºsquedas profundas ilimitadas (uso razonable)",
+                                                               "Cola de mÃ¡xima prioridad",
+                                                               "Espacios de trabajo colaborativos para grupos"
+                                                           ]
+                                          }
+                              },
+                    "perMonth":  "/ mes",
+                    "getStarted":  "Comenzar",
+                    "processing":  "Procesando...",
+                    "footer":  "Todos los precios en euros. Los lÃ­mites de uso y protecciones de plan se aplican mediante suscripciones Stripe y crÃ©ditos de bÃºsqueda."
+                },
+    "blog":  {
+                 "title":  "Blog StudentlyAI",
+                 "subtitle":  "Descubra consejos para estudiar de forma mÃ¡s inteligente, actualizaciones del producto e informaciÃ³n sobre el aprendizaje impulsado por IA.",
+                 "noPosts":  "No se encontraron publicaciones de blog. Â¡Vuelva pronto!",
+                 "readMore":  "Leer mÃ¡s"
+             },
+    "auth":  {
+                 "login":  {
+                               "title":  "Iniciar sesiÃ³n",
+                               "subtitle":  "Ingrese su correo electrÃ³nico y contraseÃ±a para acceder a su cuenta",
+                               "emailLabel":  "Correo electrÃ³nico",
+                               "emailPlaceholder":  "Ingrese su correo electrÃ³nico",
+                               "passwordLabel":  "ContraseÃ±a",
+                               "passwordPlaceholder":  "Ingrese su contraseÃ±a",
+                               "submitButton":  "Iniciar sesiÃ³n",
+                               "noAccount":  "Â¿No tiene una cuenta?",
+                               "signUpLink":  "Registrarse"
+                           },
+                 "register":  {
+                                  "title":  "Crear cuenta",
+                                  "subtitle":  "Ingrese su correo electrÃ³nico y contraseÃ±a para crear su cuenta",
+                                  "emailLabel":  "Correo electrÃ³nico",
+                                  "emailPlaceholder":  "Ingrese su correo electrÃ³nico",
+                                  "passwordLabel":  "ContraseÃ±a",
+                                  "passwordPlaceholder":  "Crear una contraseÃ±a",
+                                  "submitButton":  "Crear cuenta",
+                                  "creating":  "Creando cuenta...",
+                                  "hasAccount":  "Â¿Ya tiene una cuenta?",
+                                  "signInLink":  "Iniciar sesiÃ³n"
+                              }
+             },
+    "footer":  {
+                   "privacyPolicy":  "Privacy Policy",
+                   "termsOfService":  "Terms of Service",
+                   "cookiePolicy":  "Cookie Policy",
+                   "contact":  "Contact",
+                   "copyright":  "Â© 2026 McCaigs Group Ltd. All rights reserved.",
+                   "companyInfo":  "McCaigs Group Ltd â€¢ 93 George Street â€¢ Edinburgh â€¢ EH2 3ES â€¢ United Kingdom"
+               },
+    "theme":  {
+                  "toggleLabel":  "Toggle theme"
+              },
+    "locale":  {
+                   "changeLanguage":  "Change language"
+               }
 }

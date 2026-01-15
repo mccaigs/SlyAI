@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ArrowUp, Loader2, Sparkles } from "lucide-react";
 import { useChatStore, generateMessageId, type ChatMessage } from "@/stores/chat-store";
 import { cn } from "@/lib/utils";
+import { ChatMessageContent } from "@/components/chat/chat-message-content";
 
 interface ChatSessionClientProps {
   sessionId: string;
@@ -28,7 +29,7 @@ export function ChatSessionClient({
 
   const {
     messages,
-    isLoading,
+    status,
     error,
     mode,
     selectedModelId,
@@ -36,9 +37,11 @@ export function ChatSessionClient({
     addMessage,
     updateMessage,
     appendToMessage,
-    setLoading,
+    setStatus,
     setError,
   } = useChatStore();
+  
+  const isLoading = status !== 'idle';
 
   // Initialize messages from props
   useEffect(() => {
@@ -153,17 +156,17 @@ export function ChatSessionClient({
           isStreaming: false,
         });
       } finally {
-        setLoading(false);
+        setStatus('idle');
       }
     },
-    [sessionId, selectedModelId, mode, addMessage, updateMessage, appendToMessage, setLoading, setError]
+    [sessionId, selectedModelId, mode, addMessage, updateMessage, appendToMessage, setStatus, setError]
   );
 
   // Auto-send first message if needed
   useEffect(() => {
     if (autoSendFirst && !hasAutoSent.current && initialMessages.length === 1) {
       hasAutoSent.current = true;
-      setLoading(true);
+      setStatus('thinking');
       
       const messagesToSend = initialMessages.map((msg) => ({
         role: msg.role,
@@ -172,14 +175,14 @@ export function ChatSessionClient({
       
       sendToAPI(messagesToSend);
     }
-  }, [autoSendFirst, initialMessages, sendToAPI, setLoading]);
+  }, [autoSendFirst, initialMessages, sendToAPI, setStatus]);
 
   const handleSubmit = async (e?: React.FormEvent) => {
     e?.preventDefault();
     if (!input.trim() || isLoading) return;
 
     setError(null);
-    setLoading(true);
+    setStatus('thinking');
 
     // Add user message
     const userMessage: ChatMessage = {
@@ -230,20 +233,12 @@ export function ChatSessionClient({
                     <Sparkles className="h-4 w-4 text-white" />
                   </div>
                 )}
-                <div
-                  className={cn(
-                    "max-w-[80%] rounded-2xl px-4 py-3",
-                    message.role === "user"
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-muted"
-                  )}
-                >
-                  <div className="whitespace-pre-wrap text-sm leading-relaxed">
-                    {message.content}
-                    {message.isStreaming && (
-                      <span className="ml-1 inline-block h-4 w-1 animate-pulse bg-current" />
-                    )}
-                  </div>
+                <div className="flex-1">
+                  <ChatMessageContent
+                    content={message.content}
+                    role={message.role as "user" | "assistant"}
+                    isStreaming={message.isStreaming}
+                  />
                 </div>
                 {message.role === "user" && (
                   <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">

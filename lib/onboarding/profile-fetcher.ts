@@ -34,6 +34,19 @@ export interface UserAIContext {
   // Regional context
   country: string | null;
   countrySpelling: "british" | "american";
+  
+  // ASN/SEND Accessibility Settings
+  accessibility: {
+    dyslexiaFontEnabled: boolean;
+    simplifiedLanguageEnabled: boolean;
+    reducedCognitiveLoadEnabled: boolean;
+    highContrastEnabled: boolean;
+    textToSpeechEnabled: boolean;
+    speechToTextEnabled: boolean;
+  };
+  
+  // Learning needs (e.g., "Dyslexia", "ADHD", "Autism")
+  learningNeeds: string[];
 }
 
 export async function getUserAIContext(userId: string): Promise<UserAIContext | null> {
@@ -48,6 +61,13 @@ export async function getUserAIContext(userId: string): Promise<UserAIContext | 
           educationalStage: true,
           subjects: true,
           referencingStyle: true,
+          learningNeeds: true,
+          dyslexiaFontEnabled: true,
+          simplifiedLanguageEnabled: true,
+          reducedCognitiveLoadEnabled: true,
+          highContrastEnabled: true,
+          textToSpeechEnabled: true,
+          speechToTextEnabled: true,
         },
       },
       aiWritingProfile: {
@@ -89,6 +109,15 @@ export async function getUserAIContext(userId: string): Promise<UserAIContext | 
     referencingStyle: user.userProfile?.referencingStyle ?? null,
     country: user.userProfile?.country ?? null,
     countrySpelling,
+    accessibility: {
+      dyslexiaFontEnabled: user.userProfile?.dyslexiaFontEnabled ?? false,
+      simplifiedLanguageEnabled: user.userProfile?.simplifiedLanguageEnabled ?? false,
+      reducedCognitiveLoadEnabled: user.userProfile?.reducedCognitiveLoadEnabled ?? false,
+      highContrastEnabled: user.userProfile?.highContrastEnabled ?? false,
+      textToSpeechEnabled: user.userProfile?.textToSpeechEnabled ?? false,
+      speechToTextEnabled: user.userProfile?.speechToTextEnabled ?? false,
+    },
+    learningNeeds: user.userProfile?.learningNeeds ?? [],
   };
 }
 
@@ -145,6 +174,12 @@ export function generateStyleDirective(context: UserAIContext): string {
   if (context.writingProfile) {
     const styleDirectives = getWritingStyleDirectives(context.writingProfile);
     directives.push(...styleDirectives);
+  }
+
+  // ASN/SEND Accessibility directives
+  const accessibilityDirectives = getAccessibilityDirectives(context);
+  if (accessibilityDirectives.length > 0) {
+    directives.push(...accessibilityDirectives);
   }
 
   if (directives.length === 0) {
@@ -235,6 +270,58 @@ function getWritingStyleDirectives(profile: NonNullable<UserAIContext["writingPr
     directives.push(`Target around ${Math.round(profile.avgSentenceLength)} words per sentence on average.`);
   } else if (profile.avgSentenceLength < 15) {
     directives.push("Keep sentences relatively short and punchy.");
+  }
+
+  return directives;
+}
+
+/**
+ * Generate ASN/SEND accessibility directives based on user settings
+ * These are CRITICAL for ensuring AI responses are accessible to users with learning needs
+ */
+function getAccessibilityDirectives(context: UserAIContext): string[] {
+  const directives: string[] = [];
+
+  // Learning needs specific adaptations
+  if (context.learningNeeds.length > 0) {
+    for (const need of context.learningNeeds) {
+      switch (need.toLowerCase()) {
+        case "dyslexia":
+          directives.push("ACCESSIBILITY: User has dyslexia. Use clear, well-structured paragraphs. Avoid dense text blocks. Use bullet points and numbered lists where appropriate.");
+          break;
+        case "adhd":
+          directives.push("ACCESSIBILITY: User has ADHD. Keep responses focused and concise. Use clear headings and structure. Break information into digestible chunks.");
+          break;
+        case "autism":
+        case "asd":
+          directives.push("ACCESSIBILITY: User is autistic. Be literal and precise. Avoid idioms and ambiguous language. Provide clear, structured information.");
+          break;
+        case "dyscalculia":
+          directives.push("ACCESSIBILITY: User has dyscalculia. When explaining numerical concepts, use visual representations and step-by-step breakdowns.");
+          break;
+        case "visual impairment":
+          directives.push("ACCESSIBILITY: User has visual impairment. Ensure all content is screen-reader friendly. Describe any visual elements in detail.");
+          break;
+        case "hearing impairment":
+          directives.push("ACCESSIBILITY: User has hearing impairment. Provide text-based explanations for any audio content.");
+          break;
+      }
+    }
+  }
+
+  // Simplified language setting
+  if (context.accessibility.simplifiedLanguageEnabled) {
+    directives.push("ACCESSIBILITY: Use simplified language. Break down complex concepts into smaller, easier-to-understand parts. Avoid jargon unless necessary, and explain it when used.");
+  }
+
+  // Reduced cognitive load setting
+  if (context.accessibility.reducedCognitiveLoadEnabled) {
+    directives.push("ACCESSIBILITY: Reduce cognitive load. Use bullet points, short paragraphs, and clear structure. Avoid overwhelming the user with too much information at once. Chunk information into manageable pieces.");
+  }
+
+  // Dyslexia font enabled (indicates user needs dyslexia-friendly formatting)
+  if (context.accessibility.dyslexiaFontEnabled && !context.learningNeeds.includes("Dyslexia")) {
+    directives.push("ACCESSIBILITY: Format responses to be dyslexia-friendly. Use clear spacing, avoid justified text, and keep line lengths moderate.");
   }
 
   return directives;

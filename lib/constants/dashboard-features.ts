@@ -140,13 +140,6 @@ export const DASHBOARD_FEATURES: DashboardFeature[] = [
         category: "premium",
         icon: "Store",
     },
-    {
-        slug: "indexing",
-        name: "Indexing",
-        description: "Document indexing for RAG",
-        category: "premium",
-        icon: "Database",
-    },
 ];
 
 /**

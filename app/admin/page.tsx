@@ -16,69 +16,95 @@ async function getMetrics() {
     const now = new Date();
     const sixMonthsAgo = new Date(now.getFullYear(), now.getMonth() - 5, 1);
 
-    const [
-        totalUsers,
-        activeSubscriptions,
-        newUsersThisMonth,
-        subscriptionsByPlan,
-        usersByMonth,
-    ] = await Promise.all([
-        prisma.user.count(),
-        prisma.subscription.count({ where: { status: "active" } }),
-        prisma.user.count({
-            where: {
-                createdAt: {
-                    gte: new Date(now.getFullYear(), now.getMonth(), 1),
+    let totalUsers = 0;
+    let activeSubscriptions = 0;
+    let newUsersThisMonth = 0;
+    let subscriptionsByPlan: Array<{ plan: string; _count: number }> = [];
+    let usersByMonth: Array<{ month: string; count: bigint }> = [];
+
+    try {
+        [
+            totalUsers,
+            activeSubscriptions,
+            newUsersThisMonth,
+            subscriptionsByPlan,
+            usersByMonth,
+        ] = await Promise.all([
+            prisma.user.count(),
+            prisma.subscription.count({ where: { status: "active" } }),
+            prisma.user.count({
+                where: {
+                    createdAt: {
+                        gte: new Date(now.getFullYear(), now.getMonth(), 1),
+                    },
                 },
-            },
-        }),
-        prisma.subscription.groupBy({
-            by: ["plan"],
-            where: { status: "active" },
-            _count: true,
-        }),
-        // Get user signups per month for the last 6 months
-        prisma.$queryRaw<Array<{ month: string; count: bigint }>>`
-            SELECT TO_CHAR(DATE_TRUNC('month', "createdAt"), 'Mon') as month,
-                   COUNT(*) as count
-            FROM "User"
-            WHERE "createdAt" >= ${sixMonthsAgo}
-            GROUP BY DATE_TRUNC('month', "createdAt")
-            ORDER BY DATE_TRUNC('month', "createdAt") ASC
-        `,
-    ]);
+            }),
+            prisma.subscription.groupBy({
+                by: ["plan"],
+                where: { status: "active" },
+                _count: true,
+            }),
+            // Get user signups per month for the last 6 months
+            prisma.$queryRaw<Array<{ month: string; count: bigint }>>`
+                SELECT TO_CHAR(DATE_TRUNC('month', "createdAt"), 'Mon') as month,
+                       COUNT(*) as count
+                FROM "User"
+                WHERE "createdAt" >= ${sixMonthsAgo}
+                GROUP BY DATE_TRUNC('month', "createdAt")
+                ORDER BY DATE_TRUNC('month', "createdAt") ASC
+            `,
+        ]);
+    } catch (error) {
+        console.error("[Admin Dashboard] Database query error:", error);
+        // Use empty/default values on database error
+        totalUsers = 0;
+        activeSubscriptions = 0;
+        newUsersThisMonth = 0;
+        subscriptionsByPlan = [];
+        usersByMonth = [];
+    }
 
     // Get MRR from Stripe
     let mrr = 0;
     const revenueData: Array<{ month: string; revenue: number }> = [];
-    try {
-        const subscriptions = await stripe.subscriptions.list({
-            status: "active",
-            limit: 100,
-        });
-        mrr = subscriptions.data.reduce((sum, sub) => {
-            const item = sub.items.data[0];
-            if (item?.price?.unit_amount) {
-                return sum + (item.price.unit_amount / 100);
-            }
-            return sum;
-        }, 0);
-
-        // Generate mock revenue data for demo (in production, fetch from Stripe balance transactions)
-        const months = ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-        const baseRevenue = mrr || 100;
-        months.forEach((month, i) => {
-            revenueData.push({
-                month,
-                revenue: Math.round(baseRevenue * (0.5 + i * 0.1) * (0.9 + Math.random() * 0.2)),
-            });
-        });
-    } catch (error) {
-        console.error("Failed to fetch Stripe MRR:", error);
-        // Fallback data
+    
+    // Check if Stripe is configured
+    if (!process.env.STRIPE_SECRET_KEY) {
+        console.warn("[Admin Dashboard] STRIPE_SECRET_KEY not configured, using mock data");
+        // Generate mock revenue data
         ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"].forEach((month, i) => {
             revenueData.push({ month, revenue: 50 + i * 30 });
         });
+    } else {
+        try {
+            const subscriptions = await stripe.subscriptions.list({
+                status: "active",
+                limit: 100,
+            });
+            mrr = subscriptions.data.reduce((sum, sub) => {
+                const item = sub.items.data[0];
+                if (item?.price?.unit_amount) {
+                    return sum + (item.price.unit_amount / 100);
+                }
+                return sum;
+            }, 0);
+
+            // Generate mock revenue data for demo (in production, fetch from Stripe balance transactions)
+            const months = ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+            const baseRevenue = mrr || 100;
+            months.forEach((month, i) => {
+                revenueData.push({
+                    month,
+                    revenue: Math.round(baseRevenue * (0.5 + i * 0.1) * (0.9 + Math.random() * 0.2)),
+                });
+            });
+        } catch (error) {
+            console.error("[Admin Dashboard] Failed to fetch Stripe MRR:", error);
+            // Fallback data
+            ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"].forEach((month, i) => {
+                revenueData.push({ month, revenue: 50 + i * 30 });
+            });
+        }
     }
 
     // Format user growth data
@@ -106,7 +132,27 @@ async function getMetrics() {
 }
 
 export default async function AdminDashboard() {
-    const metrics = await getMetrics();
+    let metrics;
+    try {
+        metrics = await getMetrics();
+    } catch (error) {
+        console.error("[Admin Dashboard] Error fetching metrics:", error);
+        // Return error state
+        return (
+            <div className="p-8">
+                <div className="mb-8">
+                    <h1 className="text-2xl font-bold">Dashboard</h1>
+                    <p className="text-muted-foreground">Overview of your SaaS metrics</p>
+                </div>
+                <div className="rounded-xl border border-red-200 bg-red-50 p-6">
+                    <h2 className="text-lg font-semibold text-red-900">Error Loading Dashboard</h2>
+                    <p className="text-sm text-red-700 mt-2">
+                        {error instanceof Error ? error.message : "An unexpected error occurred"}
+                    </p>
+                </div>
+            </div>
+        );
+    }
 
     const kpiCards = [
         {

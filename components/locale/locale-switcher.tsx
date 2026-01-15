@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { Globe, Check, ChevronDown } from "lucide-react";
 import { SUPPORTED_LOCALES, localeNames, localeFlags, type Locale } from "@/i18n";
+import { useTranslations } from "next-intl";
 
 // Filter out base "en" - users should select a specific variant like en-GB, en-US
 const SELECTABLE_LOCALES = SUPPORTED_LOCALES.filter(l => l !== "en");
@@ -17,6 +18,7 @@ export function LocaleSwitcher({ currentLocale }: LocaleSwitcherProps) {
   const [selectedLocale, setSelectedLocale] = useState<Locale>(
     currentLocale as Locale
   );
+  const t = useTranslations("locale");
 
   const handleLocaleChange = async (locale: Locale) => {
     setSelectedLocale(locale);
@@ -50,7 +52,7 @@ export function LocaleSwitcher({ currentLocale }: LocaleSwitcherProps) {
         onClick={() => setIsOpen(!isOpen)}
         disabled={isPending}
         className="flex h-9 items-center gap-2 rounded-lg px-3 text-sm text-muted-foreground transition hover:bg-muted hover:text-foreground disabled:opacity-50"
-        aria-label="Change language"
+        aria-label={t("changeLanguage")}
       >
         <Globe className="h-4 w-4" />
         <span className="hidden sm:inline">

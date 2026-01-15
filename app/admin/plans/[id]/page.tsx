@@ -27,50 +27,50 @@ export default async function EditPlanPage({ params }: PageProps) {
     }
 
     return (
-        <div className="p-8">
+        <div className="p-6 md:p-8 lg:p-10 max-w-[1600px] mx-auto">
             {/* Page Header */}
-            <div className="mb-8">
-                <h1 className="text-2xl font-bold">Edit Plan: {plan.name}</h1>
-                <p className="text-muted-foreground">
-                    Configure pricing, features, models, and usage limits
+            <header className="mb-10">
+                <h1 className="text-2xl md:text-3xl font-bold tracking-tight">Edit Plan: {plan.name}</h1>
+                <p className="text-muted-foreground mt-1.5">
+                    Configure pricing, features, models, and usage limits for this subscription tier
                 </p>
-            </div>
+            </header>
 
-            {/* Two-Column Layout: Main Config + Sticky Summary */}
-            <div className="flex flex-col gap-8">
-                {/* Full Width Section: Included Features & Tools */}
-                <section className="rounded-xl border border-border bg-card p-6 order-2 lg:order-1">
-                    <PlanFeaturesEditor planId={plan.id} />
-                </section>
+            {/* Main Layout Grid */}
+            <div className="grid gap-10 xl:grid-cols-[1fr_360px]">
+                {/* Primary Content Column */}
+                <div className="space-y-10 min-w-0">
+                    {/* Section 1: Basic Plan Info & Pricing */}
+                    <section className="rounded-2xl border border-border/60 bg-card shadow-sm overflow-hidden">
+                        <PlanForm plan={plan} />
+                    </section>
 
-                <div className="grid gap-8 lg:grid-cols-[1fr_380px] order-1 lg:order-2">
-                    {/* Main Configuration Column */}
-                    <div className="space-y-8">
-                        {/* 1. Basic Plan Info & Pricing */}
-                        <section className="rounded-xl border border-border bg-card p-6">
-                            <PlanForm plan={plan} />
-                        </section>
+                    {/* Section 2: Included Features & Tools */}
+                    <section className="rounded-2xl border border-border/60 bg-card shadow-sm overflow-hidden">
+                        <PlanFeaturesEditor planId={plan.id} />
+                    </section>
 
-                        {/* 3. Token Allocation Controls */}
-                        <section className="rounded-xl border border-border bg-card p-6">
-                            <PlanTokenAllocationEditor planId={plan.id} />
-                        </section>
+                    {/* Section 3: Token Allocation Controls */}
+                    <section className="rounded-2xl border border-border/60 bg-card shadow-sm overflow-hidden">
+                        <PlanTokenAllocationEditor planId={plan.id} />
+                    </section>
 
-                        {/* 4. AI Models Available on This Plan */}
-                        <section className="rounded-xl border border-border bg-card p-6">
-                            <PlanModelsEditor plan={plan} />
-                        </section>
-                    </div>
-
-                    {/* Right Sidebar: Cost & Margin Summary (Sticky) */}
-                    <aside className="lg:block hidden h-fit sticky top-8">
-                        <PlanCostSummary planId={plan.id} />
-                    </aside>
+                    {/* Section 4: AI Models Available on This Plan */}
+                    <section className="rounded-2xl border border-border/60 bg-card shadow-sm overflow-hidden">
+                        <PlanModelsEditor plan={plan} />
+                    </section>
                 </div>
+
+                {/* Right Sidebar: Cost & Margin Summary (Sticky on Desktop) */}
+                <aside className="hidden xl:block">
+                    <div className="sticky top-6">
+                        <PlanCostSummary planId={plan.id} />
+                    </div>
+                </aside>
             </div>
 
-            {/* Mobile Cost Summary (shown at bottom on mobile) */}
-            <div className="mt-8 lg:hidden">
+            {/* Mobile/Tablet Cost Summary (shown at bottom) */}
+            <div className="mt-10 xl:hidden">
                 <PlanCostSummary planId={plan.id} />
             </div>
         </div>

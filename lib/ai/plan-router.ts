@@ -40,6 +40,8 @@ export interface RoutingRequest {
     requirements?: TaskRequirements;
     estimatedInputTokens: number;
     estimatedOutputTokens: number;
+    /** Optional: specific model ID to use (bypasses auto-routing if valid) */
+    specificModelId?: string | null;
 }
 
 /**
@@ -85,12 +87,92 @@ export async function routeModelByPlan(request: RoutingRequest): Promise<Routing
         planId,
         requirements = {},
         estimatedInputTokens,
-        estimatedOutputTokens
+        estimatedOutputTokens,
+        specificModelId
     } = request;
 
     const totalTokens = estimatedInputTokens + estimatedOutputTokens;
 
     try {
+        // If a specific model is requested, try to use it directly
+        if (specificModelId) {
+            const specificPlanModel = await prisma.planModel.findFirst({
+                where: {
+                    planId,
+                    aiModelId: specificModelId,
+                    aiModel: {
+                        enabled: true,
+                        provider: {
+                            isEnabled: true,
+                            isKilled: false,
+                        },
+                    },
+                },
+                include: {
+                    aiModel: {
+                        include: {
+                            provider: {
+                                select: {
+                                    id: true,
+                                    slug: true,
+                                    name: true,
+                                },
+                            },
+                        },
+                    },
+                },
+            });
+
+            if (specificPlanModel) {
+                const model = specificPlanModel.aiModel;
+                
+                // Check monthly cap for the specific model
+                if (shouldResetMonthlyCap(specificPlanModel.lastCapReset)) {
+                    await prisma.planModel.update({
+                        where: { id: specificPlanModel.id },
+                        data: {
+                            currentMonthUsd: 0,
+                            lastCapReset: new Date(),
+                        },
+                    });
+                    specificPlanModel.currentMonthUsd = new Decimal(0);
+                }
+
+                const enforcement = enforceAllLimits(
+                    {
+                        maxTokens: specificPlanModel.maxTokens,
+                        monthlyCapUsd: specificPlanModel.monthlyCapUsd,
+                        currentMonthUsd: specificPlanModel.currentMonthUsd,
+                    },
+                    {
+                        inputPricePerM: model.inputPricePerM,
+                        outputPricePerM: model.outputPricePerM,
+                    },
+                    estimatedInputTokens,
+                    estimatedOutputTokens
+                );
+
+                if (enforcement.allowed) {
+                    return {
+                        success: true,
+                        model: {
+                            id: model.id,
+                            modelId: model.modelId,
+                            name: model.name,
+                            providerId: model.providerId,
+                            inputPricePerM: Number(model.inputPricePerM),
+                            outputPricePerM: Number(model.outputPricePerM),
+                            contextLength: model.contextLength,
+                        },
+                        estimatedCost: enforcement.estimatedCost,
+                        planModelId: specificPlanModel.id,
+                    };
+                }
+                // If specific model exceeds limits, fall through to normal routing
+            }
+            // If specific model not found/valid, fall through to normal routing
+        }
+
         // Fetch all plan-model mappings with their models
         // Only get enabled models from enabled providers
         const planModels = await prisma.planModel.findMany({
