@@ -55,7 +55,7 @@ export interface NormalizedModel {
     supportsVision: boolean;      // Image input
     supportsImage: boolean;       // Image output
     supportsCode: boolean;
-    rawPricing: any;
+    rawPricing: unknown;
 }
 
 /**

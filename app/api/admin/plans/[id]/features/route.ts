@@ -90,6 +90,7 @@ export async function POST(
                 planId: id,
                 featureSlug,
                 enabled,
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             } as any, // Cast to any because types might be out of sync
         });
 

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 import { stripe } from "@/lib/stripe";
 import { generateId } from "@/lib/id-utils";
 

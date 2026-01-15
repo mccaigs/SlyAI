@@ -23,7 +23,8 @@ import { generateId } from "@/lib/id-utils";
  * - Subscriptions
  * - Group memberships
  */
-export async function GET(req: Request) {
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export async function GET(_req: Request) {
     const requestId = generateId();
     const logger = new Logger({
         requestId,

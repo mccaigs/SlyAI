@@ -50,10 +50,12 @@ export async function GET(
                     planId: id,
                     tokenAllocationMode: "total_pool",
                     tokenRefillDay: 1,
-                } as any,
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            } as any,
             });
         }
 
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const pl = planLimits as any;
         const allocation = {
             mode: (pl.tokenAllocationMode || "total_pool") as "total_pool" | "per_model",
@@ -128,6 +130,7 @@ export async function POST(
                 totalDailyTokens: parsedDaily,
                 tokenRefillDay: parsedRefillDay,
                 updatedAt: new Date(),
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             } as any,
             create: {
                 id: generateId(),
@@ -136,6 +139,7 @@ export async function POST(
                 totalMonthlyTokens: parsedMonthly,
                 totalDailyTokens: parsedDaily,
                 tokenRefillDay: parsedRefillDay,
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             } as any,
         });
 

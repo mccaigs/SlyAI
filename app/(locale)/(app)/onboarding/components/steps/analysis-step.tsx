@@ -15,7 +15,7 @@ interface AnalysisStepProps {
 
 type AnalysisStatus = "idle" | "analysing" | "complete" | "error";
 
-export function AnalysisStep({ userId, onComplete, onBack, isSubmitting }: AnalysisStepProps) {
+export function AnalysisStep({ onComplete, onBack, isSubmitting }: AnalysisStepProps) {
   const [status, setStatus] = useState<AnalysisStatus>("idle");
   const [analysis, setAnalysis] = useState<AIWritingAnalysis | null>(null);
   const [error, setError] = useState<string | null>(null);

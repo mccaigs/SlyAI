@@ -803,7 +803,7 @@ export async function addWorkspaceMessage(params: {
       role: params.role,
       content: params.content,
       modelId: params.modelId,
-      toolCalls: params.toolCalls as any,
+      toolCalls: params.toolCalls as never,
     },
   });
 
@@ -852,7 +852,7 @@ export async function getWorkspaceAIContext(workspaceId: string, userId: string)
   });
 
   // Build context string for AI
-  let contextParts: string[] = [];
+  const contextParts: string[] = [];
 
   // Workspace info
   contextParts.push(`## Workspace: ${workspace.name}`);

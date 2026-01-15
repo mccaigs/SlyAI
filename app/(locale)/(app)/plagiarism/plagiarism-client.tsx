@@ -67,7 +67,7 @@ export function PlagiarismClient({ recentReports }: PlagiarismClientProps) {
 
       const data = await response.json();
       setResult(data);
-    } catch (err) {
+    } catch {
       setError("An error occurred while checking for plagiarism. Please try again.");
     } finally {
       setIsChecking(false);

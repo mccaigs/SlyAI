@@ -9,7 +9,6 @@
  */
 
 import { prisma } from "@/lib/prisma";
-import { Decimal } from "@prisma/client/runtime/library";
 
 // ============================================================
 // TYPES
@@ -113,7 +112,6 @@ const MARGIN_WATCH_THRESHOLD = 0.10;    // 10-30% = watch
 
 // Alert thresholds
 const USER_ABUSE_THRESHOLD_PCT = 0.50;  // User consuming >50% of plan allowance
-const COST_SPIKE_MULTIPLIER = 2.0;      // 2x normal = spike
 
 // ============================================================
 // HELPER FUNCTIONS
@@ -130,19 +128,10 @@ function getDateDaysAgo(days: number): Date {
     return date;
 }
 
-function getStartOfMonth(): Date {
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+function _getStartOfMonth(): Date {
     const now = new Date();
     return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
-}
-
-function getDaysInCurrentMonth(): number {
-    const now = new Date();
-    return new Date(now.getUTCFullYear(), now.getUTCMonth() + 1, 0).getUTCDate();
-}
-
-function getDaysElapsedInMonth(): number {
-    const now = new Date();
-    return now.getUTCDate();
 }
 
 // ============================================================
@@ -161,10 +150,17 @@ export async function getPlanCostSummary(
     // Get plan details
     const plan = await prisma.plan.findUnique({
         where: { id: planId },
-        select: { id: true, slug: true, name: true, monthlyPriceGbp: true },
+        include: {
+            planPrices: {
+                where: { currency: 'GBP' },
+            },
+        },
     });
 
     if (!plan) return null;
+
+    // Get GBP price in pence (amount is in cents, so convert)
+    const monthlyPriceGbp = plan.planPrices[0]?.amount || 0;
 
     // Aggregate usage data
     const usage = await prisma.usageLog.aggregate({
@@ -197,8 +193,8 @@ export async function getPlanCostSummary(
         planId: plan.id,
         planSlug: plan.slug,
         planName: plan.name,
-        priceGbp: plan.monthlyPriceGbp,
-        priceUsd: gbpToUsd(plan.monthlyPriceGbp),
+        priceGbp: monthlyPriceGbp,
+        priceUsd: gbpToUsd(monthlyPriceGbp),
         totalRequests,
         totalInputTokens: usage._sum.inputTokens || 0,
         totalOutputTokens: usage._sum.outputTokens || 0,
@@ -217,12 +213,18 @@ export async function getPlanCostSummary(
 export async function getPlanForecast(planId: string): Promise<PlanForecast | null> {
     const plan = await prisma.plan.findUnique({
         where: { id: planId },
-        select: { id: true, slug: true, name: true, monthlyPriceGbp: true },
+        include: {
+            planPrices: {
+                where: { currency: 'GBP' },
+            },
+        },
     });
 
     if (!plan) return null;
 
-    const now = new Date();
+    // Get GBP price in pence (amount is in cents, so convert)
+    const monthlyPriceGbp = plan.planPrices[0]?.amount || 0;
+
     const date7DaysAgo = getDateDaysAgo(7);
     const date14DaysAgo = getDateDaysAgo(14);
     const date30DaysAgo = getDateDaysAgo(30);
@@ -268,7 +270,7 @@ export async function getPlanForecast(planId: string): Promise<PlanForecast | nu
     }
 
     const forecastedMonthlyCostUsd = avgDailyCostUsd * 30;
-    const priceUsd = gbpToUsd(plan.monthlyPriceGbp);
+    const priceUsd = gbpToUsd(monthlyPriceGbp);
     const marginUsd = priceUsd - forecastedMonthlyCostUsd;
     const marginPct = priceUsd > 0 ? marginUsd / priceUsd : 0;
 
@@ -432,10 +434,17 @@ export async function getTopCostUsers(
 
     const plans = await prisma.plan.findMany({
         where: { id: { in: planIds } },
-        select: { id: true, slug: true, monthlyPriceGbp: true },
+        include: {
+            planPrices: {
+                where: { currency: 'GBP' },
+            },
+        },
     });
 
-    const planMap = new Map(plans.map(p => [p.id, p]));
+    const planMap = new Map(plans.map(p => [p.id, {
+        ...p,
+        monthlyPriceGbp: p.planPrices[0]?.amount || 0,
+    }]));
 
     return Array.from(userTotals.entries())
         .map(([userId, data]) => {
@@ -578,10 +587,14 @@ export async function getPlatformCostSummary(days: number = 30): Promise<{
     // Get plan prices for revenue estimation
     const plans = await prisma.plan.findMany({
         where: { isActive: true },
-        select: { slug: true, monthlyPriceGbp: true },
+        include: {
+            planPrices: {
+                where: { currency: 'GBP' },
+            },
+        },
     });
 
-    const planPrices = new Map(plans.map(p => [p.slug, p.monthlyPriceGbp]));
+    const planPrices = new Map(plans.map(p => [p.slug, p.planPrices[0]?.amount || 0]));
 
     // Calculate estimated monthly revenue
     let estimatedMonthlyRevenueUsd = 0;

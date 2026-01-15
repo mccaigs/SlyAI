@@ -7,7 +7,7 @@
 
 import { createOpenAI } from "@ai-sdk/openai";
 import { streamText, type CoreMessage } from "ai";
-import { getModel, type ModelConfig, type SubscriptionPlan, canAccessModel, getDefaultModelForPlan } from "./models";
+import { getModelConfig, type ModelConfig, type SubscriptionPlan, canAccessModel, getDefaultModelForPlan } from "./models";
 
 // Initialize OpenAI client
 const openai = createOpenAI({
@@ -71,7 +71,7 @@ export async function createChatStream(request: ChatRequest): Promise<ChatStream
   let model: ModelConfig;
 
   if (modelId) {
-    const requestedModel = getModel(modelId);
+    const requestedModel = getModelConfig(modelId);
     if (requestedModel && canAccessModel(userPlan, modelId)) {
       model = requestedModel;
     } else {
@@ -92,6 +92,7 @@ export async function createChatStream(request: ChatRequest): Promise<ChatStream
 
   // Create the stream using Vercel AI SDK
   const result = await streamText({
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     model: getProviderModel(model) as any,
     messages: finalMessages,
     maxTokens,

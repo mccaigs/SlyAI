@@ -94,7 +94,7 @@ export async function resolveModel(options: ModelResolutionOptions): Promise<AiM
 
         // Check required capabilities
         for (const cap of requiredCapabilities) {
-            if (!(model as any)[cap]) return false;
+            if (!(model as Record<string, unknown>)[cap]) return false;
         }
 
         // Special check for DeepSearch (requires tools + large context)

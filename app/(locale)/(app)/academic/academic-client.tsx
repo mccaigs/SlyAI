@@ -7,7 +7,6 @@ import {
   BookText, 
   Loader2, 
   Sparkles,
-  FileText,
   AlignLeft
 } from "lucide-react";
 import { generateEssayOutline, type EssayOutline } from "./actions";
@@ -44,7 +43,7 @@ export function AcademicClient() {
       } else {
         setError(result.error || "Failed to generate outline");
       }
-    } catch (err) {
+    } catch {
       setError("An unexpected error occurred");
     } finally {
       setIsGenerating(false);
@@ -82,7 +81,7 @@ export function AcademicClient() {
                 type="text"
                 value={topic}
                 onChange={(e) => setTopic(e.target.value)}
-                placeholder="e.g., The impact of social media on mental health..."
+                placeholder="e.g., &quot;Discuss the impact of social media on democracy&quot;"
                 className="flex-1 bg-background border border-input rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
                 onKeyDown={(e) => e.key === "Enter" && handleGenerate()}
               />
@@ -115,7 +114,7 @@ export function AcademicClient() {
             <div className="bg-card border border-border rounded-2xl p-8 shadow-sm">
               <div className="border-b border-border pb-6 mb-6">
                 <h2 className="text-2xl font-bold text-foreground">{outline.title}</h2>
-                <p className="text-lg text-muted-foreground mt-2 italic">"{outline.thesis}"</p>
+                <p className="text-lg text-muted-foreground mt-2 italic">&quot;{outline.thesis}&quot;</p>
                 <div className="flex gap-4 mt-4 text-sm text-muted-foreground">
                    <span className="flex items-center gap-1"><BookText className="w-4 h-4" /> {outline.academicTone} Tone</span>
                    <span className="flex items-center gap-1"><AlignLeft className="w-4 h-4" /> {type}</span>

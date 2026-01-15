@@ -15,7 +15,7 @@ import { generateId } from "@/lib/id-utils";
 import { enableGlobalFeature, disableGlobalFeature, enablePlanFeature, disablePlanFeature } from "@/lib/feature-flags";
 import { getGlobalSpendStatus } from "@/lib/cost-guardrails";
 import { getEmergencyStatus } from "@/lib/emergency";
-import { getIncidentStats, getRecentIncidents } from "@/lib/incident";
+import { getIncidentStats } from "@/lib/incident";
 import { getAllCircuitStates } from "@/lib/circuit-breaker";
 
 /**
@@ -52,6 +52,7 @@ async function logAdminAction(params: {
       targetType: params.targetType,
       targetId: params.targetId,
       summary: params.summary,
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       metadata: params.metadata as any,
       ipAddress: params.ipAddress,
     },
@@ -325,7 +326,6 @@ export async function getCostSummary(adminId: string) {
   await verifyAdmin(adminId);
 
   const now = new Date();
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const thisMonth = new Date(now.getFullYear(), now.getMonth(), 1);
 
   // Global spend status

@@ -38,6 +38,7 @@ export async function GET(req: Request, context: RouteContext) {
         const { id: planId } = await context.params;
 
         // Verify plan exists (cast needed until Prisma client regenerated after migration)
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const plan = await (prisma.plan.findUnique as any)({
             where: { id: planId },
             select: { id: true, name: true, slug: true, defaultAutoModelId: true },
@@ -73,7 +74,9 @@ export async function GET(req: Request, context: RouteContext) {
             aiModelId: pm.aiModelId,
             priority: pm.priority,
             maxTokens: pm.maxTokens,
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             monthlyTokenLimit: (pm as any).monthlyTokenLimit,
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             dailyTokenLimit: (pm as any).dailyTokenLimit,
             monthlyCapUsd: pm.monthlyCapUsd ? Number(pm.monthlyCapUsd) : null,
             currentMonthUsd: Number(pm.currentMonthUsd),
@@ -193,6 +196,7 @@ export async function POST(req: Request, context: RouteContext) {
                 monthlyTokenLimit: body.monthlyTokenLimit ?? null,
                 dailyTokenLimit: body.dailyTokenLimit ?? null,
                 monthlyCapUsd: body.monthlyCapUsd ?? null,
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             } as any,
             include: {
                 aiModel: {
@@ -219,11 +223,13 @@ export async function POST(req: Request, context: RouteContext) {
                     action: "planModel.create",
                     targetType: "PlanModel",
                     targetId: planModel.id,
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
                     summary: `Added model "${(planModel as any).aiModel.name}" to plan "${plan.name}"`,
                     metadata: JSON.parse(JSON.stringify({
                         planId,
                         planName: plan.name,
                         aiModelId: planModel.aiModelId,
+                        // eslint-disable-next-line @typescript-eslint/no-explicit-any
                         modelName: (planModel as any).aiModel.name,
                         priority: planModel.priority,
                         maxTokens: planModel.maxTokens,
@@ -294,12 +300,14 @@ export async function DELETE(req: Request, context: RouteContext) {
         }
 
         // Check if this model is the default auto model - if so, clear it
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const currentPlan = await (prisma.plan.findUnique as any)({
             where: { id: planId },
             select: { defaultAutoModelId: true },
         }) as { defaultAutoModelId: string | null } | null;
         
         if (currentPlan?.defaultAutoModelId === planModel.aiModelId) {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             await (prisma.plan.update as any)({
                 where: { id: planId },
                 data: { defaultAutoModelId: null },
@@ -412,6 +420,7 @@ export async function PATCH(req: Request, context: RouteContext) {
 
         const updated = await prisma.planModel.update({
             where: { id: body.planModelId },
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             data: updateData as any,
         });
 
@@ -500,6 +509,7 @@ export async function PUT(req: Request, context: RouteContext) {
         }
 
         // Update the plan
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         await (prisma.plan.update as any)({
             where: { id: planId },
             data: { defaultAutoModelId },

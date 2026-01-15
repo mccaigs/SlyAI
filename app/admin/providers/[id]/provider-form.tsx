@@ -123,7 +123,8 @@ export function ProviderForm({ provider }: ProviderFormProps) {
             } else {
                 setBalance(data);
             }
-        } catch (err) {
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        } catch (_err) {
             setBalanceError("Network error");
         } finally {
             setLoadingBalance(false);
@@ -147,7 +148,8 @@ export function ProviderForm({ provider }: ProviderFormProps) {
                 setModels(data.models || []);
                 setSelectedModelId(data.defaultModelId || null);
             }
-        } catch (err) {
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        } catch (_err) {
             setModelError("Network error");
         } finally {
             setLoadingModels(false);
@@ -175,7 +177,8 @@ export function ProviderForm({ provider }: ProviderFormProps) {
                 setSelectedModelId(previousModelId);
                 setModelError(data.error || "Failed to set default model");
             }
-        } catch (err) {
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        } catch (_err) {
             setSelectedModelId(previousModelId);
             setModelError("Network error");
         } finally {

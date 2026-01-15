@@ -145,11 +145,13 @@ export async function POST(
         // Reset usage for new billing period to align with new plan
         // Use type assertion since UserUsage may not be in generated client yet
         try {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             const existingUsage = await (prisma as any).userUsage.findUnique({
                 where: { userId },
             });
 
             if (existingUsage) {
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 await (prisma as any).userUsage.update({
                     where: { userId },
                     data: {
@@ -292,7 +294,9 @@ export async function GET(
                 })),
                 limits: plan.planLimits
                     ? {
+                          // eslint-disable-next-line @typescript-eslint/no-explicit-any
                           chatResponsesPerMonth: (plan.planLimits as any).chatResponsesPerMonth ?? 0,
+                          // eslint-disable-next-line @typescript-eslint/no-explicit-any
                           fileUploadsPerMonth: (plan.planLimits as any).fileUploadsPerMonth ?? 0,
                           maxFiles: plan.planLimits.maxFiles ?? 0,
                       }

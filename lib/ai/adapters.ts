@@ -9,7 +9,6 @@
 
 import { createOpenAI } from "@ai-sdk/openai";
 import { streamText, generateText, generateObject, type CoreMessage } from "ai";
-import type { Schema } from "zod";
 import { prisma } from "@/lib/prisma";
 import { decryptSecret } from "@/lib/security/encryption";
 
@@ -138,6 +137,7 @@ export async function executeModel(
 
     // Execute with generateText
     const result = await generateText({
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         model: client(model.modelId) as any,
         messages,
         maxTokens: options.maxTokens ?? 4096,
@@ -176,6 +176,7 @@ export async function executeModelStream(
 
     // Execute with streamText
     const result = await streamText({
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         model: client(model.modelId) as any,
         messages,
         maxTokens: options.maxTokens ?? 4096,
@@ -239,7 +240,9 @@ export async function executeModelStructured<T>(
 
     // Execute with generateObject
     const result = await generateObject({
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         model: client(model.modelId) as any,
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         schema: options.schema as any,
         prompt: fullPrompt,
         maxTokens: options.maxTokens ?? 4096,

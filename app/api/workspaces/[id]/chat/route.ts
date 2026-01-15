@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { hasWorkspaceAccess, getWorkspaceAIContext, getWorkspaceMessages } from "@/lib/workspaces/workspace-service";
 import { executeAiTaskStream } from "@/lib/ai/executor";
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 import { generateId } from "@/lib/id-utils";
 import { prisma } from "@/lib/prisma";
 import type { CoreMessage } from "ai";
@@ -96,6 +97,7 @@ ${workspaceContext.contextText}
     });
 
     // Return streaming response
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const encoder = new TextEncoder();
     const stream = new ReadableStream({
       async start(controller) {

@@ -93,7 +93,7 @@ export async function enableGlobalFeature(
     update: {
       enabled: true,
       environment,
-      metadata: metadata as any,
+      metadata: metadata as never,
       updatedAt: new Date(),
     },
     create: {
@@ -101,7 +101,7 @@ export async function enableGlobalFeature(
       name: featureSlug.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase()),
       enabled: true,
       environment,
-      metadata: metadata as any,
+      metadata: metadata as never,
     },
   });
 }
@@ -140,14 +140,14 @@ export async function enablePlanFeature(
     },
     update: {
       enabled: true,
-      metadata: metadata as any,
+      metadata: metadata as never,
       updatedAt: new Date(),
     },
     create: {
       planId,
       featureSlug,
       enabled: true,
-      metadata: metadata as any,
+      metadata: metadata as never,
     },
   });
 }

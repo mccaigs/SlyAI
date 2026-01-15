@@ -69,7 +69,7 @@ export async function copyPlainTextFromMarkdown(markdown: string): Promise<void>
   
   try {
     await navigator.clipboard.writeText(plainText);
-  } catch (error) {
+  } catch {
     // Fallback for older browsers or when clipboard API fails
     const textArea = document.createElement("textarea");
     textArea.value = plainText;

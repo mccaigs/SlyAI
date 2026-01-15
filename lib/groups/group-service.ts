@@ -242,7 +242,7 @@ export async function updateGroup(params: {
     throw new Error("Group not found or insufficient permissions");
   }
 
-  const updateData: any = {};
+  const updateData: Record<string, unknown> = {};
   if (params.name !== undefined) updateData.name = params.name;
   if (params.description !== undefined) updateData.description = params.description;
   if (params.isPublic !== undefined) updateData.isPublic = params.isPublic;

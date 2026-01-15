@@ -165,7 +165,7 @@ export async function updateDocument(params: {
     await checkDocumentSize(params.userId, params.content);
   }
 
-  const updateData: any = {
+  const updateData: Record<string, unknown> = {
     updatedAt: new Date(),
     lastEditedAt: new Date(),
   };

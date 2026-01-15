@@ -8,7 +8,8 @@ import { getUserUsageStats } from "@/lib/entitlements";
  * Returns comprehensive usage statistics for the current user.
  * Used by the dashboard to display remaining usage across all features.
  */
-export async function GET(req: Request) {
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export async function GET(_req: Request) {
   const session = await auth();
   if (!session?.user?.id) {
     return NextResponse.json({ error: "Unauthorised" }, { status: 401 });

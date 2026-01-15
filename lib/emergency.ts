@@ -23,7 +23,7 @@ export class EmergencyError extends Error {
  */
 export async function isPlatformFrozen(): Promise<boolean> {
   return !(await isFeatureEnabled("platform_enabled", {
-    environment: process.env.NODE_ENV as any,
+    environment: (process.env.NODE_ENV || "production") as "development" | "staging" | "production",
   }));
 }
 
@@ -32,7 +32,7 @@ export async function isPlatformFrozen(): Promise<boolean> {
  */
 export async function isAiExecutionEnabled(): Promise<boolean> {
   return await isFeatureEnabled("ai_execution_enabled", {
-    environment: process.env.NODE_ENV as any,
+    environment: (process.env.NODE_ENV || "production") as "development" | "staging" | "production",
   });
 }
 
@@ -41,7 +41,7 @@ export async function isAiExecutionEnabled(): Promise<boolean> {
  */
 export async function isProviderEnabled(providerId: string): Promise<boolean> {
   return await isFeatureEnabled(`provider_${providerId}_enabled`, {
-    environment: process.env.NODE_ENV as any,
+    environment: (process.env.NODE_ENV || "production") as "development" | "staging" | "production",
   });
 }
 
@@ -50,7 +50,7 @@ export async function isProviderEnabled(providerId: string): Promise<boolean> {
  */
 export async function isReadOnlyMode(): Promise<boolean> {
   return await isFeatureEnabled("read_only_mode", {
-    environment: process.env.NODE_ENV as any,
+    environment: (process.env.NODE_ENV || "production") as "development" | "staging" | "production",
   });
 }
 

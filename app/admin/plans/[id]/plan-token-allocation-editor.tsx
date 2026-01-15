@@ -38,7 +38,8 @@ export function PlanTokenAllocationEditor({ planId }: PlanTokenAllocationEditorP
                 if (data.allocation) {
                     setAllocation(data.allocation);
                 }
-            } catch (err) {
+            // eslint-disable-next-line @typescript-eslint/no-unused-vars
+            } catch (_err) {
                 setError("Failed to load token allocation settings");
             } finally {
                 setLoading(false);
@@ -135,6 +136,7 @@ export function PlanTokenAllocationEditor({ planId }: PlanTokenAllocationEditorP
                                 name="mode"
                                 value="total_pool"
                                 checked={allocation.mode === "total_pool"}
+                                // eslint-disable-next-line @typescript-eslint/no-explicit-any
                                 onChange={(e) => setAllocation({ ...allocation, mode: e.target.value as any })}
                                 className="mt-1 h-4 w-4 accent-primary"
                             />
@@ -163,6 +165,7 @@ export function PlanTokenAllocationEditor({ planId }: PlanTokenAllocationEditorP
                                 name="mode"
                                 value="per_model"
                                 checked={allocation.mode === "per_model"}
+                                // eslint-disable-next-line @typescript-eslint/no-explicit-any
                                 onChange={(e) => setAllocation({ ...allocation, mode: e.target.value as any })}
                                 className="mt-1 h-4 w-4 accent-primary"
                             />
@@ -172,7 +175,7 @@ export function PlanTokenAllocationEditor({ planId }: PlanTokenAllocationEditorP
                                     Per-Model Token Caps
                                 </div>
                                 <div className="text-sm text-muted-foreground mt-1">
-                                    Each model has individual monthly/daily limits. Configure in "AI Models" section below.
+                                    Each model has individual monthly/daily limits. Configure in &quot;AI Models&quot; section below.
                                 </div>
                             </div>
                         </label>
@@ -282,8 +285,8 @@ export function PlanTokenAllocationEditor({ planId }: PlanTokenAllocationEditorP
                         <p className="flex items-start gap-2">
                             <Info className="h-4 w-4 mt-0.5 shrink-0" />
                             <span>
-                                Per-model token limits are configured in the <strong>"AI Models"</strong> section below.
-                                Use the "Monthly Token Limit" and "Daily Token Limit" fields for each model.
+                                Per-model token limits are configured in the <strong>&quot;AI Models&quot;</strong> section below.
+                                Use the &quot;Monthly Token Limit&quot; and &quot;Daily Token Limit&quot; fields for each model.
                             </span>
                         </p>
                     </div>

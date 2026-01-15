@@ -79,7 +79,7 @@ export async function executeDocumentAiAction(params: {
 
   const { action } = params;
   let prompt = "";
-  let systemPrompt = "You are an expert academic writing assistant.";
+  const systemPrompt = "You are an expert academic writing assistant.";
 
   switch (action.type) {
     case "rewrite":
@@ -169,7 +169,7 @@ export async function executeFileAiAction(params: {
   }
 
   let prompt = "";
-  let systemPrompt = "You are an expert at analyzing and summarizing documents.";
+  const systemPrompt = "You are an expert at analyzing and summarizing documents.";
 
   switch (action.type) {
     case "read":
@@ -275,7 +275,7 @@ export async function generateAiCitation(params: {
   let citationData;
   try {
     citationData = JSON.parse(result.text);
-  } catch (error) {
+  } catch {
     throw new Error("Failed to parse AI-generated citation data");
   }
 

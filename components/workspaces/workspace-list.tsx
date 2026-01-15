@@ -35,11 +35,13 @@ export function WorkspaceList() {
   }, [fetchWorkspaces]);
 
   const handleWorkspaceClick = (workspace: Workspace) => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     router.push(`/workspaces/${workspace.id}` as any);
   };
 
   const handleWorkspaceCreated = (workspace: { id: string; name: string }) => {
     setShowCreateModal(false);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     router.push(`/workspaces/${workspace.id}` as any);
   };
 

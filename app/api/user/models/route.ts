@@ -40,6 +40,7 @@ export async function GET() {
         const planSlug = user.Subscription?.plan || "free";
 
         // Get plan with its allowed models (cast needed until Prisma client regenerated)
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const plan = await (prisma.plan.findUnique as any)({
             where: { slug: planSlug },
             select: {

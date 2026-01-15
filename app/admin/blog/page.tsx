@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
 import { format } from "date-fns";
-import { Plus, Edit2, Trash2, Eye } from "lucide-react";
+import { Plus, Edit2, Eye } from "lucide-react";
 
 export default async function AdminBlogList() {
     const posts = await prisma.blogPost.findMany({

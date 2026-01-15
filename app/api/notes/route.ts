@@ -11,7 +11,8 @@ import { generateId } from "@/lib/id-utils";
  * POST /api/notes - Create new note
  */
 
-export async function GET(req: Request) {
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export async function GET(_req: Request) {
     const requestId = generateId();
     const logger = new Logger({
         requestId,

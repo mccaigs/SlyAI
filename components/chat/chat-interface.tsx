@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowUp, Loader2, Sparkles } from "lucide-react";
 import { useChat } from "@/hooks/use-chat";

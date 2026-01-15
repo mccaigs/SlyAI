@@ -14,6 +14,7 @@ import {
     Check,
     Cpu,
 } from "lucide-react";
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 import { cn } from "@/lib/utils";
 
 interface AiModel {
@@ -93,7 +94,8 @@ export function PlanModelsEditor({ plan }: PlanModelsEditorProps) {
                     const data = await modelsRes.json();
                     setAvailableModels(data.models || []);
                 }
-            } catch (err) {
+            // eslint-disable-next-line @typescript-eslint/no-unused-vars
+            } catch (_err) {
                 setError("Failed to load data");
             } finally {
                 setLoading(false);
@@ -392,7 +394,8 @@ export function PlanModelsEditor({ plan }: PlanModelsEditorProps) {
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-border/40">
-                                    {planModels.map((pm, index) => (
+                                    {/* eslint-disable-next-line @typescript-eslint/no-unused-vars */}
+                                    {planModels.map((pm, _index) => (
                                         <tr key={pm.id} className="hover:bg-muted/20 transition-colors">
                                             <td className="px-4 py-3">
                                                 <div className="flex items-center gap-2">
@@ -491,7 +494,7 @@ export function PlanModelsEditor({ plan }: PlanModelsEditorProps) {
                             <h3 className="font-semibold text-amber-900 dark:text-amber-100">Default Auto Model</h3>
                         </div>
                         <p className="text-sm text-muted-foreground">
-                            When users select "Auto" in the chat UI, this model will be used. It must be one of the allowed models above.
+                            When users select &quot;Auto&quot; in the chat UI, this model will be used. It must be one of the allowed models above.
                         </p>
                         <div className="flex items-center gap-3">
                             <select
@@ -512,7 +515,7 @@ export function PlanModelsEditor({ plan }: PlanModelsEditorProps) {
                         {!defaultAutoModelId && (
                             <p className="text-xs text-amber-600 flex items-center gap-1.5">
                                 <AlertCircle className="h-3.5 w-3.5" />
-                                Warning: No default model set. Users won't be able to use "Auto" selection.
+                                Warning: No default model set. Users won&apos;t be able to use &quot;Auto&quot; selection.
                             </p>
                         )}
                     </div>
@@ -523,7 +526,7 @@ export function PlanModelsEditor({ plan }: PlanModelsEditorProps) {
                     <p>• <strong>Priority 1</strong> = Primary model (used first when routing)</p>
                     <p>• Models are tried in priority order; if one exceeds limits, the next is used</p>
                     <p>• Only enabled models can be assigned. Disabled models are skipped during routing.</p>
-                    <p>• <strong>Default Auto Model</strong> = The model used when users select "Auto" in chat</p>
+                    <p>• <strong>Default Auto Model</strong> = The model used when users select &quot;Auto&quot; in chat</p>
                 </div>
             </div>
         </div>

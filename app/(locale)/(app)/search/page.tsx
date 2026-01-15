@@ -5,7 +5,6 @@ import { Search, History, RotateCcw, Sparkles } from "lucide-react";
 import { DeepSearchInput, DeepSearchResults, DeepSearchProgress } from "@/components/deepsearch";
 import { useDeepSearch } from "@/hooks/use-deepsearch";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 
 export default function SearchPage() {
   const { result, query, isLoading, error, progress, runSearch, reset } = useDeepSearch();

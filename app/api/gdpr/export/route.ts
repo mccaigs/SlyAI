@@ -8,10 +8,11 @@ import { auth } from "@/lib/auth";
 import { exportUserDataAsJson } from "@/lib/gdpr/data-export";
 import { createRequestLogger, logRequest, trackRequestTiming } from "@/lib/observability/logger";
 
-export async function GET(request: NextRequest) {
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export async function GET(_request: NextRequest) {
   const timer = trackRequestTiming();
   const logger = createRequestLogger({
-    endpoint: "/api/gdpr/export",
+    route: "/api/gdpr/export",
     method: "GET",
   });
 

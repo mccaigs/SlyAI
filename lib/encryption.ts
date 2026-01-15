@@ -10,9 +10,7 @@ import { generateId } from "@/lib/id-utils";
 import crypto from "crypto";
 
 const ALGORITHM = "aes-256-gcm";
-const KEY_LENGTH = 32; // 256 bits
 const IV_LENGTH = 16; // 128 bits
-const AUTH_TAG_LENGTH = 16; // 128 bits
 
 /**
  * Get master encryption key from environment
@@ -102,7 +100,7 @@ export async function storeSecret(
     where: { key },
     update: {
       encryptedValue,
-      metadata: metadata as any,
+      metadata: metadata as never,
       updatedAt: new Date(),
     },
     create: {
@@ -111,7 +109,7 @@ export async function storeSecret(
       encryptedValue,
       algorithm: ALGORITHM,
       keyVersion: 1,
-      metadata: metadata as any,
+      metadata: metadata as never,
     },
   });
 }

@@ -134,18 +134,19 @@ async function buildWorkspaceContext(workspaceId: string, userId: string): Promi
     const contextParts: string[] = [];
     contextParts.push(`\n\n## Workspace Context: "${workspace.name}"`);
 
-    if (workspace.notes && workspace.notes.length > 0) {
+    const ws = workspace as any;
+    if (ws.notes && ws.notes.length > 0) {
       contextParts.push('\n### Notes:');
-      for (const note of workspace.notes.slice(0, 5)) {
+      for (const note of ws.notes.slice(0, 5)) {
         const title = note.title || 'Untitled Note';
-        const content = note.content.slice(0, 500);
-        contextParts.push(`- **${title}**: ${content}${note.content.length > 500 ? '...' : ''}`);
+        const content = note.content?.slice(0, 500) || '';
+        contextParts.push(`- **${title}**: ${content}${note.content?.length > 500 ? '...' : ''}`);
       }
     }
 
-    if (workspace.files && workspace.files.length > 0) {
+    if (ws.files && ws.files.length > 0) {
       contextParts.push('\n### Files in workspace:');
-      for (const fileLink of workspace.files.slice(0, 5)) {
+      for (const fileLink of ws.files.slice(0, 5)) {
         contextParts.push(`- File ID: ${fileLink.fileId}`);
       }
     }
@@ -236,6 +237,7 @@ export async function POST(req: Request) {
 
     // 5. Get user's plan ID and model configuration
     const planSlug = user.Subscription?.plan || 'free';
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const plan = await (prisma.plan.findUnique as any)({
       where: { slug: planSlug },
       select: { id: true, defaultAutoModelId: true },
@@ -312,6 +314,7 @@ export async function POST(req: Request) {
     if (projectId) {
       const project = await prisma.folder.findFirst({
         where: { id: projectId, userId },
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       }) as any;
       if (project) {
         projectSystemPrompt = project.systemPrompt || null;

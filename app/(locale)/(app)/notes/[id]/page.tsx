@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback, use } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Loader2, Save, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, Loader2, CheckCircle2 } from "lucide-react";
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Link from "@tiptap/extension-link";
@@ -102,18 +102,18 @@ export default function NoteEditorPage({ params }: NoteEditorPageProps) {
     }
   }
 
-  async function saveNote(content: any, characterCount: number) {
+  async function saveNote(content: unknown, characterCount: number) {
     if (!note) return;
 
     try {
       setSaving(true);
 
-      const wordCount = content.content
-        ? content.content.reduce((count: number, node: any) => {
+      const wordCount = (content as { content?: Array<{ type: string; content?: Array<{ type: string; text?: string }> }> }).content
+        ? (content as { content: Array<{ type: string; content?: Array<{ type: string; text?: string }> }> }).content.reduce((count: number, node: { type: string; content?: Array<{ type: string; text?: string }> }) => {
             if (node.type === "paragraph" && node.content) {
               const text = node.content
-                .filter((n: any) => n.type === "text")
-                .map((n: any) => n.text)
+                .filter((n: { type: string }) => n.type === "text")
+                .map((n: { text?: string }) => n.text)
                 .join(" ");
               return count + text.split(/\s+/).filter((w: string) => w.length > 0).length;
             }
@@ -147,7 +147,7 @@ export default function NoteEditorPage({ params }: NoteEditorPageProps) {
   }
 
   const debouncedSave = useCallback(
-    debounce((content: any, characterCount: number) => {
+    debounce((content: unknown, characterCount: number) => {
       saveNote(content, characterCount);
     }, 1500),
     [note]

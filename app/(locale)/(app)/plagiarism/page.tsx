@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { PlagiarismClient } from "./plagiarism-client";
@@ -12,10 +13,13 @@ interface PlagiarismReportRow {
 
 export default async function PlagiarismPage() {
   const session = await auth();
-  
-  // Fetch recent plagiarism reports for this user
+
+  if (!session?.user?.email) {
+    redirect("/login");
+  }
+
   const user = await prisma.user.findUnique({
-    where: { email: session?.user?.email! },
+    where: { email: session.user.email },
   });
 
   const recentReports: PlagiarismReportRow[] = user

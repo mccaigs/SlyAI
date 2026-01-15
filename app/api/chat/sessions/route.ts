@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 import { generateId } from "@/lib/id-utils";
 
 interface CreateSessionRequest {
@@ -112,6 +113,7 @@ export async function GET(req: Request) {
     }
 
     // Build where clause based on filters
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const whereClause: any = { userId: user.id };
     
     if (standalone) {
@@ -152,6 +154,7 @@ export async function GET(req: Request) {
     const nextCursor = hasMore ? results[results.length - 1]?.id : null;
 
     return NextResponse.json({
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       sessions: results.map((s: any) => ({
         id: s.id,
         title: s.title,

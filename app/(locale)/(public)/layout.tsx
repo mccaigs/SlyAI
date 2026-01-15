@@ -15,7 +15,7 @@ export default async function PublicLayout({
     let session = null;
     try {
         session = await auth();
-    } catch (error) {
+    } catch {
         // Handle JWT errors gracefully (e.g., invalid/expired tokens)
         // Treat as no session rather than redirecting
         session = null;

@@ -52,7 +52,7 @@ export interface CreateAgentInput {
   status?: AgentStatus;
 }
 
-export interface UpdateAgentInput extends Partial<CreateAgentInput> {}
+export type UpdateAgentInput = Partial<CreateAgentInput>;
 
 export const AGENT_TOOLS: { id: AgentTool; label: string; description: string }[] = [
   { id: "chat", label: "Chat", description: "Basic conversational AI" },

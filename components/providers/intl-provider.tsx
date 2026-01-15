@@ -31,6 +31,7 @@ import type { ReactNode } from "react";
 
 interface IntlProviderProps {
     locale: string;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     messages: any;
     children: ReactNode;
 }

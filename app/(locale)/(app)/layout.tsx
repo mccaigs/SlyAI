@@ -8,20 +8,20 @@ import { getLocale } from "next-intl/server";
 export default async function AppShellLayout({ children }: { children: ReactNode }) {
   const session = await auth();
 
-  if (!session?.user) {
-    redirect("/login");
-  }
+    if (!session?.user) {
+      redirect("/login");
+    }
 
-  // Check if user has completed onboarding
-  const user = await prisma.user.findUnique({
-    where: { email: session.user.email! },
-    select: {
-      onboardingCompleted: true,
-      userProfile: {
-        select: { locale: true }
-      }
-    },
-  });
+    // Check if user has completed onboarding
+    const user = await prisma.user.findUnique({
+      where: { email: session.user.email! },
+      select: {
+        onboardingCompleted: true,
+        userProfile: {
+          select: { locale: true }
+        }
+      },
+    });
 
   // If onboarding not completed, pass through to child layout
   // The /onboarding route has its own layout with NextIntlClientProvider
@@ -36,9 +36,9 @@ export default async function AppShellLayout({ children }: { children: ReactNode
   return (
     <AppShell
       user={{
-        name: (session.user as any).name ?? null,
+        name: (session.user as { name?: string | null }).name ?? null,
         email: session.user.email,
-        image: (session.user as any).image ?? null,
+        image: (session.user as { image?: string | null }).image ?? null,
       }}
       locale={locale}
     >

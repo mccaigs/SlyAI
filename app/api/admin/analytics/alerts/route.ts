@@ -19,7 +19,8 @@ async function isAdmin(email: string): Promise<boolean> {
  * 
  * Returns current cost alerts.
  */
-export async function GET(req: Request) {
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export async function GET(_req: Request) {
     try {
         const session = await auth();
         if (!session?.user?.email) {
@@ -49,7 +50,8 @@ export async function GET(req: Request) {
  * 
  * Manually trigger alert check and persist results.
  */
-export async function POST(req: Request) {
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export async function POST(_req: Request) {
     try {
         const session = await auth();
         if (!session?.user?.email) {

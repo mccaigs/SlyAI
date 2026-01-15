@@ -15,7 +15,6 @@
 import { executeAiTask } from "@/lib/ai/executor";
 import { prisma } from "@/lib/prisma";
 import { Logger } from "@/lib/observability/logger";
-import { generateId } from "@/lib/id-utils";
 import {
   type SearchDepth,
   type SourceType,
@@ -29,7 +28,6 @@ import {
   getQueryDecompositionPrompt,
   getSourceFilteringPrompt,
   getSynthesisPrompt,
-  getCitationFormattingPrompt,
   DEEPSEARCH_SYSTEM_PROMPT,
 } from "./prompts";
 
@@ -62,7 +60,7 @@ interface SearchSource {
 export async function executeDeepSearchPipeline(
   ctx: PipelineContext
 ): Promise<DeepSearchResponse> {
-  const { requestId, userId, planId, query, depth, sources, citationStyle, logger, onProgress } = ctx;
+  const { depth, sources, citationStyle, logger, onProgress } = ctx;
   const config = DEPTH_CONFIG[depth];
   const startTime = Date.now();
 
@@ -256,7 +254,7 @@ async function performWebSearch(
 
     const data = await response.json();
     
-    return (data.results || []).map((result: any) => ({
+    return (data.results || []).map((result: Record<string, unknown>) => ({
       title: result.title || "Untitled",
       url: result.url,
       snippet: result.content || result.snippet || "",
@@ -491,7 +489,6 @@ async function formatCitations(
   ctx: PipelineContext,
   sources: SearchSource[]
 ): Promise<DeepSearchCitation[]> {
-  const { citationStyle } = ctx;
 
   // For now, return sources as citations with basic formatting
   // In production, the AI would format these properly
@@ -529,7 +526,7 @@ export async function saveDeepSearchRun(
       depth,
       sources,
       citationStyle,
-      response: response as any,
+      response: response as Record<string, unknown>,
       status: "completed",
       durationMs,
       inputTokens,

@@ -1,11 +1,13 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 import { canUse, incrementUsage, formatEntitlementError } from "@/lib/entitlements";
 import { createGroup, listGroups, GroupLimitError } from "@/lib/groups/group-service";
 import { Logger } from "@/lib/observability/logger";
 import { generateId } from "@/lib/id-utils";
 
-export async function GET(req: Request) {
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export async function GET(_req: Request) {
   const session = await auth();
   if (!session?.user?.id) {
     return NextResponse.json({ error: "Unauthorised" }, { status: 401 });

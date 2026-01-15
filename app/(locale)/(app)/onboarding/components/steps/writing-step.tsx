@@ -20,7 +20,6 @@ interface WritingStepProps {
 }
 
 export function WritingStep({
-  userId,
   initialSamples,
   onComplete,
   onBack,

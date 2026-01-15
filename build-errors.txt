@@ -1,0 +1,1003 @@
+
+> studentlyai@0.1.0 prebuild
+> npx tsx scripts/validate-locales.ts
+
+???? Validating locales...
+
+???? Found 39 supported locales
+
+???? Base locale (en.json) has 16 top-level keys
+
+????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????
+
+??? All locale files validated successfully!
+   Checked 39 locales
+????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????
+
+
+> studentlyai@0.1.0 build
+> next build
+
+   ??? Next.js 15.5.4
+   - Environments: .env.local, .env
+   - Experiments (use with caution):
+     ?? serverActions
+     ??? reactCompiler
+
+   Creating an optimized production build ...
+ ??? Compiled successfully in 19.3s
+   Linting and checking validity of types ...
+node.exe : 
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Users\User\AppData\Roaming\n ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Failed to compile.
+
+./app/(locale)/(app)/academic/academic-client.tsx
+59:75  Warning: Strings not allowed in JSX files: "Academic Writing Assistant"  react/jsx-no-literals
+60:63  Warning: Strings not allowed in JSX files: "Structure your essays and papers with AI-powered outlines tailored to your academic level."  
+react/jsx-no-literals
+68:87  Warning: Strings not allowed in JSX files: "Type"  react/jsx-no-literals
+78:87  Warning: Strings not allowed in JSX files: "Topic or Question"  react/jsx-no-literals
+117:74  Warning: Strings not allowed in JSX files: "&quot;"  react/jsx-no-literals
+117:96  Warning: Strings not allowed in JSX files: "&quot;"  react/jsx-no-literals
+119:117  Warning: Strings not allowed in JSX files: "Tone"  react/jsx-no-literals
+130:116  Warning: Strings not allowed in JSX files: "~"  react/jsx-no-literals
+131:54  Warning: Strings not allowed in JSX files: "words"  react/jsx-no-literals
+
+./app/(locale)/(app)/chat/page.tsx
+18:46  Warning: Strings not allowed in JSX files: "Please log in to continue."  react/jsx-no-literals
+
+./app/(locale)/(app)/chat/[sessionId]/chat-session-client.tsx
+245:59  Warning: Strings not allowed in JSX files: "You"  react/jsx-no-literals
+298:73  Warning: Strings not allowed in JSX files: "StudentlyAI can make mistakes. Verify important information."  react/jsx-no-literals
+
+./app/(locale)/(app)/files/page.tsx
+7:75  Warning: Strings not allowed in JSX files: "Files"  react/jsx-no-literals
+8:72  Warning: Strings not allowed in JSX files: "Manage uploaded documents used across chats and DeepSearch."  react/jsx-no-literals
+
+./app/(locale)/(app)/groups/page.tsx
+5:75  Warning: Strings not allowed in JSX files: "Groups"  react/jsx-no-literals
+6:72  Warning: Strings not allowed in JSX files: "Collaborate with classmates in shared spaces."  react/jsx-no-literals
+10:86  Warning: Strings not allowed in JSX files: "Groups workspace will appear here"  react/jsx-no-literals
+
+./app/(locale)/(app)/help/page.tsx
+5:75  Warning: Strings not allowed in JSX files: "Help & Support"  react/jsx-no-literals
+6:72  Warning: Strings not allowed in JSX files: "Get help with StudentlyAI, browse FAQs, and contact support."  react/jsx-no-literals
+10:86  Warning: Strings not allowed in JSX files: "Help center will appear here"  react/jsx-no-literals
+
+./app/(locale)/(app)/notes/page.tsx
+102:79  Warning: Strings not allowed in JSX files: "Notes"  react/jsx-no-literals
+103:76  Warning: Strings not allowed in JSX files: "Capture and organise study notes alongside your chats."  react/jsx-no-literals
+116:15  Warning: Strings not allowed in JSX files: "New Note"  react/jsx-no-literals
+135:77  Warning: Strings not allowed in JSX files: "No notes yet. Create your first note to get started."  react/jsx-no-literals
+160:47  Warning: Strings not allowed in JSX files: "words"  react/jsx-no-literals
+
+./app/(locale)/(app)/notes/[id]/page.tsx
+63:6  Warning: React Hook useEffect has a missing dependency: 'fetchNote'. Either include it or remove the dependency array.  react-hooks/exhaustive-deps
+149:25  Warning: React Hook useCallback received a function whose dependencies are unknown. Pass an inline function instead.  react-hooks/exhaustive-deps
+193:44  Warning: Strings not allowed in JSX files: "Back to Notes"  react/jsx-no-literals
+208:46  Warning: Strings not allowed in JSX files: "Notes"  react/jsx-no-literals
+215:61  Warning: Strings not allowed in JSX files: "Saving..."  react/jsx-no-literals
+220:68  Warning: Strings not allowed in JSX files: "Saved"  react/jsx-no-literals
+250:35  Warning: Strings not allowed in JSX files: "words"  react/jsx-no-literals
+251:40  Warning: Strings not allowed in JSX files: "characters"  react/jsx-no-literals
+252:19  Warning: Strings not allowed in JSX files: "Version"  react/jsx-no-literals
+
+./app/(locale)/(app)/onboarding/components/steps/academics-step.tsx
+64:63  Warning: Strings not allowed in JSX files: "Academic Context"  react/jsx-no-literals
+65:59  Warning: Strings not allowed in JSX files: "Help us understand your academic focus"  react/jsx-no-literals
+72:70  Warning: Strings not allowed in JSX files: "Subject(s)"  react/jsx-no-literals
+73:57  Warning: Strings not allowed in JSX files: "*"  react/jsx-no-literals
+98:45  Warning: Strings not allowed in JSX files: "Add subject"  react/jsx-no-literals
+123:80  Warning: Strings not allowed in JSX files: "Add"  react/jsx-no-literals
+145:91  Warning: Strings not allowed in JSX files: "Course / Programme Name"  react/jsx-no-literals
+163:92  Warning: Strings not allowed in JSX files: "Institution"  react/jsx-no-literals
+181:70  Warning: Strings not allowed in JSX files: "Referencing Style"  react/jsx-no-literals
+182:64  Warning: Strings not allowed in JSX files: "*"  react/jsx-no-literals
+201:54  Warning: Strings not allowed in JSX files: "AI will format citations in your preferred style"  react/jsx-no-literals
+207:90  Warning: Strings not allowed in JSX files: "Back"  react/jsx-no-literals
+
+./app/(locale)/(app)/onboarding/components/steps/analysis-step.tsx
+81:63  Warning: Strings not allowed in JSX files: "Analysing Your Writing Style"  react/jsx-no-literals
+82:59  Warning: Strings not allowed in JSX files: "Our AI is learning your unique writing patterns"  react/jsx-no-literals
+91:61  Warning: Strings not allowed in JSX files: "Analysing writing samples..."  react/jsx-no-literals
+94:61  Warning: Strings not allowed in JSX files: "This may take a minute"  react/jsx-no-literals
+105:51  Warning: Strings not allowed in JSX files: "Analysis failed"  react/jsx-no-literals
+115:51  Warning: Strings not allowed in JSX files: "Try Again"  react/jsx-no-literals
+127:51  Warning: Strings not allowed in JSX files: "Analysis complete"  react/jsx-no-literals
+134:82  Warning: Strings not allowed in JSX files: "Spelling Convention"  react/jsx-no-literals
+144:82  Warning: Strings not allowed in JSX files: "Tone"  react/jsx-no-literals
+152:82  Warning: Strings not allowed in JSX files: "Formality"  react/jsx-no-literals
+168:82  Warning: Strings not allowed in JSX files: "Vocabulary Level"  react/jsx-no-literals
+186:82  Warning: Strings not allowed in JSX files: "Sentence Complexity"  react/jsx-no-literals
+204:82  Warning: Strings not allowed in JSX files: "Passive Voice Usage"  react/jsx-no-literals
+224:82  Warning: Strings not allowed in JSX files: "Detected Writing Patterns"  react/jsx-no-literals
+240:80  Warning: Strings not allowed in JSX files: "Statistical Markers"  react/jsx-no-literals
+248:62  Warning: Strings not allowed in JSX files: "Avg. words/sentence"  react/jsx-no-literals
+254:62  Warning: Strings not allowed in JSX files: "Avg. sentences/para"  react/jsx-no-literals
+260:62  Warning: Strings not allowed in JSX files: "Avg. word length"  react/jsx-no-literals
+267:19  Warning: Strings not allowed in JSX files: "Analysis confidence:"  react/jsx-no-literals
+290:10  Warning: Strings not allowed in JSX files: "Back"  react/jsx-no-literals
+
+./app/(locale)/(app)/onboarding/components/steps/basics-step.tsx
+41:63  Warning: Strings not allowed in JSX files: "Tell us about yourself"  react/jsx-no-literals
+42:59  Warning: Strings not allowed in JSX files: "This helps us personalise your AI experience"  react/jsx-no-literals
+49:88  Warning: Strings not allowed in JSX files: "Country"  react/jsx-no-literals
+62:28  Warning: Strings not allowed in JSX files: "Select your country"  react/jsx-no-literals
+69:54  Warning: Strings not allowed in JSX files: "Used for spelling conventions and academic standards"  react/jsx-no-literals
+76:89  Warning: Strings not allowed in JSX files: "Primary Language"  react/jsx-no-literals
+98:70  Warning: Strings not allowed in JSX files: "Education Level"  react/jsx-no-literals
+116:54  Warning: Strings not allowed in JSX files: "Determines the complexity and style of AI outputs"  react/jsx-no-literals
+
+./app/(locale)/(app)/onboarding/components/steps/confirm-step.tsx
+39:63  Warning: Strings not allowed in JSX files: "Ready to Go!"  react/jsx-no-literals
+40:59  Warning: Strings not allowed in JSX files: "Review your profile and start using StudentlyAI"  react/jsx-no-literals
+51:57  Warning: Strings not allowed in JSX files: "Location & Education"  react/jsx-no-literals
+56:57  Warning: Strings not allowed in JSX files: "Country"  react/jsx-no-literals
+60:57  Warning: Strings not allowed in JSX files: "Education Level"  react/jsx-no-literals
+71:65  Warning: Strings not allowed in JSX files: "Academic Context"  react/jsx-no-literals
+76:57  Warning: Strings not allowed in JSX files: "Subjects"  react/jsx-no-literals
+83:59  Warning: Strings not allowed in JSX files: "Institution"  react/jsx-no-literals
+88:57  Warning: Strings not allowed in JSX files: "Referencing Style"  react/jsx-no-literals
+99:60  Warning: Strings not allowed in JSX files: "Writing Samples"  react/jsx-no-literals
+104:57  Warning: Strings not allowed in JSX files: "Documents uploaded"  react/jsx-no-literals
+108:57  Warning: Strings not allowed in JSX files: "Total word count"  react/jsx-no-literals
+121:60  Warning: Strings not allowed in JSX files: "Your AI Writing Profile"  react/jsx-no-literals
+126:57  Warning: Strings not allowed in JSX files: "Spelling"  react/jsx-no-literals
+132:57  Warning: Strings not allowed in JSX files: "Tone"  react/jsx-no-literals
+138:57  Warning: Strings not allowed in JSX files: "Formality"  react/jsx-no-literals
+148:57  Warning: Strings not allowed in JSX files: "Vocabulary"  react/jsx-no-literals
+164:60  Warning: Strings not allowed in JSX files: "What happens next?"  react/jsx-no-literals
+167:88  Warning: Strings not allowed in JSX files: "All AI responses will match your writing style"  react/jsx-no-literals
+171:88  Warning: Strings not allowed in JSX files: "Citations will use"  react/jsx-no-literals
+172:50  Warning: Strings not allowed in JSX files: "format"  react/jsx-no-literals
+175:88  Warning: Strings not allowed in JSX files: "Content will be appropriate for your education level"  react/jsx-no-literals
+180:61  Warning: Strings not allowed in JSX files: "spelling will be used"  react/jsx-no-literals
+186:90  Warning: Strings not allowed in JSX files: "Back"  react/jsx-no-literals
+
+./app/(locale)/(app)/onboarding/components/steps/writing-step.tsx
+130:63  Warning: Strings not allowed in JSX files: "Upload Your Writing"  react/jsx-no-literals
+131:59  Warning: Strings not allowed in JSX files: "Upload examples of your previous academic work so we can learn your writing style"  react/jsx-no-literals
+163:61  Warning: Strings not allowed in JSX files: "PDF, DOCX, or TXT (max"  react/jsx-no-literals
+164:58  Warning: Strings not allowed in JSX files: "MB each)"  react/jsx-no-literals
+180:62  Warning: Strings not allowed in JSX files: "Uploaded files"  react/jsx-no-literals
+192:56  Warning: Strings not allowed in JSX files: "???"  react/jsx-no-literals
+192:94  Warning: Strings not allowed in JSX files: "words"  react/jsx-no-literals
+212:51  Warning: Strings not allowed in JSX files: "Total word count"  react/jsx-no-literals
+219:42  Warning: Strings not allowed in JSX files: "/"  react/jsx-no-literals
+219:83  Warning: Strings not allowed in JSX files: "minimum"  react/jsx-no-literals
+233:52  Warning: Strings not allowed in JSX files: "Enough writing samples uploaded"  react/jsx-no-literals
+237:56  Warning: Strings not allowed in JSX files: "Please upload at least"  react/jsx-no-literals
+238:57  Warning: Strings not allowed in JSX files: "words of your writing"  react/jsx-no-literals
+244:105  Warning: Strings not allowed in JSX files: "Back"  react/jsx-no-literals
+
+./app/(locale)/(app)/onboarding/layout.tsx
+39:68  Warning: Strings not allowed in JSX files: "Welcome to StudentlyAI"  react/jsx-no-literals
+40:55  Warning: Strings not allowed in JSX files: "Let&apos;s personalise your experience"  react/jsx-no-literals
+
+./app/(locale)/(app)/plagiarism/page.tsx
+36:75  Warning: Strings not allowed in JSX files: "Plagiarism Check"  react/jsx-no-literals
+39:72  Warning: Strings not allowed in JSX files: "Check your work for potential plagiarism and get suggestions for improvement."  react/jsx-no-literals
+
+./app/(locale)/(app)/plagiarism/plagiarism-client.tsx
+124:65  Warning: Strings not allowed in JSX files: "Check Your Work"  react/jsx-no-literals
+126:43  Warning: Strings not allowed in JSX files: "Upload file"  react/jsx-no-literals
+147:26  Warning: Strings not allowed in JSX files: "characters ???"  react/jsx-no-literals
+147:82  Warning: Strings not allowed in JSX files: "words"  react/jsx-no-literals
+161:61  Warning: Strings not allowed in JSX files: "Checking..."  react/jsx-no-literals
+166:49  Warning: Strings not allowed in JSX files: "Run Plagiarism Check"  react/jsx-no-literals
+192:69  Warning: Strings not allowed in JSX files: "Results"  react/jsx-no-literals
+197:64  Warning: Strings not allowed in JSX files: "Similarity Score"  react/jsx-no-literals
+199:45  Warning: Strings not allowed in JSX files: "%"  react/jsx-no-literals
+205:53  Warning: Strings not allowed in JSX files: "Risk Level"  react/jsx-no-literals
+214:64  Warning: Strings not allowed in JSX files: "Sources Found"  react/jsx-no-literals
+225:71  Warning: Strings not allowed in JSX files: "Detected Sources"  react/jsx-no-literals
+244:53  Warning: Strings not allowed in JSX files: "% match"  react/jsx-no-literals
+249:77  Warning: Strings not allowed in JSX files: """  react/jsx-no-literals
+250:27  Error: `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`.  react/no-unescaped-entities
+250:48  Warning: Strings not allowed in JSX files: """  react/jsx-no-literals
+250:48  Error: `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`.  react/no-unescaped-entities
+265:54  Warning: Strings not allowed in JSX files: "Rewrite with AI"  react/jsx-no-literals
+276:47  Warning: Strings not allowed in JSX files: "Clear & Start Over"  react/jsx-no-literals
+287:65  Warning: Strings not allowed in JSX files: "Your Recent Checks"  react/jsx-no-literals
+301:51  Warning: Strings not allowed in JSX files: "% similarity"  react/jsx-no-literals
+
+./app/(locale)/(app)/search/page.tsx
+22:81  Warning: Strings not allowed in JSX files: "DeepSearch"  react/jsx-no-literals
+24:86  Warning: Strings not allowed in JSX files: "Run research-grade queries with structured analysis and citations. 
+              DeepSearch is slower and more deliberate than chat???designed for students, academics, and professionals."  react/jsx-no-literals
+37:48  Warning: Strings not allowed in JSX files: "New Search"  react/jsx-no-literals
+
+./app/(locale)/(app)/settings/page.tsx
+27:75  Warning: Strings not allowed in JSX files: "Settings"  react/jsx-no-literals
+28:72  Warning: Strings not allowed in JSX files: "Manage your StudentlyAI account and preferences."  react/jsx-no-literals
+
+./app/(locale)/(app)/settings/settings-client.tsx
+204:69  Warning: Strings not allowed in JSX files: "Accessibility & Support Needs (ASN/SEND)"  react/jsx-no-literals
+207:65  Warning: Strings not allowed in JSX files: "Customise your experience to match your learning needs."  react/jsx-no-literals
+259:71  Warning: Strings not allowed in JSX files: "Your Profile"  react/jsx-no-literals
+260:67  Warning: Strings not allowed in JSX files: "Manage how you appear to the AI and personalise your experience."  react/jsx-no-literals
+273:84  Warning: Strings not allowed in JSX files: "Display Name"  react/jsx-no-literals
+298:32  Warning: Strings not allowed in JSX files: "???"  react/jsx-no-literals
+306:79  Warning: Strings not allowed in JSX files: "Saved!"  react/jsx-no-literals
+310:77  Warning: Strings not allowed in JSX files: "This is how the AI will address you in conversations."  react/jsx-no-literals
+333:82  Warning: Strings not allowed in JSX files: "Email Address"  react/jsx-no-literals
+343:71  Warning: Strings not allowed in JSX files: "Academic Profile"  react/jsx-no-literals
+344:67  Warning: Strings not allowed in JSX files: "Update your learning context to get more relevant suggestions."  react/jsx-no-literals
+357:84  Warning: Strings not allowed in JSX files: "Primary Subject"  react/jsx-no-literals
+382:32  Warning: Strings not allowed in JSX files: "???"  react/jsx-no-literals
+390:79  Warning: Strings not allowed in JSX files: "Saved!"  react/jsx-no-literals
+410:80  Warning: Strings not allowed in JSX files: "Educational Stage"  react/jsx-no-literals
+414:80  Warning: Strings not allowed in JSX files: "Academic Year"  react/jsx-no-literals
+426:82  Warning: Strings not allowed in JSX files: "Location"  react/jsx-no-literals
+440:82  Warning: Strings not allowed in JSX files: "Learning Goals"  react/jsx-no-literals
+461:35  Warning: Strings not allowed in JSX files: "Save"  react/jsx-no-literals
+467:32  Warning: Strings not allowed in JSX files: "Cancel"  react/jsx-no-literals
+476:77  Warning: Strings not allowed in JSX files: "Saved!"  react/jsx-no-literals
+496:82  Warning: Strings not allowed in JSX files: "Challenging Topics"  react/jsx-no-literals
+517:35  Warning: Strings not allowed in JSX files: "Save"  react/jsx-no-literals
+523:32  Warning: Strings not allowed in JSX files: "Cancel"  react/jsx-no-literals
+532:77  Warning: Strings not allowed in JSX files: "Saved!"  react/jsx-no-literals
+554:69  Warning: Strings not allowed in JSX files: "Notification Preferences"  react/jsx-no-literals
+555:65  Warning: Strings not allowed in JSX files: "Control how and when you receive notifications."  react/jsx-no-literals
+559:62  Warning: Strings not allowed in JSX files: "Notification settings coming soon"  react/jsx-no-literals
+566:69  Warning: Strings not allowed in JSX files: "Privacy & Data"  react/jsx-no-literals
+567:65  Warning: Strings not allowed in JSX files: "Manage your data and privacy preferences."  react/jsx-no-literals
+571:62  Warning: Strings not allowed in JSX files: "Privacy settings coming soon"  react/jsx-no-literals
+
+./app/(locale)/(app)/study/study-client.tsx
+52:75  Warning: Strings not allowed in JSX files: "AI Study Planner"  react/jsx-no-literals
+53:63  Warning: Strings not allowed in JSX files: "Enter a topic you want to master. We'll create a personalized study plan adapted to your learning style and 
+needs."  react/jsx-no-literals
+54:47  Error: `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`.  react/no-unescaped-entities
+76:66  Warning: Strings not allowed in JSX files: "Creating Plan..."  react/jsx-no-literals
+81:54  Warning: Strings not allowed in JSX files: "Generate Plan"  react/jsx-no-literals
+123:75  Warning: Strings not allowed in JSX files: "Modules"  react/jsx-no-literals
+127:73  Warning: Strings not allowed in JSX files: "New Plan"  react/jsx-no-literals
+165:72  Warning: Strings not allowed in JSX files: "Activities"  react/jsx-no-literals
+
+./app/(locale)/(app)/workspaces/page.tsx
+7:75  Warning: Strings not allowed in JSX files: "Workspaces"  react/jsx-no-literals
+8:72  Warning: Strings not allowed in JSX files: "Academic containers for assignments, projects, and dissertations."  react/jsx-no-literals
+
+./app/(locale)/(app)/workspaces/[id]/workspace-chat.tsx
+147:54  Warning: Strings not allowed in JSX files: "Workspace Chat"  react/jsx-no-literals
+148:67  Warning: Strings not allowed in JSX files: "Ask questions about your"  react/jsx-no-literals
+149:55  Warning: Strings not allowed in JSX files: "workspace. The AI will use all files and notes in this workspace to help you."  react/jsx-no-literals
+233:71  Warning: Strings not allowed in JSX files: "AI uses files and notes in this workspace as context"  react/jsx-no-literals
+
+./app/(locale)/(app)/workspaces/[id]/workspace-files.tsx
+76:37  Warning: Strings not allowed in JSX files: "Files ("  react/jsx-no-literals
+76:58  Warning: Strings not allowed in JSX files: ")"  react/jsx-no-literals
+77:54  Warning: Strings not allowed in JSX files: "Files are automatically used as AI context"  react/jsx-no-literals
+87:44  Warning: Strings not allowed in JSX files: "No files yet"  react/jsx-no-literals
+88:77  Warning: Strings not allowed in JSX files: "Upload files from the Files page and add them to this workspace. They'll be automatically used as context 
+for AI responses."  react/jsx-no-literals
+89:82  Error: `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`.  react/no-unescaped-entities
+110:31  Warning: Strings not allowed in JSX files: "???"  react/jsx-no-literals
+111:58  Warning: Strings not allowed in JSX files: "Indexed"  react/jsx-no-literals
+
+./app/(locale)/(app)/workspaces/[id]/workspace-members.tsx
+94:62  Warning: Strings not allowed in JSX files: "Failed to load members"  react/jsx-no-literals
+112:41  Warning: Strings not allowed in JSX files: "Invite Teammates"  react/jsx-no-literals
+114:56  Warning: Strings not allowed in JSX files: "Share this code with classmates to collaborate on this workspace."  react/jsx-no-literals
+140:83  Warning: Strings not allowed in JSX files: "Generate Invite Code"  react/jsx-no-literals
+149:42  Warning: Strings not allowed in JSX files: "Members ("  react/jsx-no-literals
+149:70  Warning: Strings not allowed in JSX files: ")"  react/jsx-no-literals
+157:17  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` to automatically optimize images. 
+This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+172:52  Warning: Strings not allowed in JSX files: "Owner"  react/jsx-no-literals
+
+./app/(locale)/(app)/workspaces/[id]/workspace-view.tsx
+18:10  Error: 'AnimatePresence' is defined but never used.  @typescript-eslint/no-unused-vars
+18:27  Error: 'motion' is defined but never used.  @typescript-eslint/no-unused-vars
+164:44  Warning: Strings not allowed in JSX files: "Back to workspaces"  react/jsx-no-literals
+202:104  Warning: Strings not allowed in JSX files: "Shared"  react/jsx-no-literals
+254:58  Warning: Strings not allowed in JSX files: "Workspace Settings"  react/jsx-no-literals
+260:47  Warning: Strings not allowed in JSX files: "Invite Link"  react/jsx-no-literals
+262:62  Warning: Strings not allowed in JSX files: "Share this code with teammates to let them join your workspace."  react/jsx-no-literals
+287:89  Warning: Strings not allowed in JSX files: "Generate Invite Code"  react/jsx-no-literals
+296:60  Warning: Strings not allowed in JSX files: "Danger Zone"  react/jsx-no-literals
+297:60  Warning: Strings not allowed in JSX files: "Deleting this workspace will permanently remove all files, notes, and chat history."  react/jsx-no-literals
+309:19  Warning: Strings not allowed in JSX files: "Delete Workspace"  react/jsx-no-literals
+328:17  Warning: Strings not allowed in JSX files: "Leave Workspace"  react/jsx-no-literals
+
+./app/(locale)/(public)/blog/page.tsx
+23:95  Warning: Strings not allowed in JSX files: "StudentlyAI"  react/jsx-no-literals
+
+./app/(locale)/(public)/blog/[slug]/page.tsx
+68:23  Warning: Strings not allowed in JSX files: "Back to blog"  react/jsx-no-literals
+79:27  Warning: Strings not allowed in JSX files: "???"  react/jsx-no-literals
+80:66  Warning: Strings not allowed in JSX files: "min read"  react/jsx-no-literals
+
+./app/(locale)/(public)/contact/page.tsx
+13:13  Warning: Strings not allowed in JSX files: "Contact Us"  react/jsx-no-literals
+14:12  Warning: Strings not allowed in JSX files: "We're here to help! Get in touch with our team."  react/jsx-no-literals
+14:14  Error: `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`.  react/no-unescaped-entities
+16:13  Warning: Strings not allowed in JSX files: "General Support"  react/jsx-no-literals
+17:12  Warning: Strings not allowed in JSX files: "For general support questions:"  react/jsx-no-literals
+18:12  Warning: Strings not allowed in JSX files: "???? info@mccaigs.ai"  react/jsx-no-literals
+20:13  Warning: Strings not allowed in JSX files: "Privacy & Data Requests"  react/jsx-no-literals
+21:12  Warning: Strings not allowed in JSX files: "For privacy concerns or GDPR requests:"  react/jsx-no-literals
+22:12  Warning: Strings not allowed in JSX files: "???? info@mccaigs.ai"  react/jsx-no-literals
+23:12  Warning: Strings not allowed in JSX files: "You can also manage your data directly from your account settings:"  react/jsx-no-literals
+25:83  Warning: Strings not allowed in JSX files: "Export Your Data"  react/jsx-no-literals
+26:83  Warning: Strings not allowed in JSX files: "Delete Your Account"  react/jsx-no-literals
+29:13  Warning: Strings not allowed in JSX files: "Billing & Subscriptions"  react/jsx-no-literals
+30:12  Warning: Strings not allowed in JSX files: "For billing questions or subscription issues:"  react/jsx-no-literals
+31:12  Warning: Strings not allowed in JSX files: "???? info@mccaigs.ai"  react/jsx-no-literals
+32:12  Warning: Strings not allowed in JSX files: "Payments are processed securely by Stripe Europe."  react/jsx-no-literals
+34:13  Warning: Strings not allowed in JSX files: "Company Information"  react/jsx-no-literals
+36:23  Warning: Strings not allowed in JSX files: "McCaigs Group Ltd"  react/jsx-no-literals
+37:15  Warning: Strings not allowed in JSX files: "93 George Street"  react/jsx-no-literals
+38:15  Warning: Strings not allowed in JSX files: "Edinburgh"  react/jsx-no-literals
+39:15  Warning: Strings not allowed in JSX files: "EH2 3ES"  react/jsx-no-literals
+40:15  Warning: Strings not allowed in JSX files: "United Kingdom"  react/jsx-no-literals
+43:13  Warning: Strings not allowed in JSX files: "Legal Documents"  react/jsx-no-literals
+45:81  Warning: Strings not allowed in JSX files: "Privacy Policy"  react/jsx-no-literals
+46:79  Warning: Strings not allowed in JSX files: "Terms of Service"  react/jsx-no-literals
+47:81  Warning: Strings not allowed in JSX files: "Cookie Policy"  react/jsx-no-literals
+52:21  Warning: Strings not allowed in JSX files: "Note:"  react/jsx-no-literals
+52:35  Warning: Strings not allowed in JSX files: "For urgent security issues, please email info@mccaigs.ai"  react/jsx-no-literals
+
+./app/(locale)/(public)/cookies/page.tsx
+12:13  Warning: Strings not allowed in JSX files: "???? COOKIE POLICY"  react/jsx-no-literals
+13:20  Warning: Strings not allowed in JSX files: "Last updated: 7 January 2026"  react/jsx-no-literals
+15:13  Warning: Strings not allowed in JSX files: "1. What Are Cookies?"  react/jsx-no-literals
+16:12  Warning: Strings not allowed in JSX files: "Cookies are small text files stored on your device when you use our website."  react/jsx-no-literals
+18:13  Warning: Strings not allowed in JSX files: "2. Cookies We Use"  react/jsx-no-literals
+19:13  Warning: Strings not allowed in JSX files: "Essential Cookies"  react/jsx-no-literals
+20:12  Warning: Strings not allowed in JSX files: "Required for:"  react/jsx-no-literals
+22:15  Warning: Strings not allowed in JSX files: "Authentication"  react/jsx-no-literals
+23:15  Warning: Strings not allowed in JSX files: "Security"  react/jsx-no-literals
+24:15  Warning: Strings not allowed in JSX files: "Core functionality"  react/jsx-no-literals
+26:12  Warning: Strings not allowed in JSX files: "These cannot be disabled."  react/jsx-no-literals
+28:13  Warning: Strings not allowed in JSX files: "Analytics & Performance Cookies"  react/jsx-no-literals
+29:12  Warning: Strings not allowed in JSX files: "Used to:"  react/jsx-no-literals
+31:15  Warning: Strings not allowed in JSX files: "Measure usage"  react/jsx-no-literals
+32:15  Warning: Strings not allowed in JSX files: "Improve reliability and performance"  react/jsx-no-literals
+34:12  Warning: Strings not allowed in JSX files: "These require your consent."  react/jsx-no-literals
+36:13  Warning: Strings not allowed in JSX files: "3. Managing Cookies"  react/jsx-no-literals
+37:12  Warning: Strings not allowed in JSX files: "You can:"  react/jsx-no-literals
+39:15  Warning: Strings not allowed in JSX files: "Accept or reject non-essential cookies"  react/jsx-no-literals
+40:15  Warning: Strings not allowed in JSX files: "Change preferences at any time via your browser or cookie banner"  react/jsx-no-literals
+43:13  Warning: Strings not allowed in JSX files: "4. Third-Party Cookies"  react/jsx-no-literals
+44:12  Warning: Strings not allowed in JSX files: "Some cookies may be set by trusted third-party services such as analytics or payment providers."  
+react/jsx-no-literals
+46:13  Warning: Strings not allowed in JSX files: "5. Contact"  react/jsx-no-literals
+47:12  Warning: Strings not allowed in JSX files: "Questions about cookies?"  react/jsx-no-literals
+48:12  Warning: Strings not allowed in JSX files: "???? info@mccaigs.ai"  react/jsx-no-literals
+
+./app/(locale)/(public)/layout.tsx
+34:64  Warning: Strings not allowed in JSX files: "StudentlyAI"  react/jsx-no-literals
+
+./app/(locale)/(public)/payment/success/page.tsx
+6:63  Warning: Strings not allowed in JSX files: "Payment Successful!"  react/jsx-no-literals
+7:55  Warning: Strings not allowed in JSX files: "Thank you for your subscription. Your account has been upgraded."  react/jsx-no-literals
+13:14  Warning: Strings not allowed in JSX files: "Go to Dashboard"  react/jsx-no-literals
+
+./app/(locale)/(public)/pricing/page.tsx
+113:58  Warning: Strings not allowed in JSX files: "Currency:"  react/jsx-no-literals
+145:136  Warning: Strings not allowed in JSX files: "Fair Use Unlimited"  react/jsx-no-literals
+
+./app/(locale)/(public)/privacy/page.tsx
+12:13  Warning: Strings not allowed in JSX files: "???? PRIVACY POLICY (GDPR Articles 13 & 14)"  react/jsx-no-literals
+13:20  Warning: Strings not allowed in JSX files: "Last updated: 7 January 2026"  react/jsx-no-literals
+15:13  Warning: Strings not allowed in JSX files: "1. Data Controller"  react/jsx-no-literals
+17:23  Warning: Strings not allowed in JSX files: "McCaigs Group Ltd"  react/jsx-no-literals
+18:15  Warning: Strings not allowed in JSX files: "93 George Street"  react/jsx-no-literals
+19:15  Warning: Strings not allowed in JSX files: "Edinburgh"  react/jsx-no-literals
+20:15  Warning: Strings not allowed in JSX files: "EH2 3ES"  react/jsx-no-literals
+21:15  Warning: Strings not allowed in JSX files: "United Kingdom"  react/jsx-no-literals
+22:15  Warning: Strings not allowed in JSX files: "???? info@mccaigs.ai"  react/jsx-no-literals
+24:12  Warning: Strings not allowed in JSX files: "We are the data controller for personal data processed via StudentlyAI."  react/jsx-no-literals
+26:13  Warning: Strings not allowed in JSX files: "2. Personal Data We Collect"  react/jsx-no-literals
+27:13  Warning: Strings not allowed in JSX files: "Data You Provide"  react/jsx-no-literals
+29:15  Warning: Strings not allowed in JSX files: "Name and email address"  react/jsx-no-literals
+30:15  Warning: Strings not allowed in JSX files: "Account credentials"  react/jsx-no-literals
+31:15  Warning: Strings not allowed in JSX files: "Subscription and billing details (processed by Stripe)"  react/jsx-no-literals
+32:15  Warning: Strings not allowed in JSX files: "Content you submit (chats, notes, files)"  react/jsx-no-literals
+35:13  Warning: Strings not allowed in JSX files: "Automatically Collected Data"  react/jsx-no-literals
+37:15  Warning: Strings not allowed in JSX files: "IP address"  react/jsx-no-literals
+38:15  Warning: Strings not allowed in JSX files: "Device and browser information"  react/jsx-no-literals
+39:15  Warning: Strings not allowed in JSX files: "Usage and interaction logs"  react/jsx-no-literals
+40:15  Warning: Strings not allowed in JSX files: "Request identifiers and error logs"  react/jsx-no-literals
+43:13  Warning: Strings not allowed in JSX files: "3. Legal Basis for Processing"  react/jsx-no-literals
+44:12  Warning: Strings not allowed in JSX files: "We process personal data under:"  react/jsx-no-literals
+46:23  Warning: Strings not allowed in JSX files: "Contract"  react/jsx-no-literals
+46:40  Warning: Strings not allowed in JSX files: "??? to provide the Service"  react/jsx-no-literals
+47:23  Warning: Strings not allowed in JSX files: "Legitimate interests"  react/jsx-no-literals
+47:52  Warning: Strings not allowed in JSX files: "??? platform security, improvement"  react/jsx-no-literals
+48:23  Warning: Strings not allowed in JSX files: "Legal obligation"  react/jsx-no-literals
+48:48  Warning: Strings not allowed in JSX files: "??? accounting and compliance"  react/jsx-no-literals
+49:23  Warning: Strings not allowed in JSX files: "Consent"  react/jsx-no-literals
+49:39  Warning: Strings not allowed in JSX files: "??? cookies and optional communications"  react/jsx-no-literals
+52:13  Warning: Strings not allowed in JSX files: "4. How We Use Your Data"  react/jsx-no-literals
+53:12  Warning: Strings not allowed in JSX files: "Your data is used to:"  react/jsx-no-literals
+55:15  Warning: Strings not allowed in JSX files: "Provide and operate the Service"  react/jsx-no-literals
+56:15  Warning: Strings not allowed in JSX files: "Process payments and subscriptions"  react/jsx-no-literals
+57:15  Warning: Strings not allowed in JSX files: "Enforce plan limits and prevent abuse"  react/jsx-no-literals
+58:15  Warning: Strings not allowed in JSX files: "Improve system performance and reliability"  react/jsx-no-literals
+59:15  Warning: Strings not allowed in JSX files: "Meet legal and regulatory obligations"  react/jsx-no-literals
+62:13  Warning: Strings not allowed in JSX files: "5. AI Processing"  react/jsx-no-literals
+63:12  Warning: Strings not allowed in JSX files: "Content you submit may be processed by third-party AI providers solely to deliver the Service. We do not 
+sell your data or use it for advertising."  react/jsx-no-literals
+65:13  Warning: Strings not allowed in JSX files: "6. Data Sharing"  react/jsx-no-literals
+66:12  Warning: Strings not allowed in JSX files: "We may share data with:"  react/jsx-no-literals
+68:15  Warning: Strings not allowed in JSX files: "Stripe Europe (payments)"  react/jsx-no-literals
+69:15  Warning: Strings not allowed in JSX files: "Cloud infrastructure and AI providers (service delivery)"  react/jsx-no-literals
+70:15  Warning: Strings not allowed in JSX files: "Legal authorities where required by law"  react/jsx-no-literals
+72:12  Warning: Strings not allowed in JSX files: "All processors are subject to appropriate safeguards."  react/jsx-no-literals
+74:13  Warning: Strings not allowed in JSX files: "7. Data Retention"  react/jsx-no-literals
+75:12  Warning: Strings not allowed in JSX files: "We retain data only as long as necessary:"  react/jsx-no-literals
+77:15  Warning: Strings not allowed in JSX files: "Account data: until deletion"  react/jsx-no-literals
+78:15  Warning: Strings not allowed in JSX files: "Billing records: as required by law"  react/jsx-no-literals
+79:15  Warning: Strings not allowed in JSX files: "Logs and metrics: limited retention for security and reliability"  react/jsx-no-literals
+82:13  Warning: Strings not allowed in JSX files: "8. Your GDPR Rights"  react/jsx-no-literals
+83:12  Warning: Strings not allowed in JSX files: "You have the right to:"  react/jsx-no-literals
+85:23  Warning: Strings not allowed in JSX files: "Access"  react/jsx-no-literals
+85:38  Warning: Strings not allowed in JSX files: "your data"  react/jsx-no-literals
+86:23  Warning: Strings not allowed in JSX files: "Correct"  react/jsx-no-literals
+86:39  Warning: Strings not allowed in JSX files: "inaccurate data"  react/jsx-no-literals
+87:23  Warning: Strings not allowed in JSX files: "Request deletion"  react/jsx-no-literals
+87:48  Warning: Strings not allowed in JSX files: "("right to be forgotten")"  react/jsx-no-literals
+87:50  Error: `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`.  react/no-unescaped-entities
+87:72  Error: `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`.  react/no-unescaped-entities
+88:23  Warning: Strings not allowed in JSX files: "Export"  react/jsx-no-literals
+88:38  Warning: Strings not allowed in JSX files: "your data"  react/jsx-no-literals
+89:23  Warning: Strings not allowed in JSX files: "Object to"  react/jsx-no-literals
+89:41  Warning: Strings not allowed in JSX files: "or restrict processing"  react/jsx-no-literals
+91:12  Warning: Strings not allowed in JSX files: "Requests can be made via your account or by emailing info@mccaigs.ai"  react/jsx-no-literals
+93:13  Warning: Strings not allowed in JSX files: "9. Security"  react/jsx-no-literals
+94:12  Warning: Strings not allowed in JSX files: "We use:"  react/jsx-no-literals
+96:15  Warning: Strings not allowed in JSX files: "Encryption at rest and in transit"  react/jsx-no-literals
+97:15  Warning: Strings not allowed in JSX files: "Access controls"  react/jsx-no-literals
+98:15  Warning: Strings not allowed in JSX files: "Audit logging"  react/jsx-no-literals
+99:15  Warning: Strings not allowed in JSX files: "Incident response procedures"  react/jsx-no-literals
+101:12  Warning: Strings not allowed in JSX files: "No system is 100% secure, but we take appropriate technical and organisational measures."  
+react/jsx-no-literals
+103:13  Warning: Strings not allowed in JSX files: "10. International Transfers"  react/jsx-no-literals
+104:12  Warning: Strings not allowed in JSX files: "Where data is processed outside the UK/EU, appropriate safeguards are in place."  react/jsx-no-literals
+106:13  Warning: Strings not allowed in JSX files: "11. Governing Law"  react/jsx-no-literals
+107:12  Warning: Strings not allowed in JSX files: "This Privacy Policy is governed by Scots Law."  react/jsx-no-literals
+
+./app/(locale)/(public)/terms/page.tsx
+12:13  Warning: Strings not allowed in JSX files: "TERMS OF SERVICE"  react/jsx-no-literals
+13:20  Warning: Strings not allowed in JSX files: "Last updated: 7 January 2026"  react/jsx-no-literals
+15:13  Warning: Strings not allowed in JSX files: "1. About Us"  react/jsx-no-literals
+16:12  Warning: Strings not allowed in JSX files: "StudentlyAI is operated by:"  react/jsx-no-literals
+18:23  Warning: Strings not allowed in JSX files: "McCaigs Group Ltd"  react/jsx-no-literals
+19:15  Warning: Strings not allowed in JSX files: "93 George Street"  react/jsx-no-literals
+20:15  Warning: Strings not allowed in JSX files: "Edinburgh"  react/jsx-no-literals
+21:15  Warning: Strings not allowed in JSX files: "EH2 3ES"  react/jsx-no-literals
+22:15  Warning: Strings not allowed in JSX files: "United Kingdom"  react/jsx-no-literals
+23:15  Warning: Strings not allowed in JSX files: "???? info@mccaigs.ai"  react/jsx-no-literals
+25:12  Warning: Strings not allowed in JSX files: "These Terms of Service ("Terms") govern your use of the StudentlyAI platform ("the Service")."  
+react/jsx-no-literals
+25:36  Error: `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`.  react/no-unescaped-entities
+25:42  Error: `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`.  react/no-unescaped-entities
+25:90  Error: `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`.  react/no-unescaped-entities
+25:102  Error: `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`.  react/no-unescaped-entities
+27:13  Warning: Strings not allowed in JSX files: "2. Acceptance of Terms"  react/jsx-no-literals
+28:12  Warning: Strings not allowed in JSX files: "By creating an account or using the Service, you agree to be bound by these Terms. If you do not agree, you 
+must not use the Service."  react/jsx-no-literals
+30:13  Warning: Strings not allowed in JSX files: "3. The Service"  react/jsx-no-literals
+31:12  Warning: Strings not allowed in JSX files: "StudentlyAI provides AI-powered tools for learning, research, writing, and productivity. AI responses are 
+generated automatically and may be inaccurate or incomplete."  react/jsx-no-literals
+32:12  Warning: Strings not allowed in JSX files: "You acknowledge that:"  react/jsx-no-literals
+34:15  Warning: Strings not allowed in JSX files: "AI outputs are not guaranteed to be correct"  react/jsx-no-literals
+35:15  Warning: Strings not allowed in JSX files: "The Service does not replace professional advice"  react/jsx-no-literals
+36:15  Warning: Strings not allowed in JSX files: "You are responsible for verifying outputs before relying on them"  react/jsx-no-literals
+39:13  Warning: Strings not allowed in JSX files: "4. Accounts & Eligibility"  react/jsx-no-literals
+40:12  Warning: Strings not allowed in JSX files: "You must:"  react/jsx-no-literals
+42:15  Warning: Strings not allowed in JSX files: "Be at least 16 years old"  react/jsx-no-literals
+43:15  Warning: Strings not allowed in JSX files: "Provide accurate registration information"  react/jsx-no-literals
+44:15  Warning: Strings not allowed in JSX files: "Keep your login credentials secure"  react/jsx-no-literals
+46:12  Warning: Strings not allowed in JSX files: "You are responsible for all activity under your account."  react/jsx-no-literals
+48:13  Warning: Strings not allowed in JSX files: "5. Subscriptions & Payments"  react/jsx-no-literals
+49:13  Warning: Strings not allowed in JSX files: "Subscription Model"  react/jsx-no-literals
+51:15  Warning: Strings not allowed in JSX files: "Subscriptions are month-to-month"  react/jsx-no-literals
+52:15  Warning: Strings not allowed in JSX files: "No long-term commitment"  react/jsx-no-literals
+53:15  Warning: Strings not allowed in JSX files: "You may cancel at any time"  react/jsx-no-literals
+56:13  Warning: Strings not allowed in JSX files: "Payments"  react/jsx-no-literals
+58:15  Warning: Strings not allowed in JSX files: "Payments are processed by Stripe Europe on behalf of McCaigs Group Ltd"  react/jsx-no-literals
+59:15  Warning: Strings not allowed in JSX files: "Pricing and billing cycles are displayed at checkout"  react/jsx-no-literals
+60:15  Warning: Strings not allowed in JSX files: "VAT is applied where legally required"  react/jsx-no-literals
+63:13  Warning: Strings not allowed in JSX files: "Cancellation"  react/jsx-no-literals
+65:15  Warning: Strings not allowed in JSX files: "Cancelling stops future billing"  react/jsx-no-literals
+66:15  Warning: Strings not allowed in JSX files: "Access remains until the end of the current billing period"  react/jsx-no-literals
+67:15  Warning: Strings not allowed in JSX files: "No refunds for partially used months unless required by law"  react/jsx-no-literals
+70:13  Warning: Strings not allowed in JSX files: "6. Acceptable Use"  react/jsx-no-literals
+71:12  Warning: Strings not allowed in JSX files: "You must not:"  react/jsx-no-literals
+73:15  Warning: Strings not allowed in JSX files: "Use the Service for unlawful purposes"  react/jsx-no-literals
+74:15  Warning: Strings not allowed in JSX files: "Attempt to bypass usage limits or safeguards"  react/jsx-no-literals
+75:15  Warning: Strings not allowed in JSX files: "Reverse-engineer or abuse AI systems"  react/jsx-no-literals
+76:15  Warning: Strings not allowed in JSX files: "Upload content that is illegal, harmful, or infringing"  react/jsx-no-literals
+78:12  Warning: Strings not allowed in JSX files: "We reserve the right to suspend or terminate accounts for misuse."  react/jsx-no-literals
+80:13  Warning: Strings not allowed in JSX files: "7. Intellectual Property"  react/jsx-no-literals
+81:12  Warning: Strings not allowed in JSX files: "The StudentlyAI platform, branding, and software are owned by McCaigs Group Ltd"  react/jsx-no-literals
+82:12  Warning: Strings not allowed in JSX files: "AI-generated content may be used by you, but:"  react/jsx-no-literals
+84:15  Warning: Strings not allowed in JSX files: "We do not guarantee exclusivity"  react/jsx-no-literals
+85:15  Warning: Strings not allowed in JSX files: "Similar outputs may be generated for other users"  react/jsx-no-literals
+88:13  Warning: Strings not allowed in JSX files: "8. Availability & Changes"  react/jsx-no-literals
+89:12  Warning: Strings not allowed in JSX files: "We may:"  react/jsx-no-literals
+91:15  Warning: Strings not allowed in JSX files: "Modify or discontinue features"  react/jsx-no-literals
+92:15  Warning: Strings not allowed in JSX files: "Update pricing with reasonable notice"  react/jsx-no-literals
+93:15  Warning: Strings not allowed in JSX files: "Temporarily suspend access for maintenance or security"  react/jsx-no-literals
+96:13  Warning: Strings not allowed in JSX files: "9. Limitation of Liability"  react/jsx-no-literals
+97:12  Warning: Strings not allowed in JSX files: "To the maximum extent permitted by law:"  react/jsx-no-literals
+99:15  Warning: Strings not allowed in JSX files: "The Service is provided "as is""  react/jsx-no-literals
+99:39  Error: `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`.  react/no-unescaped-entities
+99:45  Error: `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`.  react/no-unescaped-entities
+100:15  Warning: Strings not allowed in JSX files: "McCaigs Group Ltd is not liable for indirect or consequential losses"  react/jsx-no-literals
+101:15  Warning: Strings not allowed in JSX files: "Total liability is limited to the amount paid by you in the previous 12 months"  react/jsx-no-literals
+102:15  Warning: Strings not allowed in JSX files: "Nothing limits liability for death, personal injury, or fraud"  react/jsx-no-literals
+105:13  Warning: Strings not allowed in JSX files: "10. Governing Law"  react/jsx-no-literals
+106:12  Warning: Strings not allowed in JSX files: "These Terms are governed by Scots Law. The courts of Scotland have exclusive jurisdiction."  
+react/jsx-no-literals
+108:13  Warning: Strings not allowed in JSX files: "11. Contact"  react/jsx-no-literals
+109:12  Warning: Strings not allowed in JSX files: "For questions about these Terms:"  react/jsx-no-literals
+110:12  Warning: Strings not allowed in JSX files: "???? info@mccaigs.ai"  react/jsx-no-literals
+
+./app/(locale)/layout.tsx
+27:20  Error: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+./app/admin/blog/components/blog-editor.tsx
+10:12  Error: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+./app/admin/components/admin-sidebar.tsx
+183:48  Error: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+./app/admin/debug-db/page.tsx
+18:39  Error: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+./app/admin/layout.tsx
+13:28  Error: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+./app/admin/models/page.tsx
+77:52  Error: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+./app/admin/providers/[id]/provider-form.tsx
+193:8  Warning: React Hook useEffect has missing dependencies: 'fetchBalance' and 'fetchModels'. Either include them or remove the dependency array.  
+react-hooks/exhaustive-deps
+
+./app/admin/users/change-plan-modal.tsx
+52:8  Warning: React Hook useEffect has a missing dependency: 'fetchPlans'. Either include it or remove the dependency array.  react-hooks/exhaustive-deps
+
+./app/auth/actions.ts
+109:23  Error: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+157:23  Error: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+./app/error.tsx
+36:64  Warning: Strings not allowed in JSX files: "StudentlyAI"  react/jsx-no-literals
+57:77  Warning: Strings not allowed in JSX files: "Oops! Something went wrong"  react/jsx-no-literals
+62:60  Warning: Strings not allowed in JSX files: "We encountered an unexpected error while processing your request. 
+          Don&apos;t worry, our team has been notified and we&apos;re looking into it."  react/jsx-no-literals
+70:58  Warning: Strings not allowed in JSX files: "Error Reference:"  react/jsx-no-literals
+94:19  Warning: Strings not allowed in JSX files: "Try Again"  react/jsx-no-literals
+113:19  Warning: Strings not allowed in JSX files: "Go to Dashboard"  react/jsx-no-literals
+119:63  Warning: Strings not allowed in JSX files: "If this problem persists, please contact support with the error reference above."  react/jsx-no-literals
+
+./app/global-error.tsx
+51:16  Warning: Strings not allowed in JSX files: "??????"  react/jsx-no-literals
+58:16  Warning: Strings not allowed in JSX files: "Something went wrong"  react/jsx-no-literals
+65:16  Warning: Strings not allowed in JSX files: "We encountered a critical error. Our team has been notified and we&apos;re working to fix it."  
+react/jsx-no-literals
+79:20  Warning: Strings not allowed in JSX files: "Error Reference:"  react/jsx-no-literals
+103:16  Warning: Strings not allowed in JSX files: "Try Again"  react/jsx-no-literals
+107:15  Error: Do not use an `<a>` element to navigate to `/`. Use `<Link />` from `next/link` instead. See: 
+https://nextjs.org/docs/messages/no-html-link-for-pages  @next/next/no-html-link-for-pages
+119:16  Warning: Strings not allowed in JSX files: "Go Home"  react/jsx-no-literals
+
+./app/layout.tsx
+18:20  Error: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+./app/not-found.tsx
+28:74  Warning: Strings not allowed in JSX files: "StudentlyAI"  react/jsx-no-literals
+33:88  Warning: Strings not allowed in JSX files: "4"  react/jsx-no-literals
+34:90  Warning: Strings not allowed in JSX files: "0"  react/jsx-no-literals
+35:90  Warning: Strings not allowed in JSX files: "4"  react/jsx-no-literals
+39:85  Warning: Strings not allowed in JSX files: "Oops! This page went to study and never came back."  react/jsx-no-literals
+44:68  Warning: Strings not allowed in JSX files: "Looks like the page you&apos;re looking for has gone missing. Maybe it&apos;s cramming for exams?
+                    Let&apos;s get you back on track."  react/jsx-no-literals
+58:35  Warning: Strings not allowed in JSX files: "Open Dashboard"  react/jsx-no-literals
+75:71  Warning: Strings not allowed in JSX files: "Error 404 ??? Page not found ??? But hey, at least your WiFi is working! ????"  react/jsx-no-literals
+
+./components/admin/OpenRouterBalanceCard.tsx
+153:69  Warning: Strings not allowed in JSX files: "Failed to load balance"  react/jsx-no-literals
+163:50  Warning: Strings not allowed in JSX files: "Retry"  react/jsx-no-literals
+277:59  Warning: Strings not allowed in JSX files: "OpenRouter Balance"  react/jsx-no-literals
+319:70  Warning: Strings not allowed in JSX files: "Remaining (USD)"  react/jsx-no-literals
+335:69  Warning: Strings not allowed in JSX files: "Usage"  react/jsx-no-literals
+337:61  Warning: Strings not allowed in JSX files: "%"  react/jsx-no-literals
+358:74  Warning: Strings not allowed in JSX files: "Total Balance (USD)"  react/jsx-no-literals
+366:74  Warning: Strings not allowed in JSX files: "Used (USD)"  react/jsx-no-literals
+377:70  Warning: Strings not allowed in JSX files: "Updated"  react/jsx-no-literals
+386:65  Warning: Strings not allowed in JSX files: "Add Credits"  react/jsx-no-literals
+
+./components/agents/agent-card.tsx
+4:60  Error: 'Users' is defined but never used.  @typescript-eslint/no-unused-vars
+57:77  Warning: Strings not allowed in JSX files: "Official"  react/jsx-no-literals
+97:71  Warning: Strings not allowed in JSX files: "Clone"  react/jsx-no-literals
+110:73  Warning: Strings not allowed in JSX files: "Edit"  react/jsx-no-literals
+123:51  Warning: Strings not allowed in JSX files: "Delete"  react/jsx-no-literals
+142:17  Warning: Strings not allowed in JSX files: "???"  react/jsx-no-literals
+149:43  Warning: Strings not allowed in JSX files: "Open"  react/jsx-no-literals
+156:120  Warning: Strings not allowed in JSX files: "Draft"  react/jsx-no-literals
+
+./components/agents/agent-filters.tsx
+59:10  Warning: Strings not allowed in JSX files: "All"  react/jsx-no-literals
+
+./components/agents/agent-grid.tsx
+50:68  Warning: Strings not allowed in JSX files: "No agents yet"  react/jsx-no-literals
+51:68  Warning: Strings not allowed in JSX files: "Agents are specialized AI copilots for different academic tasks. Create your first agent
+          or explore our pre-built collection to get started."  react/jsx-no-literals
+60:41  Warning: Strings not allowed in JSX files: "Create Agent"  react/jsx-no-literals
+
+./components/agents/agent-mention-menu.tsx
+107:19  Warning: Strings not allowed in JSX files: "Mention an agent"  react/jsx-no-literals
+117:77  Warning: Strings not allowed in JSX files: "No agents found"  react/jsx-no-literals
+157:59  Warning: Strings not allowed in JSX files: "??????"  react/jsx-no-literals
+157:67  Warning: Strings not allowed in JSX files: "to navigate"  react/jsx-no-literals
+158:34  Warning: Strings not allowed in JSX files: "???"  react/jsx-no-literals
+159:59  Warning: Strings not allowed in JSX files: "Enter"  react/jsx-no-literals
+159:70  Warning: Strings not allowed in JSX files: "to select"  react/jsx-no-literals
+
+./components/agents/agent-store.tsx
+6:23  Error: 'TrendingUp' is defined but never used.  @typescript-eslint/no-unused-vars
+8:10  Error: 'cn' is defined but never used.  @typescript-eslint/no-unused-vars
+42:49  Error: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+52:44  Error: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+80:64  Warning: Strings not allowed in JSX files: "Agent Store"  react/jsx-no-literals
+81:50  Warning: Strings not allowed in JSX files: "Discover official AI agents built for academic workflows"  react/jsx-no-literals
+93:67  Warning: Strings not allowed in JSX files: "Featured Agents"  react/jsx-no-literals
+122:64  Warning: Strings not allowed in JSX files: "Featured"  react/jsx-no-literals
+136:27  Warning: Strings not allowed in JSX files: "???"  react/jsx-no-literals
+137:62  Warning: Strings not allowed in JSX files: "tone"  react/jsx-no-literals
+146:22  Warning: Strings not allowed in JSX files: "Try Now"  react/jsx-no-literals
+192:20  Warning: Strings not allowed in JSX files: "Open"  react/jsx-no-literals
+206:70  Warning: Strings not allowed in JSX files: "No agents available"  react/jsx-no-literals
+207:61  Warning: Strings not allowed in JSX files: "Check back soon for new official agents!"  react/jsx-no-literals
+
+./components/agents/agent-workspace.tsx
+39:41  Error: 'userId' is defined but never used.  @typescript-eslint/no-unused-vars
+261:61  Warning: Strings not allowed in JSX files: "You"  react/jsx-no-literals
+321:63  Warning: Strings not allowed in JSX files: "Agent Info"  react/jsx-no-literals
+334:96  Warning: Strings not allowed in JSX files: "Description"  react/jsx-no-literals
+341:94  Warning: Strings not allowed in JSX files: "Category"  react/jsx-no-literals
+353:96  Warning: Strings not allowed in JSX files: "Tone"  react/jsx-no-literals
+357:96  Warning: Strings not allowed in JSX files: "Level"  react/jsx-no-literals
+364:94  Warning: Strings not allowed in JSX files: "Available Tools"  react/jsx-no-literals
+380:96  Warning: Strings not allowed in JSX files: "Tags"  react/jsx-no-literals
+397:148  Warning: Strings not allowed in JSX files: "??? Official Agent"  react/jsx-no-literals
+402:144  Warning: Strings not allowed in JSX files: "???? Your Agent"  react/jsx-no-literals
+
+./components/agents/agents-dashboard.tsx
+6:22  Error: 'AgentCategory' is defined but never used.  @typescript-eslint/no-unused-vars
+51:44  Error: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+139:70  Warning: Strings not allowed in JSX files: "Agents"  react/jsx-no-literals
+169:48  Warning: Strings not allowed in JSX files: "Create Agent"  react/jsx-no-literals
+170:41  Warning: Strings not allowed in JSX files: "Create"  react/jsx-no-literals
+
+./components/agents/agents-spotlight.tsx
+27:78  Warning: Strings not allowed in JSX files: "Agents Store"  react/jsx-no-literals
+28:64  Warning: Strings not allowed in JSX files: "Curated copilots"  react/jsx-no-literals
+30:89  Warning: Strings not allowed in JSX files: "Browse"  react/jsx-no-literals
+49:69  Warning: Strings not allowed in JSX files: "Add to workspace"  react/jsx-no-literals
+50:80  Warning: Strings not allowed in JSX files: "Preview"  react/jsx-no-literals
+
+./components/agents/create-agent-modal.tsx
+116:62  Warning: Strings not allowed in JSX files: "Build a specialized AI copilot for your workflow"  react/jsx-no-literals
+160:89  Warning: Strings not allowed in JSX files: "Agent Name"  react/jsx-no-literals
+161:71  Warning: Strings not allowed in JSX files: "*"  react/jsx-no-literals
+177:89  Warning: Strings not allowed in JSX files: "Icon"  react/jsx-no-literals
+197:89  Warning: Strings not allowed in JSX files: "Color"  react/jsx-no-literals
+217:87  Warning: Strings not allowed in JSX files: "Description"  react/jsx-no-literals
+229:87  Warning: Strings not allowed in JSX files: "Category"  react/jsx-no-literals
+257:87  Warning: Strings not allowed in JSX files: "System Prompt"  react/jsx-no-literals
+258:72  Warning: Strings not allowed in JSX files: "*"  react/jsx-no-literals
+260:71  Warning: Strings not allowed in JSX files: "Define how your agent should behave, its role, and guidelines."  react/jsx-no-literals
+275:87  Warning: Strings not allowed in JSX files: "Welcome Message"  react/jsx-no-literals
+287:87  Warning: Strings not allowed in JSX files: "Tone"  react/jsx-no-literals
+310:87  Warning: Strings not allowed in JSX files: "Academic Level"  react/jsx-no-literals
+335:64  Warning: Strings not allowed in JSX files: "Select which tools this agent can access during conversations."  react/jsx-no-literals
+382:16  Warning: Strings not allowed in JSX files: "Save as"  react/jsx-no-literals
+390:18  Warning: Strings not allowed in JSX files: "Cancel"  react/jsx-no-literals
+
+./components/chat/chat-interface.tsx
+108:59  Warning: Strings not allowed in JSX files: "You"  react/jsx-no-literals
+187:67  Warning: Strings not allowed in JSX files: "Press Enter to send"  react/jsx-no-literals
+192:73  Warning: Strings not allowed in JSX files: "StudentlyAI can make mistakes. Verify important information."  react/jsx-no-literals
+
+./components/chat/chat-message-content.tsx
+64:23  Warning: Strings not allowed in JSX files: "Copied"  react/jsx-no-literals
+69:23  Warning: Strings not allowed in JSX files: "Copy"  react/jsx-no-literals
+
+./components/chat/chat-message.tsx
+1:10  Error: 'cn' is defined but never used.  @typescript-eslint/no-unused-vars
+8:7  Error: 'roleStyles' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+
+./components/chat/chat-preview-list.tsx
+30:76  Warning: Strings not allowed in JSX files: "Recents"  react/jsx-no-literals
+31:64  Warning: Strings not allowed in JSX files: "Live sessions"  react/jsx-no-literals
+33:87  Warning: Strings not allowed in JSX files: "View all"  react/jsx-no-literals
+50:46  Warning: Strings not allowed in JSX files: "active"  react/jsx-no-literals
+
+./components/chat/deepsearch-panel.tsx
+13:12  Error: 'error' is defined but never used.  @typescript-eslint/no-unused-vars
+28:76  Warning: Strings not allowed in JSX files: "Sources"  react/jsx-no-literals
+29:64  Warning: Strings not allowed in JSX files: "DeepSearch citations"  react/jsx-no-literals
+44:55  Warning: Strings not allowed in JSX files: "% confidence"  react/jsx-no-literals
+62:16  Warning: Strings not allowed in JSX files: "View"  react/jsx-no-literals
+
+./components/chat/markdown-renderer.tsx
+34:48  Warning: Strings not allowed in JSX files: "Copied"  react/jsx-no-literals
+39:47  Warning: Strings not allowed in JSX files: "Copy"  react/jsx-no-literals
+
+./components/chat/model-selector.tsx
+76:25  Error: 'nextIndex' is never reassigned. Use 'const' instead.  prefer-const
+164:66  Warning: Strings not allowed in JSX files: "Auto"  react/jsx-no-literals
+165:93  Warning: Strings not allowed in JSX files: "Uses your plan's default model"  react/jsx-no-literals
+166:55  Error: `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`.  react/no-unescaped-entities
+199:125  Warning: Strings not allowed in JSX files: "Think"  react/jsx-no-literals
+204:127  Warning: Strings not allowed in JSX files: "Vision"  react/jsx-no-literals
+
+./components/chat/simple-chat-interface.tsx
+3:24  Error: 'Message' is defined but never used.  @typescript-eslint/no-unused-vars
+56:5  Error: 'educationalStage' is defined but never used.  @typescript-eslint/no-unused-vars
+57:5  Error: 'primarySubject' is defined but never used.  @typescript-eslint/no-unused-vars
+58:5  Error: 'challengingTopics' is defined but never used.  @typescript-eslint/no-unused-vars
+102:84  Error: 'error' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+130:73  Error: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+258:79  Warning: Strings not allowed in JSX files: ","  react/jsx-no-literals
+259:83  Warning: Strings not allowed in JSX files: "."  react/jsx-no-literals
+261:92  Warning: Strings not allowed in JSX files: "How can I help you today?"  react/jsx-no-literals
+291:85  Warning: Strings not allowed in JSX files: "YOU"  react/jsx-no-literals
+349:72  Warning: Strings not allowed in JSX files: "Upgrade Plan"  react/jsx-no-literals
+358:63  Warning: Strings not allowed in JSX files: "Dismiss"  react/jsx-no-literals
+358:77  Warning: Strings not allowed in JSX files: "??"  react/jsx-no-literals
+387:59  Error: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+400:76  Warning: Strings not allowed in JSX files: "DeepSearch"  react/jsx-no-literals
+408:76  Warning: Strings not allowed in JSX files: "Think"  react/jsx-no-literals
+416:76  Warning: Strings not allowed in JSX files: "Study"  react/jsx-no-literals
+456:96  Warning: Strings not allowed in JSX files: "By messaging StudentlyAI, you agree to our"  react/jsx-no-literals
+458:90  Warning: Strings not allowed in JSX files: "Terms"  react/jsx-no-literals
+458:99  Warning: Strings not allowed in JSX files: "and"  react/jsx-no-literals
+458:167  Warning: Strings not allowed in JSX files: "Privacy Policy"  react/jsx-no-literals
+458:185  Warning: Strings not allowed in JSX files: "."  react/jsx-no-literals
+
+./components/chat/streaming-cursor.tsx
+21:6  Warning: Strings not allowed in JSX files: "???"  react/jsx-no-literals
+
+./components/chat/thinking-indicator.tsx
+12:47  Warning: Strings not allowed in JSX files: "StudentlyAI is thinking"  react/jsx-no-literals
+
+./components/chat/thinking-panel.tsx
+11:15  Warning: Strings not allowed in JSX files: "R1 Thinking Process"  react/jsx-no-literals
+24:49  Warning: Strings not allowed in JSX files: "Gathering more context???"  react/jsx-no-literals
+
+./components/deepsearch/deepsearch-input.tsx
+100:55  Warning: Strings not allowed in JSX files: "Depth:"  react/jsx-no-literals
+157:55  Warning: Strings not allowed in JSX files: "Sources:"  react/jsx-no-literals
+209:59  Warning: Strings not allowed in JSX files: "Researching..."  react/jsx-no-literals
+214:45  Warning: Strings not allowed in JSX files: "Run DeepSearch"  react/jsx-no-literals
+221:64  Warning: Strings not allowed in JSX files: "Press"  react/jsx-no-literals
+222:108  Warning: Strings not allowed in JSX files: "???"  react/jsx-no-literals
+222:115  Warning: Strings not allowed in JSX files: "+"  react/jsx-no-literals
+222:211  Warning: Strings not allowed in JSX files: "Enter"  react/jsx-no-literals
+222:222  Warning: Strings not allowed in JSX files: "to search"  react/jsx-no-literals
+
+./components/deepsearch/deepsearch-progress.tsx
+117:56  Warning: Strings not allowed in JSX files: "DeepSearch is running a multi-step research pipeline. This may take 15-60 seconds depending on depth."  
+react/jsx-no-literals
+
+./components/deepsearch/deepsearch-results.tsx
+81:58  Warning: Strings not allowed in JSX files: "Research query"  react/jsx-no-literals
+91:46  Warning: Strings not allowed in JSX files: "sources used"  react/jsx-no-literals
+95:63  Warning: Strings not allowed in JSX files: "s"  react/jsx-no-literals
+101:73  Warning: Strings not allowed in JSX files: "confidence"  react/jsx-no-literals
+143:64  Warning: Strings not allowed in JSX files: "Key Findings"  react/jsx-no-literals
+158:93  Warning: Strings not allowed in JSX files: "Research Limitations"  react/jsx-no-literals
+163:37  Warning: Strings not allowed in JSX files: "???"  react/jsx-no-literals
+184:64  Warning: Strings not allowed in JSX files: "Detailed Analysis"  react/jsx-no-literals
+196:79  Warning: Strings not allowed in JSX files: "Research sub-queries explored:"  react/jsx-no-literals
+202:73  Warning: Strings not allowed in JSX files: "."  react/jsx-no-literals
+223:67  Warning: Strings not allowed in JSX files: "No citations available"  react/jsx-no-literals
+285:71  Warning: Strings not allowed in JSX files: "Open source"  react/jsx-no-literals
+294:83  Warning: Strings not allowed in JSX files: "Copied"  react/jsx-no-literals
+299:67  Warning: Strings not allowed in JSX files: "Copy citation"  react/jsx-no-literals
+
+./components/files/file-preview-modal.tsx
+66:62  Warning: Strings not allowed in JSX files: "File Preview"  react/jsx-no-literals
+102:58  Warning: Strings not allowed in JSX files: "Showing first 5,000 characters of extracted text"  react/jsx-no-literals
+
+./components/files/file-upload-zone.tsx
+55:11  Error: 'uploadId' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+115:6  Warning: React Hook useCallback has a missing dependency: 'uploadFile'. Either include it or remove the dependency array.  react-hooks/exhaustive-deps
+186:63  Warning: Strings not allowed in JSX files: "or click to browse ??? PDF, DOCX, TXT, MD ??? Max 20MB"  react/jsx-no-literals
+216:59  Warning: Strings not allowed in JSX files: "KB"  react/jsx-no-literals
+
+./components/files/files-list.tsx
+85:65  Warning: Strings not allowed in JSX files: "No files yet"  react/jsx-no-literals
+86:64  Warning: Strings not allowed in JSX files: "Upload documents to use as AI context"  react/jsx-no-literals
+122:157  Warning: Strings not allowed in JSX files: "Indexed"  react/jsx-no-literals
+129:23  Warning: Strings not allowed in JSX files: "???"  react/jsx-no-literals
+133:27  Warning: Strings not allowed in JSX files: "???"  react/jsx-no-literals
+153:65  Warning: Strings not allowed in JSX files: "+"  react/jsx-no-literals
+154:54  Warning: Strings not allowed in JSX files: "more"  react/jsx-no-literals
+196:59  Warning: Strings not allowed in JSX files: "Assign to project"  react/jsx-no-literals
+208:27  Warning: Strings not allowed in JSX files: "Delete file"  react/jsx-no-literals
+234:59  Warning: Strings not allowed in JSX files: "Assign to Project"  react/jsx-no-literals
+235:71  Warning: Strings not allowed in JSX files: "Select a project to add this file to"  react/jsx-no-literals
+260:57  Warning: Strings not allowed in JSX files: "Already added"  react/jsx-no-literals
+269:22  Warning: Strings not allowed in JSX files: "Close"  react/jsx-no-literals
+
+./components/files/files-workspace.tsx
+48:32  Error: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+129:56  Warning: Strings not allowed in JSX files: "Loading files..."  react/jsx-no-literals
+144:12  Warning: Strings not allowed in JSX files: "Dismiss"  react/jsx-no-literals
+158:52  Warning: Strings not allowed in JSX files: "Your Files"  react/jsx-no-literals
+
+./components/footer/app-footer.tsx
+19:56  Warning: Strings not allowed in JSX files: "???"  react/jsx-no-literals
+26:56  Warning: Strings not allowed in JSX files: "???"  react/jsx-no-literals
+33:56  Warning: Strings not allowed in JSX files: "???"  react/jsx-no-literals
+
+./components/groups/group-drawer.tsx
+13:74  Warning: Strings not allowed in JSX files: "Group Room"  react/jsx-no-literals
+14:64  Warning: Strings not allowed in JSX files: "Study Sprint ?? Media Theory"  react/jsx-no-literals
+16:113  Warning: Strings not allowed in JSX files: "Manage"  react/jsx-no-literals
+22:17  Warning: Strings not allowed in JSX files: "Voice Room"  react/jsx-no-literals
+23:60  Warning: Strings not allowed in JSX files: "Live"  react/jsx-no-literals
+26:102  Warning: Strings not allowed in JSX files: "Join Audio"  react/jsx-no-literals
+27:115  Warning: Strings not allowed in JSX files: "Record"  react/jsx-no-literals
+
+./components/header/app-header.tsx
+21:17  Warning: Strings not allowed in JSX files: "Pro Workspace"  react/jsx-no-literals
+
+./components/home/authenticated-hero.tsx
+39:10  Error: 'getGreeting' is defined but never used.  @typescript-eslint/no-unused-vars
+117:3  Error: 'learningGoals' is defined but never used.  @typescript-eslint/no-unused-vars
+192:57  Warning: Strings not allowed in JSX files: ","  react/jsx-no-literals
+193:61  Warning: Strings not allowed in JSX files: "."  react/jsx-no-literals
+220:52  Warning: Strings not allowed in JSX files: "DeepSearch"  react/jsx-no-literals
+221:45  Warning: Strings not allowed in JSX files: "Search"  react/jsx-no-literals
+229:52  Warning: Strings not allowed in JSX files: "Think"  react/jsx-no-literals
+237:52  Warning: Strings not allowed in JSX files: "Study"  react/jsx-no-literals
+242:63  Warning: Strings not allowed in JSX files: "Auto"  react/jsx-no-literals
+327:80  Warning: Strings not allowed in JSX files: "By messaging StudentlyAI, you agree to our"  react/jsx-no-literals
+329:72  Warning: Strings not allowed in JSX files: "Terms"  react/jsx-no-literals
+331:20  Warning: Strings not allowed in JSX files: "and"  react/jsx-no-literals
+333:74  Warning: Strings not allowed in JSX files: "Privacy Policy"  react/jsx-no-literals
+335:15  Warning: Strings not allowed in JSX files: "."  react/jsx-no-literals
+
+./components/home/hero.tsx
+78:17  Error: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+184:25  Error: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+206:22  Warning: Strings not allowed in JSX files: "."  react/jsx-no-literals
+296:63  Warning: Strings not allowed in JSX files: "Auto"  react/jsx-no-literals
+
+./components/locale/locale-switcher.tsx
+38:16  Error: 'error' is defined but never used.  @typescript-eslint/no-unused-vars
+
+./components/projects/new-project-modal.tsx
+106:49  Warning: Strings not allowed in JSX files: "Create New Project"  react/jsx-no-literals
+119:74  Warning: Strings not allowed in JSX files: "Quick Start"  react/jsx-no-literals
+137:52  Warning: Strings not allowed in JSX files: "Project Name"  react/jsx-no-literals
+138:63  Warning: Strings not allowed in JSX files: "*"  react/jsx-no-literals
+152:52  Warning: Strings not allowed in JSX files: "Icon"  react/jsx-no-literals
+174:52  Warning: Strings not allowed in JSX files: "Colour"  react/jsx-no-literals
+199:56  Warning: Strings not allowed in JSX files: "Memory Mode"  react/jsx-no-literals
+200:66  Warning: Strings not allowed in JSX files: "*"  react/jsx-no-literals
+202:69  Warning: Strings not allowed in JSX files: "This setting cannot be changed after creation."  react/jsx-no-literals
+219:57  Warning: Strings not allowed in JSX files: "Project-only"  react/jsx-no-literals
+220:64  Warning: Strings not allowed in JSX files: "AI memory is isolated to this project. Conversations here won't affect or recall memories from other 
+projects."  react/jsx-no-literals
+221:82  Error: `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`.  react/no-unescaped-entities
+236:57  Warning: Strings not allowed in JSX files: "Global"  react/jsx-no-literals
+237:64  Warning: Strings not allowed in JSX files: "AI can recall and learn from all your conversations across projects. Best for personal assistants."  
+react/jsx-no-literals
+258:14  Warning: Strings not allowed in JSX files: "Cancel"  react/jsx-no-literals
+
+./components/projects/project-files.tsx
+24:43  Error: 'projectName' is defined but never used.  @typescript-eslint/no-unused-vars
+73:14  Warning: Strings not allowed in JSX files: "Files in this project are used as AI context when chatting."  react/jsx-no-literals
+77:22  Warning: Strings not allowed in JSX files: "This project has global scope ??? files are available across all chats."  react/jsx-no-literals
+88:65  Warning: Strings not allowed in JSX files: "No files in this project"  react/jsx-no-literals
+89:64  Warning: Strings not allowed in JSX files: "Go to"  react/jsx-no-literals
+90:77  Warning: Strings not allowed in JSX files: "Files"  react/jsx-no-literals
+90:86  Warning: Strings not allowed in JSX files: "to upload and assign files"  react/jsx-no-literals
+118:161  Warning: Strings not allowed in JSX files: "Indexed"  react/jsx-no-literals
+124:44  Warning: Strings not allowed in JSX files: "??? Added"  react/jsx-no-literals
+150:43  Warning: Strings not allowed in JSX files: "Add files from Files workspace"  react/jsx-no-literals
+
+./components/projects/project-settings-modal.tsx
+3:20  Error: 'useEffect' is defined but never used.  @typescript-eslint/no-unused-vars
+5:35  Error: 'File' is defined but never used.  @typescript-eslint/no-unused-vars
+5:46  Error: 'XIcon' is defined but never used.  @typescript-eslint/no-unused-vars
+135:51  Warning: Strings not allowed in JSX files: "Project Settings"  react/jsx-no-literals
+149:52  Warning: Strings not allowed in JSX files: "Project Name"  react/jsx-no-literals
+162:54  Warning: Strings not allowed in JSX files: "Icon"  react/jsx-no-literals
+184:54  Warning: Strings not allowed in JSX files: "Colour"  react/jsx-no-literals
+209:54  Warning: Strings not allowed in JSX files: "Memory Mode"  react/jsx-no-literals
+210:63  Warning: Strings not allowed in JSX files: "(locked)"  react/jsx-no-literals
+226:52  Warning: Strings not allowed in JSX files: "Custom Instructions"  react/jsx-no-literals
+227:65  Warning: Strings not allowed in JSX files: "Tell the AI how to behave in this project. These instructions will be included in every conversation."  
+react/jsx-no-literals
+241:52  Warning: Strings not allowed in JSX files: "Knowledge Base"  react/jsx-no-literals
+242:65  Warning: Strings not allowed in JSX files: "Upload files for the AI to reference in this project."  react/jsx-no-literals
+247:65  Warning: Strings not allowed in JSX files: "Drag and drop files here, or click to browse"  react/jsx-no-literals
+250:65  Warning: Strings not allowed in JSX files: "Coming soon - PDF, DOCX, TXT supported"  react/jsx-no-literals
+267:62  Warning: Strings not allowed in JSX files: "Danger Zone"  react/jsx-no-literals
+268:67  Warning: Strings not allowed in JSX files: "Deleting this project will move all its chats to the General project. This action cannot be undone."  
+react/jsx-no-literals
+276:51  Warning: Strings not allowed in JSX files: "Delete Project"  react/jsx-no-literals
+291:22  Warning: Strings not allowed in JSX files: "Cancel"  react/jsx-no-literals
+306:12  Warning: Strings not allowed in JSX files: "Cancel"  react/jsx-no-literals
+
+./components/projects/project-view.tsx
+110:56  Warning: Strings not allowed in JSX files: "Loading project..."  react/jsx-no-literals
+146:47  Warning: Strings not allowed in JSX files: "chat"  react/jsx-no-literals
+178:42  Warning: Strings not allowed in JSX files: "New chat in"  react/jsx-no-literals
+179:60  Warning: Strings not allowed in JSX files: "Start a fresh conversation with project context"  react/jsx-no-literals
+188:103  Warning: Strings not allowed in JSX files: "Recent Chats"  react/jsx-no-literals
+241:48  Warning: Strings not allowed in JSX files: "No chats yet"  react/jsx-no-literals
+242:65  Warning: Strings not allowed in JSX files: "Start your first conversation in this project"  react/jsx-no-literals
+
+./components/shell/app-shell.tsx
+67:15  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` to automatically optimize images. 
+This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/sidebar/primary-sidebar.tsx
+286:23  Warning: Strings not allowed in JSX files: "My Agents"  react/jsx-no-literals
+392:29  Warning: Strings not allowed in JSX files: "New chat"  react/jsx-no-literals
+403:29  Warning: Strings not allowed in JSX files: "New project chat"  react/jsx-no-literals
+441:25  Warning: Strings not allowed in JSX files: "New chat"  react/jsx-no-literals
+468:86  Warning: Strings not allowed in JSX files: "Projects"  react/jsx-no-literals
+513:25  Warning: Strings not allowed in JSX files: "New project"  react/jsx-no-literals
+
+./components/sidebar/sidebar-logo.tsx
+91:67  Warning: Strings not allowed in JSX files: "StudentlyAI"  react/jsx-no-literals
+
+./components/slashmenu/slash-preview.tsx
+20:74  Warning: Strings not allowed in JSX files: "Slash menu"  react/jsx-no-literals
+21:62  Warning: Strings not allowed in JSX files: "Type ???/??? to command"  react/jsx-no-literals
+22:54  Warning: Strings not allowed in JSX files: "Categorised actions with keyboard hints for lightning-fast workflows."  react/jsx-no-literals
+28:17  Warning: Strings not allowed in JSX files: "Action"  react/jsx-no-literals
+29:17  Warning: Strings not allowed in JSX files: "Shortcut"  react/jsx-no-literals
+44:133  Warning: Strings not allowed in JSX files: "??? enter"  react/jsx-no-literals
+
+./components/workspaces/create-workspace-modal.tsx
+70:49  Warning: Strings not allowed in JSX files: "Create Workspace"  react/jsx-no-literals
+81:80  Warning: Strings not allowed in JSX files: "Name"  react/jsx-no-literals
+82:55  Warning: Strings not allowed in JSX files: "*"  react/jsx-no-literals
+97:87  Warning: Strings not allowed in JSX files: "Description"  react/jsx-no-literals
+98:67  Warning: Strings not allowed in JSX files: "(optional)"  react/jsx-no-literals
+111:65  Warning: Strings not allowed in JSX files: "Icon"  react/jsx-no-literals
+131:65  Warning: Strings not allowed in JSX files: "Color"  react/jsx-no-literals
+158:14  Warning: Strings not allowed in JSX files: "Cancel"  react/jsx-no-literals
+166:74  Warning: Strings not allowed in JSX files: "Create Workspace"  react/jsx-no-literals
+
+./components/workspaces/join-workspace-modal.tsx
+61:49  Warning: Strings not allowed in JSX files: "Join Workspace"  react/jsx-no-literals
+70:59  Warning: Strings not allowed in JSX files: "Enter the invite code shared by your teammate to join their workspace."  react/jsx-no-literals
+76:86  Warning: Strings not allowed in JSX files: "Invite Code"  react/jsx-no-literals
+102:14  Warning: Strings not allowed in JSX files: "Cancel"  react/jsx-no-literals
+110:74  Warning: Strings not allowed in JSX files: "Join Workspace"  react/jsx-no-literals
+
+./components/workspaces/workspace-card.tsx
+42:106  Warning: Strings not allowed in JSX files: "Shared"  react/jsx-no-literals
+
+./components/workspaces/workspace-list.tsx
+78:41  Warning: Strings not allowed in JSX files: "New Workspace"  react/jsx-no-literals
+84:12  Warning: Strings not allowed in JSX files: "Join with Code"  react/jsx-no-literals
+95:54  Warning: Strings not allowed in JSX files: "No workspaces yet"  react/jsx-no-literals
+96:84  Warning: Strings not allowed in JSX files: "Create a workspace for an assignment, project, or dissertation. Everything for that goal lives in one 
+place."  react/jsx-no-literals
+103:43  Warning: Strings not allowed in JSX files: "Create your first workspace"  react/jsx-no-literals
+
+info  - Need to disable some ESLint rules? Learn more here: https://nextjs.org/docs/app/api-reference/config/eslint#disabling-rules

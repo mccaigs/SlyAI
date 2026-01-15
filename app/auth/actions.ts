@@ -1,9 +1,11 @@
 "use server";
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 import { signIn } from "@/lib/auth";
 import { redirect } from "next/navigation";
+import { generateId } from "@/lib/id-utils";
 
 type ActionResult = { error?: string; success?: boolean };
 
@@ -86,6 +88,7 @@ export async function registerAction(
 
   const user = await prisma.user.create({
     data: {
+      id: generateId(),
       email,
       password: hashedPassword,
     },
@@ -93,7 +96,9 @@ export async function registerAction(
 
   await prisma.profile.create({
     data: {
+      id: generateId(),
       userId: user.id,
+      updatedAt: new Date(),
     },
   });
 

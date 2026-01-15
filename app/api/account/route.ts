@@ -26,7 +26,8 @@ import { generateId } from "@/lib/id-utils";
  * 
  * Cascade deletes are handled by Prisma schema relationships.
  */
-export async function DELETE(req: Request) {
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export async function DELETE(_req: Request) {
     const requestId = generateId();
     const logger = new Logger({
         requestId,

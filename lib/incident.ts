@@ -87,7 +87,7 @@ export async function logIncident(details: IncidentDetails, logger?: Logger): Pr
           severity: details.severity,
           providerId: details.providerId,
           ...details.metadata,
-        } as any,
+        } as never,
       },
     });
   } catch (error) {
@@ -360,12 +360,12 @@ export async function getRecentIncidents(
 
   return logs.map(log => ({
     id: log.id,
-    category: (log.metadata as any)?.category || "unknown",
-    severity: (log.metadata as any)?.severity || "unknown",
+    category: (log.metadata as Record<string, unknown>)?.category || "unknown",
+    severity: (log.metadata as Record<string, unknown>)?.severity || "unknown",
     message: log.errorMessage || "Unknown incident",
     timestamp: log.createdAt,
     userId: log.userId || undefined,
-    providerId: (log.metadata as any)?.providerId,
+    providerId: (log.metadata as Record<string, unknown>)?.providerId,
   }));
 }
 
@@ -392,7 +392,7 @@ export async function getIncidentStats(hoursBack: number = 24): Promise<{
   let critical = 0;
 
   for (const log of logs) {
-    const metadata = log.metadata as any;
+    const metadata = log.metadata as Record<string, unknown>;
     const category = metadata?.category || "unknown";
     const severity = metadata?.severity || "unknown";
 
@@ -406,8 +406,8 @@ export async function getIncidentStats(hoursBack: number = 24): Promise<{
 
   return {
     total: logs.length,
-    byCategory: byCategory as any,
-    bySeverity: bySeverity as any,
+    byCategory: byCategory as Record<IncidentCategory, number>,
+    bySeverity: bySeverity as Record<IncidentSeverity, number>,
     critical,
   };
 }

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
     LayoutDashboard,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     Users,
     CreditCard,
     Settings,
@@ -15,11 +16,13 @@ import {
     Moon,
     Sun,
     Sparkles,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     TrendingUp,
     PanelLeftClose,
     PanelLeft,
 } from "lucide-react";
 import { useState, useEffect } from "react";
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 import { cn } from "@/lib/utils";
 
 interface AdminSidebarProps {

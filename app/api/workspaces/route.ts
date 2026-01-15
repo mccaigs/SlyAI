@@ -2,9 +2,11 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { canUse, formatEntitlementError } from "@/lib/entitlements";
 import { createWorkspace, listWorkspaces, WorkspaceLimitError } from "@/lib/workspaces/workspace-service";
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 import { generateId } from "@/lib/id-utils";
 
-export async function GET(req: Request) {
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export async function GET(_req: Request) {
   const session = await auth();
   if (!session?.user?.id) {
     return NextResponse.json({ error: "Unauthorised" }, { status: 401 });

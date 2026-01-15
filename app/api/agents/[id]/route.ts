@@ -152,6 +152,7 @@ export async function PATCH(
 
     logger.info("Updating agent", { userId: user.id, agentId: id });
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const updateData: any = {};
     
     const allowedFields = [

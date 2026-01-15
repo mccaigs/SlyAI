@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { CheckCircle, Globe, GraduationCap, BookOpen, FileText, Sparkles } from "lucide-react";
+import { CheckCircle, Globe, GraduationCap, FileText, Sparkles } from "lucide-react";
 import type { OnboardingState } from "@/lib/onboarding/types";
 import { COUNTRIES, EDUCATION_LEVELS, REFERENCING_STYLES } from "@/lib/onboarding/types";
 

@@ -106,6 +106,7 @@ export async function GET(
 /**
  * Calculate estimated monthly cost based on token allocation and model pricing
  */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 function calculateEstimatedCost(plan: any) {
     const breakdown: {
         modelId: string;
@@ -115,6 +116,7 @@ function calculateEstimatedCost(plan: any) {
     }[] = [];
 
     let totalCost = 0;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const pl = plan.planLimits as any;
 
     const allocationMode = pl?.tokenAllocationMode || "total_pool";

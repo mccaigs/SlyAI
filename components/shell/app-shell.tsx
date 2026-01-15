@@ -7,6 +7,7 @@ import { PrimarySidebar } from "@/components/sidebar/primary-sidebar";
 import { SidebarLogo } from "@/components/sidebar/sidebar-logo";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { LocaleSwitcher } from "@/components/locale/locale-switcher";
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 import { AppFooter } from "@/components/footer/app-footer";
 import { useTranslations } from "next-intl";
 

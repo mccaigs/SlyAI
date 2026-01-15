@@ -53,6 +53,7 @@ async function logAuditAction(
 /**
  * OpenRouter Balance Response Type
  */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 interface OpenRouterCreditsResponse {
     data?: {
         total_credits?: number;

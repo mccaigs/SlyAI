@@ -8,10 +8,11 @@ import { auth } from "@/lib/auth";
 import { requestDataDeletion, getDeletionRequestStatus } from "@/lib/gdpr/data-deletion";
 import { createRequestLogger, logRequest, trackRequestTiming } from "@/lib/observability/logger";
 
-export async function POST(request: NextRequest) {
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export async function POST(_request: NextRequest) {
   const timer = trackRequestTiming();
   const logger = createRequestLogger({
-    endpoint: "/api/gdpr/delete",
+    route: "/api/gdpr/delete",
     method: "POST",
   });
 
@@ -79,7 +80,7 @@ export async function POST(request: NextRequest) {
 export async function GET(request: NextRequest) {
   const timer = trackRequestTiming();
   const logger = createRequestLogger({
-    endpoint: "/api/gdpr/delete",
+    route: "/api/gdpr/delete",
     method: "GET",
   });
 

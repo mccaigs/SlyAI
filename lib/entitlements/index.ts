@@ -255,7 +255,7 @@ export async function canUse(
   capability: Capability
 ): Promise<CanUseResult> {
   // Get plan limits and subscription status
-  const { limits, hasActiveSubscription, planSlug } = await getPlanLimits(userId);
+  const { limits, hasActiveSubscription } = await getPlanLimits(userId);
 
   // No subscription = no access to paid features
   if (!hasActiveSubscription) {

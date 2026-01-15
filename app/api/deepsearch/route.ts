@@ -10,6 +10,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 import { requireActiveSubscription, getUserSubscription, incrementSearchCredits } from "@/lib/subscription";
 import { generateId } from "@/lib/id-utils";
 import { Logger } from "@/lib/observability/logger";

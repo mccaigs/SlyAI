@@ -49,6 +49,7 @@ export async function GET(req: Request) {
     logger.info("Fetching agents list", { userId, filter, category });
 
     // Build where clause
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const whereClause: any = {};
 
     if (filter === "my") {

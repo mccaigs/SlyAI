@@ -129,7 +129,7 @@ export async function logRequest(params: {
         durationMs: params.durationMs,
         errorMessage: params.errorMessage,
         errorStack: params.errorStack,
-        metadata: params.metadata as any,
+        metadata: params.metadata as never,
       },
     });
   } catch (error) {

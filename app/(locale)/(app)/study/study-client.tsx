@@ -35,7 +35,7 @@ export function StudyClient() {
       } else {
         setError(result.error || "Failed to generate plan");
       }
-    } catch (err) {
+    } catch {
       setError("An unexpected error occurred");
     } finally {
       setIsGenerating(false);

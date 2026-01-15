@@ -47,7 +47,8 @@ export function PlanCostSummary({ planId }: PlanCostSummaryProps) {
                 const data = await response.json();
                 setSummary(data);
                 setError(null);
-            } catch (err) {
+            // eslint-disable-next-line @typescript-eslint/no-unused-vars
+            } catch (_err) {
                 setError("Failed to load");
             } finally {
                 setLoading(false);

@@ -366,7 +366,7 @@ export async function updateCitation(params: {
 
   const citation = await getCitation(params.citationId, params.userId);
 
-  const updateData: any = {};
+  const updateData: Record<string, unknown> = {};
   let needsReformat = false;
 
   if (params.title !== undefined) {
@@ -420,7 +420,7 @@ export async function updateCitation(params: {
 export async function deleteCitation(citationId: string, userId: string, logger?: Logger) {
   await assertNotReadOnly(logger);
 
-  const citation = await getCitation(citationId, userId);
+  await getCitation(citationId, userId);
 
   await prisma.citation.delete({
     where: { id: citationId },
@@ -432,7 +432,7 @@ export async function deleteCitation(citationId: string, userId: string, logger?
 /**
  * Get formatted citation in specific style
  */
-export function getFormattedCitation(citation: any, style: "apa" | "harvard" | "mla"): string {
+export function getFormattedCitation(citation: Record<string, unknown>, style: "apa" | "harvard" | "mla"): string {
   switch (style) {
     case "apa":
       return citation.formattedApa || "";

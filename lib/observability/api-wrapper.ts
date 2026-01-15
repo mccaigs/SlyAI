@@ -20,7 +20,7 @@ export interface ApiHandlerContext {
   userId?: string;
 }
 
-export type ApiHandler<T = any> = (
+export type ApiHandler<T = unknown> = (
   request: NextRequest,
   context: ApiHandlerContext
 ) => Promise<NextResponse<T>>;

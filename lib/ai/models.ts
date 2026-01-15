@@ -212,6 +212,6 @@ export function getDefaultModelForPlan(plan: SubscriptionPlan): ModelConfig {
 /**
  * Get a model by ID, with fallback
  */
-export function getModel(modelId: string): ModelConfig | null {
+export function getModelConfig(modelId: string): ModelConfig | null {
   return MODELS[modelId] ?? null;
 }

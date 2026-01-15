@@ -15,9 +15,7 @@
  */
 
 import type { CoreMessage } from "ai";
-import { Decimal } from "@prisma/client/runtime/library";
 import { prisma } from "@/lib/prisma";
-import { generateId } from "@/lib/id-utils";
 import { routeModelByPlan, recordModelUsage, type TaskRequirements } from "./plan-router";
 import { estimateCostUsd } from "./cost";
 import { estimateTotalTokens, estimateTokens } from "./tokens";
@@ -28,7 +26,7 @@ import {
     type ExecuteModelResult,
     type ExecuteModelStreamResult
 } from "./adapters";
-import { getUserAIContext, generateStyleDirective, type UserAIContext } from "@/lib/onboarding/profile-fetcher";
+import { getUserAIContext, generateStyleDirective } from "@/lib/onboarding/profile-fetcher";
 import { Logger } from "@/lib/observability/logger";
 import { recordLatency } from "@/lib/observability/metrics";
 import { executeWithCircuitBreaker, shouldAllowRequest } from "@/lib/circuit-breaker";
@@ -175,6 +173,7 @@ async function attemptFallbackStreamExecution(
     logger: Logger
 ): Promise<{
     streamResult: ExecuteModelStreamResult;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     model: any;
     planModelId: string;
 } | null> {
@@ -314,6 +313,7 @@ async function attemptFallbackExecution(
     logger: Logger
 ): Promise<{
     result: ExecuteModelResult;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     model: any;
     planModelId: string;
 } | null> {
