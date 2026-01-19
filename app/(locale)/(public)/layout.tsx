@@ -1,4 +1,4 @@
-import { StudentlyLogo } from "@/components/icons/studently-logo";
+import { MarketingLogo } from "@/components/marketing/marketing-logo";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { LocaleSwitcher } from "@/components/locale/locale-switcher";
 import Link from "next/link";
@@ -29,10 +29,7 @@ export default async function PublicLayout({
                 {/* Top nav */}
                 <header className="flex shrink-0 items-center justify-between px-4 py-3 sm:px-6 sm:py-4">
                     <div className="flex items-center gap-2 text-base font-semibold text-foreground sm:text-lg">
-                        <Link href="/" className="flex items-center gap-2">
-                            <StudentlyLogo className="h-6 w-8 sm:h-7 sm:w-10" />
-                            <span className="hidden xs:inline">StudentlyAI</span>
-                        </Link>
+                        <MarketingLogo />
                     </div>
                     <div className="flex items-center gap-4 sm:gap-6">
                         <nav className="flex items-center gap-4 text-sm font-medium sm:gap-6">
