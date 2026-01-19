@@ -1,9 +1,8 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { SUPPORTED_LOCALES, defaultLocale, isValidLocale } from "@/i18n";
-import { auth } from "@/lib/auth";
+import { defaultLocale, isValidLocale } from "@/i18n";
+import { getToken } from "next-auth/jwt";
 import { generateRequestId } from "@/lib/observability/request-context";
-import { prisma } from "@/lib/prisma";
 
 /**
  * =============================================================================
@@ -70,15 +69,12 @@ async function handleAuthCheck(request: NextRequest, pathname: string): Promise<
   }
 
   // Check authentication
-  let session = null;
-  try {
-    session = await auth();
-  } catch (error) {
-    console.error("[Middleware] Auth error in handleAuthCheck:", error);
-    session = null;
-  }
+  const token = await getToken({
+    req: request,
+    secret: process.env.NEXTAUTH_SECRET || process.env.AUTH_SECRET,
+  });
 
-  if (!session?.user) {
+  if (!token) {
     // Prevent redirecting /login (or locale equivalents) to /login
     const segments = pathname.split("/").filter(Boolean);
     const cleanPath = segments.length > 0 && isValidLocale(segments[0]) 
@@ -137,9 +133,12 @@ export async function middleware(request: NextRequest) {
 
   // SECURITY: Admin API route enforcement for /api/admin/*
   if (pathname.startsWith("/api/admin")) {
-    const session = await auth();
-    
-    if (!session?.user?.email) {
+    const token = await getToken({
+      req: request,
+      secret: process.env.NEXTAUTH_SECRET || process.env.AUTH_SECRET,
+    });
+
+    if (!token) {
       const response = NextResponse.json(
         { error: "Unauthorized" },
         { status: 401 }
@@ -148,41 +147,6 @@ export async function middleware(request: NextRequest) {
       return response;
     }
 
-    try {
-      const user = await prisma.user.findUnique({
-        where: { email: session.user.email },
-        select: { role: true },
-      });
-
-      const isAdmin = user?.role === "ADMIN" || user?.role === "SUPERADMIN";
-
-      if (!isAdmin) {
-        // Log unauthorized API access attempt
-        console.warn("Unauthorized admin API access attempt", {
-          email: session.user.email,
-          role: user?.role,
-          path: pathname,
-          method: request.method,
-        });
-
-        const response = NextResponse.json(
-          { error: "Forbidden" },
-          { status: 403 }
-        );
-        response.headers.set("x-request-id", requestId);
-        return response;
-      }
-    } catch (error) {
-      console.error("Admin API role check failed", error);
-      const response = NextResponse.json(
-        { error: "Internal Server Error" },
-        { status: 500 }
-      );
-      response.headers.set("x-request-id", requestId);
-      return response;
-    }
-
-    // Admin verified, continue
     const response = NextResponse.next({
       request: {
         headers: requestHeaders,

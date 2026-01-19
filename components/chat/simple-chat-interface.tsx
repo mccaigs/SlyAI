@@ -1,6 +1,6 @@
 "use client";
 
-import { useChat, type Message } from 'ai/react';
+import { useChat } from 'ai/react';
 import { useState, useRef, useEffect, useCallback } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -44,18 +44,12 @@ interface EntitlementError {
 
 interface SimpleChatInterfaceProps {
     userName?: string | null;
-    educationalStage?: string | null;
-    primarySubject?: string | null;
-    challengingTopics?: string | null;
     projectId?: string | null;
     sessionId?: string | null;
 }
 
 export function SimpleChatInterface({
     userName,
-    educationalStage,
-    primarySubject,
-    challengingTopics,
     projectId,
     sessionId,
 }: SimpleChatInterfaceProps) {
@@ -99,7 +93,7 @@ export function SimpleChatInterface({
             ? `chat-${projectId}-new` 
             : 'chat-default';
 
-    const { messages, input, setInput, handleInputChange, handleSubmit, isLoading, error, setMessages } = useChat({
+    const { messages, input, setInput, handleInputChange, handleSubmit, isLoading, setMessages } = useChat({
         api: '/api/chat',
         id: chatId,
         body: {
@@ -127,7 +121,7 @@ export function SimpleChatInterface({
                 .then(res => res.ok ? res.json() : null)
                 .then(data => {
                     if (data?.ChatMessage) {
-                        const loadedMessages = data.ChatMessage.map((m: any) => ({
+                        const loadedMessages = data.ChatMessage.map((m: { id: string; role: "user" | "assistant"; content: string }) => ({
                             id: m.id,
                             role: m.role,
                             content: m.content,
@@ -202,13 +196,20 @@ export function SimpleChatInterface({
         }, 0);
     };
 
-    const onFormSubmit = (e: React.FormEvent) => {
+    const onFormSubmit = (e?: React.FormEvent<HTMLFormElement>) => {
+        if (e) {
+            e.preventDefault();
+        }
         if (!input.trim()) return;
         
         // Immediately set thinking state BEFORE network request
         setIsThinking(true);
         
-        handleSubmit(e);
+        if (e) {
+            handleSubmit(e);
+        } else {
+            handleSubmit();
+        }
         setSelectedAction(null);
         setActivePreset("");
     };
@@ -384,7 +385,7 @@ export function SimpleChatInterface({
                                 onKeyDown={(e) => {
                                     if (e.key === "Enter" && !e.shiftKey) {
                                         e.preventDefault();
-                                        onFormSubmit(e as any);
+                                        onFormSubmit();
                                     }
                                 }}
                             />

@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, RefreshCw } from "lucide-react";
-import type { Agent, AgentCategory } from "@/lib/agents/types";
+import type { Agent } from "@/lib/agents/types";
 import { AgentGrid } from "./agent-grid";
 import { AgentFilters } from "./agent-filters";
 import { CreateAgentModal, type AgentFormData } from "./create-agent-modal";
@@ -48,7 +48,7 @@ export function AgentsDashboard() {
   }, [fetchAgents]);
 
   const handleOpenAgent = (agent: Agent) => {
-    router.push(`/agents/${agent.slug}` as any);
+    router.push(`/agents/${agent.slug}`);
   };
 
   const handleCreateAgent = async (data: AgentFormData) => {

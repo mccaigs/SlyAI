@@ -10,7 +10,7 @@ interface Source {
 function getHostname(url: string) {
   try {
     return new URL(url).hostname;
-  } catch (error) {
+  } catch {
     return "unknown-source";
   }
 }

@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
-import { X, Trash2, Lock, Upload, File, X as XIcon } from "lucide-react";
+import { X, Trash2, Lock, Upload } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface Project {

@@ -32,15 +32,7 @@ interface AuthenticatedHeroProps {
   userName?: string | null;
   educationalStage?: string | null;
   primarySubject?: string | null;
-  learningGoals?: string | null;
   challengingTopics?: string | null;
-}
-
-function getGreeting(): string {
-  const hour = new Date().getHours();
-  if (hour < 12) return "Good morning";
-  if (hour < 18) return "Good afternoon";
-  return "Good evening";
 }
 
 function getPersonalisedSubheadline(
@@ -114,7 +106,6 @@ export function AuthenticatedHero({
   userName,
   educationalStage,
   primarySubject,
-  learningGoals,
   challengingTopics,
 }: AuthenticatedHeroProps) {
   const router = useRouter();

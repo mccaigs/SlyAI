@@ -11,6 +11,12 @@ interface Project {
   icon: string | null;
 }
 
+interface ProjectResponse {
+  id: string;
+  name: string;
+  icon: string | null;
+}
+
 interface FileItem {
   id: string;
   name: string;
@@ -45,7 +51,8 @@ export function FilesWorkspace() {
       const res = await fetch("/api/projects");
       if (!res.ok) throw new Error("Failed to fetch projects");
       const data = await res.json();
-      setProjects(data.map((p: any) => ({ id: p.id, name: p.name, icon: p.icon })));
+      const projectData = Array.isArray(data) ? (data as ProjectResponse[]) : [];
+      setProjects(projectData.map((p) => ({ id: p.id, name: p.name, icon: p.icon })));
     } catch (err) {
       console.error("Failed to fetch projects:", err);
     }

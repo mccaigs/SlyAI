@@ -6,15 +6,27 @@ export default async function HomePage() {
   const session = await auth();
 
   // Fetch user profile for personalisation if logged in
-  let userProfile = null;
-  let userName = null;
+  let userProfile:
+    | {
+        educationalStage?: string | null;
+        primarySubject?: string | null;
+        challengingTopics?: string | null;
+      }
+    | undefined;
+  let userName: string | null = null;
 
   if (session?.user?.email) {
     const user = await prisma.user.findUnique({
       where: { email: session.user.email },
       include: { userProfile: true },
     });
-    userProfile = user?.userProfile;
+    userProfile = user?.userProfile
+      ? {
+          educationalStage: user.userProfile.educationalStage,
+          primarySubject: user.userProfile.primarySubject,
+          challengingTopics: user.userProfile.challengingTopics,
+        }
+      : undefined;
     userName = user?.name || session.user.email.split("@")[0];
   }
 

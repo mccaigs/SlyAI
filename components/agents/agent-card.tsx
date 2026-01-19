@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { MoreHorizontal, Play, Copy, Pencil, Trash2, Star, Users } from "lucide-react";
+import { MoreHorizontal, Play, Copy, Pencil, Trash2, Star } from "lucide-react";
 import { useState } from "react";
 import type { Agent } from "@/lib/agents/types";
 import { cn } from "@/lib/utils";

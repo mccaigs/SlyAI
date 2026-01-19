@@ -59,7 +59,7 @@ export const authConfig: NextAuthConfig = {
       return !!auth?.user;
     },
     jwt({ token, user }) {
-      if (user) {
+      if (user && typeof user.id === "string") {
         token.id = user.id;
       }
       return token;

@@ -73,7 +73,7 @@ export function ModelSelector({ disabled, className }: ModelSelectorProps) {
                 if (buttons && buttons.length > 0) {
                     const focused = document.activeElement;
                     const currentIndex = Array.from(buttons).indexOf(focused as Element);
-                    let nextIndex = event.key === "ArrowDown" 
+                    const nextIndex = event.key === "ArrowDown" 
                         ? (currentIndex + 1) % buttons.length 
                         : (currentIndex - 1 + buttons.length) % buttons.length;
                     (buttons[nextIndex] as HTMLElement).focus();
@@ -163,7 +163,7 @@ export function ModelSelector({ disabled, className }: ModelSelectorProps) {
                                 <div className="flex-1 min-w-0">
                                     <div className="font-medium">Auto</div>
                                     <div className="text-xs text-muted-foreground truncate">
-                                        Uses your plan's default model
+                                        Uses your plan&apos;s default model
                                     </div>
                                 </div>
                                 {(!selectedModelId || selectedModelId === "auto") && (

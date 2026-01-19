@@ -35,7 +35,7 @@ export function LocaleSwitcher({ currentLocale }: LocaleSwitcherProps) {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ locale }),
         });
-      } catch (error) {
+      } catch {
         // Silently fail for non-authenticated users
         console.debug("Locale not saved to DB (user may not be authenticated)");
       }

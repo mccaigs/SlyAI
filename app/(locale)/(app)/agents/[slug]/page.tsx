@@ -69,7 +69,6 @@ export default async function AgentPage({ params }: AgentPageProps) {
         ...agent,
         isOwner: agent.userId === user.id,
       }}
-      userId={user.id}
     />
   );
 }

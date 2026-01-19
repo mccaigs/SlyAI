@@ -23,12 +23,9 @@ export default async function ChatPage({ searchParams }: ChatPageProps) {
   // Fetch user profile for personalisation
   const user = await prisma.user.findUnique({
     where: { email: session.user.email },
-    include: { userProfile: true },
   });
 
   const userName = user?.name || session.user.email.split("@")[0] || null;
-  const userProfile = user?.userProfile;
-
   // If we have a projectId but no sessionId and not explicitly requesting new chat,
   // show the project view (like ChatGPT's project workspace)
   if (projectId && !sessionId && !isNewChat) {
@@ -41,9 +38,6 @@ export default async function ChatPage({ searchParams }: ChatPageProps) {
   return (
     <SimpleChatInterface
       userName={userName}
-      educationalStage={userProfile?.educationalStage}
-      primarySubject={userProfile?.primarySubject}
-      challengingTopics={userProfile?.challengingTopics}
       projectId={projectId || null}
       sessionId={sessionId}
     />

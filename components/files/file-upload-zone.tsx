@@ -52,8 +52,6 @@ export function FileUploadZone({ onUploadComplete, onError, className }: FileUpl
   };
 
   const uploadFile = async (file: File) => {
-    const uploadId = `${file.name}-${Date.now()}`;
-    
     setUploads((prev) => [
       ...prev,
       { file, progress: 0, status: "uploading" },

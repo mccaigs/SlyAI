@@ -25,7 +25,6 @@ interface AgentWorkspaceProps {
     isPrebuilt: boolean;
     isOwner: boolean;
   };
-  userId: string;
 }
 
 interface Message {
@@ -36,7 +35,7 @@ interface Message {
   isStreaming?: boolean;
 }
 
-export function AgentWorkspace({ agent, userId }: AgentWorkspaceProps) {
+export function AgentWorkspace({ agent }: AgentWorkspaceProps) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);

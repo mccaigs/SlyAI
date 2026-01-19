@@ -75,7 +75,11 @@ const quickActions = [
 interface HeroProps {
   isAuthenticated?: boolean;
   userName?: string | null;
-  userProfile?: any;
+  userProfile?: {
+    educationalStage?: string | null;
+    primarySubject?: string | null;
+    challengingTopics?: string | null;
+  };
 }
 
 export function Hero({ isAuthenticated, userName, userProfile }: HeroProps) {
@@ -159,13 +163,17 @@ export function Hero({ isAuthenticated, userName, userProfile }: HeroProps) {
     }, 0);
   };
 
-  const onFormSubmit = (e: React.FormEvent) => {
+  const onFormSubmit = (e?: React.FormEvent<HTMLFormElement>) => {
     if (!isAuthenticated) {
-      e.preventDefault();
+      e?.preventDefault();
       router.push("/login");
       return;
     }
-    handleSubmit(e);
+    if (e) {
+      handleSubmit(e);
+    } else {
+      handleSubmit();
+    }
     // Clear action selection on submit
     setSelectedAction(null);
   };
@@ -181,7 +189,7 @@ export function Hero({ isAuthenticated, userName, userProfile }: HeroProps) {
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
-      onFormSubmit(e as any);
+      onFormSubmit();
     }
   };
 
@@ -298,7 +306,7 @@ export function Hero({ isAuthenticated, userName, userProfile }: HeroProps) {
               </span>
               <button
                 type="button"
-                onClick={onFormSubmit}
+                onClick={() => onFormSubmit()}
                 disabled={!input.trim() || isLoading}
                 className={cn(
                   "flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors",

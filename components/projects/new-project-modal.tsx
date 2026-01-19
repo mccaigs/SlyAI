@@ -218,7 +218,7 @@ export function NewProjectModal({ onClose, onCreated }: NewProjectModalProps) {
                 <div>
                   <span className="text-sm font-medium">Project-only</span>
                   <p className="text-xs text-muted-foreground">
-                    AI memory is isolated to this project. Conversations here won't affect or recall memories from other projects.
+                    AI memory is isolated to this project. Conversations here won&apos;t affect or recall memories from other projects.
                   </p>
                 </div>
               </label>

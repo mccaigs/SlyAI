@@ -17,11 +17,10 @@ interface ProjectFile {
 
 interface ProjectFilesProps {
   projectId: string;
-  projectName: string;
   memoryScope: string;
 }
 
-export function ProjectFiles({ projectId, projectName, memoryScope }: ProjectFilesProps) {
+export function ProjectFiles({ projectId, memoryScope }: ProjectFilesProps) {
   const [files, setFiles] = useState<ProjectFile[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [removingId, setRemovingId] = useState<string | null>(null);

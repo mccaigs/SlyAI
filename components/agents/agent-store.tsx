@@ -3,9 +3,8 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { Store, Star, TrendingUp, Sparkles, Copy, ArrowRight } from "lucide-react";
+import { Store, Star, Sparkles, Copy, ArrowRight } from "lucide-react";
 import type { Agent } from "@/lib/agents/types";
-import { cn } from "@/lib/utils";
 
 export function AgentStore() {
   const router = useRouter();
@@ -39,7 +38,7 @@ export function AgentStore() {
       });
       if (res.ok) {
         const cloned = await res.json();
-        router.push(`/agents/${cloned.slug}` as any);
+        router.push(`/agents/${cloned.slug}`);
       }
     } catch (error) {
       console.error("Failed to clone agent:", error);
@@ -49,7 +48,7 @@ export function AgentStore() {
   };
 
   const handleOpen = (agent: Agent) => {
-    router.push(`/agents/${agent.slug}` as any);
+    router.push(`/agents/${agent.slug}`);
   };
 
   const featuredAgents = agents.filter((a) => a.isFeatured);
