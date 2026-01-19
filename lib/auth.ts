@@ -44,6 +44,7 @@ export const authConfig: NextAuthConfig = {
         return {
           id: user.id,
           email: user.email,
+          role: user.role,
         };
       },
     }),
@@ -61,12 +62,18 @@ export const authConfig: NextAuthConfig = {
     jwt({ token, user }) {
       if (user && typeof user.id === "string") {
         token.id = user.id;
+        if ("role" in user && user.role) {
+          token.role = user.role as string;
+        }
       }
       return token;
     },
     session({ session, token }) {
       if (session.user) {
         session.user.id = token.id as string;
+        if (token.role) {
+          session.user.role = token.role;
+        }
       }
       return session;
     },

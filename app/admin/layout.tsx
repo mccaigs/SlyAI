@@ -23,22 +23,25 @@ export default async function AdminLayout({
         session = await auth();
     } catch (error) {
         console.error("[Admin Layout] Auth error:", error);
-        redirect("/login");
+        redirect("/login?callbackUrl=/admin");
     }
 
+    // Authentication check - redirect to login if not authenticated
     if (!session?.user?.email) {
-        redirect("/login");
+        redirect("/login?callbackUrl=/admin");
     }
 
-    // Check if user is admin
+    // Authorization check - redirect to dashboard if authenticated but not admin
+    const userRole = session.user.role?.toUpperCase();
+    if (!userRole || (userRole !== "ADMIN" && userRole !== "SUPERADMIN")) {
+        redirect("/dashboard");
+    }
+
+    // Fetch additional user details for sidebar display
     const user = await prisma.user.findUnique({
         where: { email: session.user.email },
-        select: { role: true, name: true, email: true },
+        select: { name: true, email: true, role: true },
     });
-
-    if (!user || (user.role.toUpperCase() !== "ADMIN" && user.role.toUpperCase() !== "SUPERADMIN")) {
-        redirect("/chat");
-    }
 
     return (
         <div className="flex min-h-screen bg-background">
