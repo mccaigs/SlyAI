@@ -15,7 +15,8 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   // 🛡️ Ensure i18n flag is reset for this request branch in dev mode
   if (process.env.NODE_ENV !== "production") {
-    (globalThis as any).__NEXT_INTL_ACTIVE__ = false;
+    const intlState = globalThis as typeof globalThis & { __NEXT_INTL_ACTIVE__?: boolean };
+    intlState.__NEXT_INTL_ACTIVE__ = false;
   }
 
   return (

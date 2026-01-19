@@ -84,7 +84,7 @@ export default function PrivacyPage() {
         <ul>
           <li><strong>Access</strong> your data</li>
           <li><strong>Correct</strong> inaccurate data</li>
-          <li><strong>Request deletion</strong> ("right to be forgotten")</li>
+          <li><strong>Request deletion</strong> (&quot;right to be forgotten&quot;)</li>
           <li><strong>Export</strong> your data</li>
           <li><strong>Object to</strong> or restrict processing</li>
         </ul>

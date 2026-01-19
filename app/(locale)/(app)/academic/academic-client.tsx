@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { 
-  PenTool, 
-  BookText, 
-  Loader2, 
+import {
+  PenTool,
+  BookText,
+  Loader2,
   Sparkles,
   AlignLeft
 } from "lucide-react";
@@ -37,11 +37,11 @@ export function AcademicClient() {
 
     try {
       const result = await generateEssayOutline(topic, type);
-      
-      if (result.success && result.outline) {
+
+      if (result.success) {
         setOutline(result.outline);
       } else {
-        setError(result.error || "Failed to generate outline");
+        setError(result.error);
       }
     } catch {
       setError("An unexpected error occurred");
@@ -66,7 +66,7 @@ export function AcademicClient() {
         <div className="grid sm:grid-cols-4 gap-4">
           <div className="sm:col-span-1">
             <label className="text-sm font-medium text-muted-foreground mb-1.5 block">Type</label>
-            <select 
+            <select
               value={type}
               onChange={(e) => setType(e.target.value)}
               className="w-full bg-background border border-input rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
@@ -85,8 +85,8 @@ export function AcademicClient() {
                 className="flex-1 bg-background border border-input rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
                 onKeyDown={(e) => e.key === "Enter" && handleGenerate()}
               />
-              <Button 
-                onClick={handleGenerate} 
+              <Button
+                onClick={handleGenerate}
                 disabled={!topic.trim() || isGenerating}
                 className="rounded-xl"
               >
@@ -116,8 +116,8 @@ export function AcademicClient() {
                 <h2 className="text-2xl font-bold text-foreground">{outline.title}</h2>
                 <p className="text-lg text-muted-foreground mt-2 italic">&quot;{outline.thesis}&quot;</p>
                 <div className="flex gap-4 mt-4 text-sm text-muted-foreground">
-                   <span className="flex items-center gap-1"><BookText className="w-4 h-4" /> {outline.academicTone} Tone</span>
-                   <span className="flex items-center gap-1"><AlignLeft className="w-4 h-4" /> {type}</span>
+                  <span className="flex items-center gap-1"><BookText className="w-4 h-4" /> {outline.academicTone} Tone</span>
+                  <span className="flex items-center gap-1"><AlignLeft className="w-4 h-4" /> {type}</span>
                 </div>
               </div>
 

@@ -13,6 +13,7 @@ import { generateId } from "@/lib/id-utils";
 import { isFeatureEnabled } from "@/lib/feature-flags";
 import { assertNotReadOnly } from "@/lib/emergency";
 import { Logger } from "@/lib/observability/logger";
+import type { Citation } from "@prisma/client";
 
 export class CitationLimitError extends Error {
   constructor(message: string) {
@@ -43,17 +44,17 @@ async function getCitationLimits(userId: string) {
  */
 function formatAPA(citation: {
   authors: string[];
-  year?: number;
+  year?: number | null;
   title: string;
   citationType: string;
-  publisher?: string;
-  journalName?: string;
-  volume?: string;
-  issue?: string;
-  pages?: string;
-  url?: string;
-  doi?: string;
-  accessDate?: Date;
+  publisher?: string | null;
+  journalName?: string | null;
+  volume?: string | null;
+  issue?: string | null;
+  pages?: string | null;
+  url?: string | null;
+  doi?: string | null;
+  accessDate?: Date | null;
 }): string {
   const authorStr = formatAuthorsAPA(citation.authors);
   const year = citation.year || "n.d.";
@@ -61,7 +62,7 @@ function formatAPA(citation: {
   switch (citation.citationType) {
     case "book":
       return `${authorStr} (${year}). *${citation.title}*. ${citation.publisher || "Publisher unknown"}.`;
-    
+
     case "journal":
     case "article":
       let ref = `${authorStr} (${year}). ${citation.title}. *${citation.journalName}*`;
@@ -70,7 +71,7 @@ function formatAPA(citation: {
       if (citation.pages) ref += `, ${citation.pages}`;
       if (citation.doi) ref += `. https://doi.org/${citation.doi}`;
       return ref + ".";
-    
+
     case "website":
       let webRef = `${authorStr} (${year}). *${citation.title}*`;
       if (citation.url) {
@@ -85,7 +86,7 @@ function formatAPA(citation: {
         }
       }
       return webRef + ".";
-    
+
     default:
       return `${authorStr} (${year}). ${citation.title}.`;
   }
@@ -96,15 +97,15 @@ function formatAPA(citation: {
  */
 function formatHarvard(citation: {
   authors: string[];
-  year?: number;
+  year?: number | null;
   title: string;
   citationType: string;
-  publisher?: string;
-  journalName?: string;
-  volume?: string;
-  issue?: string;
-  pages?: string;
-  url?: string;
+  publisher?: string | null;
+  journalName?: string | null;
+  volume?: string | null;
+  issue?: string | null;
+  pages?: string | null;
+  url?: string | null;
 }): string {
   const authorStr = formatAuthorsHarvard(citation.authors);
   const year = citation.year || "n.d.";
@@ -112,7 +113,7 @@ function formatHarvard(citation: {
   switch (citation.citationType) {
     case "book":
       return `${authorStr} (${year}) *${citation.title}*. ${citation.publisher || "Publisher unknown"}.`;
-    
+
     case "journal":
     case "article":
       let ref = `${authorStr} (${year}) '${citation.title}', *${citation.journalName}*`;
@@ -120,12 +121,12 @@ function formatHarvard(citation: {
       if (citation.issue) ref += `, no. ${citation.issue}`;
       if (citation.pages) ref += `, pp. ${citation.pages}`;
       return ref + ".";
-    
+
     case "website":
       let webRef = `${authorStr} (${year}) *${citation.title}*`;
       if (citation.url) webRef += `. Available at: ${citation.url}`;
       return webRef + ".";
-    
+
     default:
       return `${authorStr} (${year}) ${citation.title}.`;
   }
@@ -138,20 +139,20 @@ function formatMLA(citation: {
   authors: string[];
   title: string;
   citationType: string;
-  publisher?: string;
-  year?: number;
-  journalName?: string;
-  volume?: string;
-  issue?: string;
-  pages?: string;
-  url?: string;
+  publisher?: string | null;
+  year?: number | null;
+  journalName?: string | null;
+  volume?: string | null;
+  issue?: string | null;
+  pages?: string | null;
+  url?: string | null;
 }): string {
   const authorStr = formatAuthorsMLA(citation.authors);
 
   switch (citation.citationType) {
     case "book":
       return `${authorStr} *${citation.title}*. ${citation.publisher || "Publisher"}, ${citation.year || "n.d."}.`;
-    
+
     case "journal":
     case "article":
       let ref = `${authorStr} "${citation.title}." *${citation.journalName}*`;
@@ -160,12 +161,12 @@ function formatMLA(citation: {
       if (citation.year) ref += `, ${citation.year}`;
       if (citation.pages) ref += `, pp. ${citation.pages}`;
       return ref + ".";
-    
+
     case "website":
       let webRef = `${authorStr} "${citation.title}."`;
       if (citation.url) webRef += ` ${citation.url}`;
       return webRef + ".";
-    
+
     default:
       return `${authorStr} "${citation.title}."`;
   }
@@ -178,7 +179,7 @@ function formatAuthorsAPA(authors: string[]): string {
   if (authors.length === 0) return "Unknown Author";
   if (authors.length === 1) return authors[0];
   if (authors.length === 2) return `${authors[0]} & ${authors[1]}`;
-  
+
   const lastAuthor = authors[authors.length - 1];
   const otherAuthors = authors.slice(0, -1).join(", ");
   return `${otherAuthors}, & ${lastAuthor}`;
@@ -191,7 +192,7 @@ function formatAuthorsHarvard(authors: string[]): string {
   if (authors.length === 0) return "Unknown Author";
   if (authors.length === 1) return authors[0];
   if (authors.length === 2) return `${authors[0]} and ${authors[1]}`;
-  
+
   const lastAuthor = authors[authors.length - 1];
   const otherAuthors = authors.slice(0, -1).join(", ");
   return `${otherAuthors} and ${lastAuthor}`;
@@ -204,7 +205,7 @@ function formatAuthorsMLA(authors: string[]): string {
   if (authors.length === 0) return "Unknown Author.";
   if (authors.length === 1) return `${authors[0]}.`;
   if (authors.length === 2) return `${authors[0]}, and ${authors[1]}.`;
-  
+
   const lastAuthor = authors[authors.length - 1];
   const otherAuthors = authors.slice(0, -1).join(", ");
   return `${otherAuthors}, and ${lastAuthor}.`;
@@ -237,12 +238,12 @@ export async function createCitation(params: {
   logger?: Logger;
 }) {
   await assertNotReadOnly(params.logger);
-  
+
   // Check feature flag
   const enabled = await isFeatureEnabled("citations_enabled", {
     userId: params.userId,
   });
-  
+
   if (!enabled) {
     throw new Error("Citations feature is not available on your plan");
   }
@@ -432,16 +433,19 @@ export async function deleteCitation(citationId: string, userId: string, logger?
 /**
  * Get formatted citation in specific style
  */
-export function getFormattedCitation(citation: Record<string, unknown>, style: "apa" | "harvard" | "mla"): string {
+export function getFormattedCitation(
+  citation: Pick<Citation, "formattedApa" | "formattedHarvard" | "formattedMla">,
+  style: "apa" | "harvard" | "mla"
+): string {
   switch (style) {
     case "apa":
-      return citation.formattedApa || "";
+      return (citation.formattedApa as string) || "";
     case "harvard":
-      return citation.formattedHarvard || "";
+      return (citation.formattedHarvard as string) || "";
     case "mla":
-      return citation.formattedMla || "";
+      return (citation.formattedMla as string) || "";
     default:
-      return citation.formattedApa || "";
+      return (citation.formattedApa as string) || "";
   }
 }
 
@@ -468,7 +472,7 @@ export async function exportCitations(
  */
 export async function getCitationStats(userId: string) {
   const maxCitations = await getCitationLimits(userId);
-  
+
   const count = await prisma.citation.count({
     where: { userId },
   });

@@ -15,11 +15,11 @@ export default async function DebugDBPage() {
             <p className="text-muted-foreground">No sessions found</p>
           ) : (
             <ul className="space-y-2">
-              {sessions.map((session: any) => (
+              {sessions.map((session) => (
                 <li key={session.id} className="text-sm text-foreground border border-border rounded p-2">
                   <div className="font-medium">{session.title || "Untitled"}</div>
                   <div className="text-muted-foreground">
-                    {session._count.messages} messages • Created {session.createdAt.toLocaleString()}
+                    {session._count.ChatMessage} messages • Created {session.createdAt.toLocaleString()}
                   </div>
                 </li>
               ))}

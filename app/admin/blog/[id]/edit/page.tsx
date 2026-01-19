@@ -3,12 +3,13 @@ import { notFound } from "next/navigation";
 import { BlogEditor } from "../../components/blog-editor";
 
 interface EditBlogPostPageProps {
-    params: { id: string };
+    params: Promise<{ id: string }>;
 }
 
 export default async function EditBlogPostPage({ params }: EditBlogPostPageProps) {
+    const { id } = await params;
     const post = await prisma.blogPost.findUnique({
-        where: { id: params.id },
+        where: { id },
     });
 
     if (!post) {

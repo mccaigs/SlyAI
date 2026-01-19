@@ -86,7 +86,7 @@ export function WorkspaceFiles({ workspaceId, isOwner }: WorkspaceFilesProps) {
           </div>
           <h3 className="font-medium mb-1">No files yet</h3>
           <p className="text-sm text-muted-foreground text-center max-w-sm">
-            Upload files from the Files page and add them to this workspace. They'll be automatically used as context for AI responses.
+            Upload files from the Files page and add them to this workspace. They&apos;ll be automatically used as context for AI responses.
           </p>
         </div>
       ) : (

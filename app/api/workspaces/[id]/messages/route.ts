@@ -7,19 +7,21 @@ import {
 
 export async function GET(
   req: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const session = await auth();
   if (!session?.user?.id) {
     return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
   }
 
+  const { id } = await params;
+
   try {
     const { searchParams } = new URL(req.url);
     const limit = searchParams.get("limit");
     const before = searchParams.get("before");
 
-    const messages = await getWorkspaceMessages(params.id, session.user.id, {
+    const messages = await getWorkspaceMessages(id, session.user.id, {
       limit: limit ? parseInt(limit, 10) : undefined,
       before: before || undefined,
     });
@@ -36,12 +38,14 @@ export async function GET(
 
 export async function POST(
   req: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const session = await auth();
   if (!session?.user?.id) {
     return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
   }
+
+  const { id } = await params;
 
   try {
     const body = await req.json();
@@ -56,7 +60,7 @@ export async function POST(
     }
 
     const message = await addWorkspaceMessage({
-      workspaceId: params.id,
+      workspaceId: id,
       userId: session.user.id,
       role,
       content,

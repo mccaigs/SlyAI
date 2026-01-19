@@ -15,6 +15,7 @@
 import { executeAiTask } from "@/lib/ai/executor";
 import { prisma } from "@/lib/prisma";
 import { Logger } from "@/lib/observability/logger";
+import type { Prisma } from "@prisma/client";
 import {
   type SearchDepth,
   type SourceType,
@@ -94,9 +95,9 @@ export async function executeDeepSearchPipeline(
   });
 
   const filteredSources = await filterSources(ctx, rawSources);
-  logger.info("Sources filtered", { 
-    original: rawSources.length, 
-    filtered: filteredSources.length 
+  logger.info("Sources filtered", {
+    original: rawSources.length,
+    filtered: filteredSources.length
   });
 
   // Stage 4: Synthesis
@@ -161,7 +162,7 @@ async function decomposeQuery(ctx: PipelineContext): Promise<string[]> {
     if (Array.isArray(parsed) && parsed.every(q => typeof q === "string")) {
       return parsed;
     }
-    
+
     logger.warn("Invalid decomposition response format, using original query");
     return [query];
   } catch (error) {
@@ -185,7 +186,7 @@ async function retrieveSources(
   for (const query of subQueries) {
     try {
       const searchResults = await performWebSearch(query, sourceType, config.sourcesPerQuery);
-      
+
       for (const result of searchResults) {
         allSources.push({
           id: sourceId++,
@@ -220,7 +221,7 @@ async function performWebSearch(
   publishedDate?: string;
 }>> {
   const tavilyApiKey = process.env.TAVILY_API_KEY;
-  
+
   if (!tavilyApiKey) {
     console.warn("TAVILY_API_KEY not configured, using fallback results");
     return getFallbackResults(query, sourceType, limit);
@@ -230,7 +231,7 @@ async function performWebSearch(
     // Configure search based on source type
     const searchDepth = sourceType === "academic" ? "advanced" : "basic";
     const includeDomains = getDomainsForSourceType(sourceType);
-    
+
     const response = await fetch("https://api.tavily.com/search", {
       method: "POST",
       headers: {
@@ -253,7 +254,7 @@ async function performWebSearch(
     }
 
     const data = await response.json();
-    
+
     return (data.results || []).map((result: Record<string, unknown>) => ({
       title: result.title || "Untitled",
       url: result.url,
@@ -330,7 +331,7 @@ function getFallbackResults(
     },
     {
       title: `${sourceType === 'government' ? 'Official Report:' : 'Analysis:'} ${query.slice(0, 40)}`,
-      url: sourceType === 'government' 
+      url: sourceType === 'government'
         ? `https://gov.example.org/reports/${Date.now()}`
         : `https://research.example.com/articles/${Date.now()}`,
       snippet: `Detailed examination of ${query} with statistical data and expert commentary. Includes longitudinal analysis and comparative studies.`,
@@ -363,7 +364,7 @@ function classifySource(url: string, preferredType: SourceType): string {
 function deduplicateSources(sources: SearchSource[]): SearchSource[] {
   const seen = new Set<string>();
   const unique: SearchSource[] = [];
-  
+
   for (const source of sources) {
     const normalizedUrl = source.url.toLowerCase().replace(/\/$/, '');
     if (!seen.has(normalizedUrl)) {
@@ -371,7 +372,7 @@ function deduplicateSources(sources: SearchSource[]): SearchSource[] {
       unique.push(source);
     }
   }
-  
+
   return unique;
 }
 
@@ -409,7 +410,7 @@ async function filterSources(
 
     const parsed = JSON.parse(result.text.trim());
     if (parsed.accepted && Array.isArray(parsed.accepted)) {
-      return sources.filter((_, index) => 
+      return sources.filter((_, index) =>
         parsed.accepted.includes(index + 1) // 1-indexed in prompt
       );
     }
@@ -526,7 +527,7 @@ export async function saveDeepSearchRun(
       depth,
       sources,
       citationStyle,
-      response: response as Record<string, unknown>,
+      response: response as unknown as Prisma.InputJsonValue,
       status: "completed",
       durationMs,
       inputTokens,
@@ -581,7 +582,7 @@ export async function getDeepSearchRun(
   createdAt: Date;
 } | null> {
   const run = await prisma.deepSearchRun.findFirst({
-    where: { 
+    where: {
       id: runId,
       userId,
     },

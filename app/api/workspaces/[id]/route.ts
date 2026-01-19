@@ -8,15 +8,17 @@ import {
 
 export async function GET(
   req: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const session = await auth();
   if (!session?.user?.id) {
     return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
   }
 
+  const { id } = await params;
+
   try {
-    const workspace = await getWorkspace(params.id, session.user.id);
+    const workspace = await getWorkspace(id, session.user.id);
     return NextResponse.json({ workspace });
   } catch (error) {
     console.error("Failed to get workspace:", error);
@@ -29,19 +31,21 @@ export async function GET(
 
 export async function PATCH(
   req: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const session = await auth();
   if (!session?.user?.id) {
     return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
   }
 
+  const { id } = await params;
+
   try {
     const body = await req.json();
     const { name, description, color, icon } = body;
 
     const workspace = await updateWorkspace({
-      workspaceId: params.id,
+      workspaceId: id,
       userId: session.user.id,
       name,
       description,
@@ -61,15 +65,17 @@ export async function PATCH(
 
 export async function DELETE(
   req: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const session = await auth();
   if (!session?.user?.id) {
     return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
   }
 
+  const { id } = await params;
+
   try {
-    await deleteWorkspace(params.id, session.user.id);
+    await deleteWorkspace(id, session.user.id);
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("Failed to delete workspace:", error);

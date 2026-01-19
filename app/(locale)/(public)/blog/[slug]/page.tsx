@@ -5,12 +5,13 @@ import { Metadata } from "next";
 import Link from "next/link";
 
 interface BlogPostProps {
-    params: { slug: string };
+    params: Promise<{ slug: string }>;
 }
 
 export async function generateMetadata({ params }: BlogPostProps): Promise<Metadata> {
+    const { slug } = await params;
     const post = await prisma.blogPost.findUnique({
-        where: { slug: params.slug },
+        where: { slug },
     });
 
     if (!post) return { title: "Post Not Found" };
@@ -28,8 +29,9 @@ export async function generateMetadata({ params }: BlogPostProps): Promise<Metad
 }
 
 export default async function BlogPostPage({ params }: BlogPostProps) {
+    const { slug } = await params;
     const post = await prisma.blogPost.findUnique({
-        where: { slug: params.slug },
+        where: { slug },
     });
 
     if (!post || !post.published) {

@@ -9,15 +9,17 @@ import {
 
 export async function GET(
   req: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const session = await auth();
   if (!session?.user?.id) {
     return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
   }
 
+  const { id } = await params;
+
   try {
-    const members = await getWorkspaceMembers(params.id, session.user.id);
+    const members = await getWorkspaceMembers(id, session.user.id);
     return NextResponse.json(members);
   } catch (error) {
     console.error("Failed to get workspace members:", error);
@@ -30,24 +32,26 @@ export async function GET(
 
 export async function POST(
   req: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const session = await auth();
   if (!session?.user?.id) {
     return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
   }
 
+  const { id } = await params;
+
   try {
     const body = await req.json();
     const { action } = body;
 
     if (action === "generate_invite") {
-      const inviteCode = await generateInviteCode(params.id, session.user.id);
+      const inviteCode = await generateInviteCode(id, session.user.id);
       return NextResponse.json({ inviteCode });
     }
 
     if (action === "revoke_invite") {
-      await revokeInviteCode(params.id, session.user.id);
+      await revokeInviteCode(id, session.user.id);
       return NextResponse.json({ success: true });
     }
 
@@ -63,12 +67,14 @@ export async function POST(
 
 export async function DELETE(
   req: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const session = await auth();
   if (!session?.user?.id) {
     return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
   }
+
+  const { id } = await params;
 
   try {
     const { searchParams } = new URL(req.url);
@@ -78,7 +84,7 @@ export async function DELETE(
       return NextResponse.json({ error: "userId is required" }, { status: 400 });
     }
 
-    await removeMember(params.id, memberUserId, session.user.id);
+    await removeMember(id, memberUserId, session.user.id);
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("Failed to remove member:", error);

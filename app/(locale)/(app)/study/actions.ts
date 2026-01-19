@@ -25,7 +25,23 @@ const studyPlanSchema = z.object({
 
 export type StudyPlan = z.infer<typeof studyPlanSchema>;
 
-export async function generateStudyPlan(topic: string) {
+interface GenerateStudyPlanSuccess {
+  success: true;
+  plan: StudyPlan;
+  remaining: number;
+}
+
+interface GenerateStudyPlanError {
+  success: false;
+  error: string;
+  code?: string;
+  remaining?: number;
+  limit?: number;
+}
+
+type GenerateStudyPlanResult = GenerateStudyPlanSuccess | GenerateStudyPlanError;
+
+export async function generateStudyPlan(topic: string): Promise<GenerateStudyPlanResult> {
   // Step 1: Authenticate
   const session = await auth();
   if (!session?.user?.email) {
@@ -49,8 +65,8 @@ export async function generateStudyPlan(topic: string) {
   const entitlement = await canUse(user.id, "study_plan");
   if (!entitlement.allowed) {
     const errorMessage = formatEntitlementError(entitlement, "Study Planner");
-    return { 
-      success: false, 
+    return {
+      success: false,
       error: errorMessage,
       code: entitlement.reason,
       remaining: entitlement.remaining,
@@ -111,9 +127,9 @@ Focus on active recall and spaced repetition.`;
     // Step 7: Increment usage after successful execution
     await incrementUsage(user.id, "study_plan");
 
-    return { 
-      success: true, 
-      plan: result.object,
+    return {
+      success: true,
+      plan: result.object as unknown as StudyPlan,
       remaining: entitlement.remaining - 1,
     };
   } catch (error) {

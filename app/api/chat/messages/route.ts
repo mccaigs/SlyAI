@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { generateId } from "@/lib/id-utils";
 
 interface SaveMessageRequest {
   sessionId: string;
@@ -31,20 +32,21 @@ export async function POST(req: Request) {
     // Verify the session belongs to the user
     const chatSession = await prisma.chatSession.findUnique({
       where: { id: sessionId },
-      include: { user: { select: { email: true } } },
+      include: { User: { select: { email: true } } },
     });
 
     if (!chatSession) {
       return NextResponse.json({ error: "Session not found" }, { status: 404 });
     }
 
-    if (chatSession.user.email !== session.user.email) {
+    if (chatSession.User.email !== session.user.email) {
       return NextResponse.json({ error: "Unauthorised" }, { status: 403 });
     }
 
     // Save the message
     const message = await prisma.chatMessage.create({
       data: {
+        id: generateId(),
         sessionId,
         role,
         content,

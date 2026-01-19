@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { generateId } from "@/lib/id-utils";
 import { Decimal } from "@prisma/client/runtime/library";
+import type { Prisma } from "@prisma/client";
 
 /**
  * OpenRouter API Integration
@@ -55,7 +56,7 @@ export interface NormalizedModel {
     supportsVision: boolean;      // Image input
     supportsImage: boolean;       // Image output
     supportsCode: boolean;
-    rawPricing: unknown;
+    rawPricing: Prisma.InputJsonValue;
 }
 
 /**

@@ -23,6 +23,7 @@ import { transcribeAudio } from "@/lib/audio/audio-service";
 import { createCitation } from "@/lib/citations/citation-service";
 import { isFeatureEnabled } from "@/lib/feature-flags";
 import { Logger } from "@/lib/observability/logger";
+import { generateId } from "@/lib/id-utils";
 import type { CoreMessage } from "ai";
 
 /**
@@ -33,12 +34,12 @@ async function getUserPlanId(userId: string): Promise<string> {
     where: { userId },
     select: { plan: true },
   });
-  
+
   const plan = await prisma.plan.findUnique({
     where: { slug: subscription?.plan || "free" },
     select: { id: true },
   });
-  
+
   return plan?.id || "free";
 }
 
@@ -114,8 +115,9 @@ export async function executeDocumentAiAction(params: {
   ];
 
   const planId = await getUserPlanId(params.userId);
-  
+
   const result = await safeExecuteAiTask({
+    requestId: generateId(),
     userId: params.userId,
     planId,
     messages,
@@ -191,8 +193,9 @@ export async function executeFileAiAction(params: {
   ];
 
   const planId = await getUserPlanId(params.userId);
-  
+
   const result = await safeExecuteAiTask({
+    requestId: generateId(),
     userId: params.userId,
     planId,
     messages,
@@ -259,8 +262,9 @@ export async function generateAiCitation(params: {
   ];
 
   const planId = await getUserPlanId(params.userId);
-  
+
   const result = await safeExecuteAiTask({
+    requestId: generateId(),
     userId: params.userId,
     planId,
     messages,
@@ -376,8 +380,9 @@ If the answer is not in the document, say so clearly.`;
   ];
 
   const planId = await getUserPlanId(params.userId);
-  
+
   const result = await safeExecuteAiTask({
+    requestId: generateId(),
     userId: params.userId,
     planId,
     messages,

@@ -40,6 +40,7 @@ async function getDocumentLimits(userId: string) {
     maxDocuments: 10,
     maxDocumentSize: 50000,
     maxVersionsPerDoc: 10,
+    maxCollaborators: 3,
   };
 }
 
@@ -48,7 +49,7 @@ async function getDocumentLimits(userId: string) {
  */
 async function checkDocumentLimit(userId: string): Promise<void> {
   const limits = await getDocumentLimits(userId);
-  
+
   const count = await prisma.document.count({
     where: { userId },
   });
@@ -66,7 +67,7 @@ async function checkDocumentLimit(userId: string): Promise<void> {
  */
 async function checkDocumentSize(userId: string, content: string): Promise<void> {
   const limits = await getDocumentLimits(userId);
-  
+
   if (content.length > limits.maxDocumentSize) {
     throw new DocumentLimitError(
       `Document exceeds size limit (${limits.maxDocumentSize} characters). Upgrade your plan for larger documents.`,
@@ -87,19 +88,19 @@ export async function createDocument(params: {
   logger?: Logger;
 }) {
   await assertNotReadOnly(params.logger);
-  
+
   // Check feature flag
   const enabled = await isFeatureEnabled("documents_enabled", {
     userId: params.userId,
   });
-  
+
   if (!enabled) {
     throw new Error("Document feature is not available on your plan");
   }
 
   // Check limits
   await checkDocumentLimit(params.userId);
-  
+
   const content = params.content || "";
   await checkDocumentSize(params.userId, content);
 
@@ -184,7 +185,7 @@ export async function updateDocument(params: {
   // Create version if requested
   if (params.createVersion && params.content) {
     const limits = await getDocumentLimits(params.userId);
-    
+
     // Check version limit
     const versionCount = await prisma.documentVersion.count({
       where: { documentId: params.documentId },
@@ -417,7 +418,7 @@ function countWords(text: string): number {
  */
 export async function getDocumentStats(userId: string) {
   const limits = await getDocumentLimits(userId);
-  
+
   const count = await prisma.document.count({
     where: { userId },
   });

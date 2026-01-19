@@ -24,7 +24,8 @@ import IntlProvider from "@/components/providers/intl-provider";
 export default async function LocaleLayout({ children }: { children: ReactNode }) {
   // Mark i18n as active for dev-time guard in /admin
   if (process.env.NODE_ENV !== "production") {
-    (globalThis as any).__NEXT_INTL_ACTIVE__ = true;
+    const intlState = globalThis as typeof globalThis & { __NEXT_INTL_ACTIVE__?: boolean };
+    intlState.__NEXT_INTL_ACTIVE__ = true;
   }
 
   const locale = await getLocale();

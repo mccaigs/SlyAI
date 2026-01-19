@@ -11,7 +11,7 @@ export default function ContactPage() {
     <div className="container mx-auto max-w-4xl px-4 py-12">
       <article className="prose prose-slate dark:prose-invert max-w-none">
         <h1>Contact Us</h1>
-        <p>We're here to help! Get in touch with our team.</p>
+        <p>We&apos;re here to help! Get in touch with our team.</p>
 
         <h2>General Support</h2>
         <p>For general support questions:</p>

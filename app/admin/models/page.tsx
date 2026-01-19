@@ -3,6 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import { ModelTable } from "./model-table";
 
+type ModelTableProps = Parameters<typeof ModelTable>[0];
+
 async function isAdmin(email: string): Promise<boolean> {
     const user = await prisma.user.findUnique({
         where: { email },
@@ -62,7 +64,7 @@ export default async function AdminModelsPage() {
         ...m,
         inputPricePerM: Number(m.inputPricePerM),
         outputPricePerM: Number(m.outputPricePerM),
-    }));
+    })) satisfies ModelTableProps["initialModels"];
 
     return (
         <div className="p-8 space-y-6">
@@ -73,10 +75,7 @@ export default async function AdminModelsPage() {
                 </p>
             </div>
 
-            <ModelTable
-                initialModels={serializedModels as any}
-                providers={providers}
-            />
+            <ModelTable initialModels={serializedModels} providers={providers} />
         </div>
     );
 }

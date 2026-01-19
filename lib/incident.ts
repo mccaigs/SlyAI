@@ -8,6 +8,7 @@
 import { prisma } from "@/lib/prisma";
 import { generateId } from "@/lib/id-utils";
 import { Logger } from "@/lib/observability/logger";
+import type { Prisma } from "@prisma/client";
 
 export type IncidentCategory =
   | "provider_outage"
@@ -358,15 +359,25 @@ export async function getRecentIncidents(
     take: limit,
   });
 
-  return logs.map(log => ({
-    id: log.id,
-    category: (log.metadata as Record<string, unknown>)?.category || "unknown",
-    severity: (log.metadata as Record<string, unknown>)?.severity || "unknown",
-    message: log.errorMessage || "Unknown incident",
-    timestamp: log.createdAt,
-    userId: log.userId || undefined,
-    providerId: (log.metadata as Record<string, unknown>)?.providerId,
-  }));
+  return logs.map(log => {
+    const metadata =
+      log.metadata && typeof log.metadata === "object" && !Array.isArray(log.metadata)
+        ? (log.metadata as Prisma.JsonObject)
+        : {};
+    const categoryValue = typeof metadata.category === "string" ? metadata.category : "unknown";
+    const severityValue = typeof metadata.severity === "string" ? metadata.severity : "unknown";
+    const providerId = typeof metadata.providerId === "string" ? metadata.providerId : undefined;
+
+    return {
+      id: log.id,
+      category: categoryValue,
+      severity: severityValue,
+      message: log.errorMessage || "Unknown incident",
+      timestamp: log.createdAt,
+      userId: log.userId || undefined,
+      providerId,
+    };
+  });
 }
 
 /**
@@ -396,8 +407,8 @@ export async function getIncidentStats(hoursBack: number = 24): Promise<{
     const category = metadata?.category || "unknown";
     const severity = metadata?.severity || "unknown";
 
-    byCategory[category] = (byCategory[category] || 0) + 1;
-    bySeverity[severity] = (bySeverity[severity] || 0) + 1;
+    byCategory[category as string] = (byCategory[category as string] || 0) + 1;
+    bySeverity[severity as string] = (bySeverity[severity as string] || 0) + 1;
 
     if (severity === "critical") {
       critical++;

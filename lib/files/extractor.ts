@@ -1,5 +1,11 @@
 import { fileStorage } from './storage';
 
+type PdfParseResult = {
+  text: string;
+};
+
+type PdfParse = (buffer: Buffer) => Promise<PdfParseResult>;
+
 export interface ExtractionResult {
   text: string;
   success: boolean;
@@ -9,7 +15,7 @@ export interface ExtractionResult {
 export async function extractText(storageKey: string, mimeType: string): Promise<ExtractionResult> {
   try {
     const buffer = await fileStorage.read(storageKey);
-    
+
     switch (mimeType) {
       case 'application/pdf':
         return extractPdfText(buffer);
@@ -30,7 +36,8 @@ export async function extractText(storageKey: string, mimeType: string): Promise
 async function extractPdfText(buffer: Buffer): Promise<ExtractionResult> {
   try {
     // Dynamic import to avoid issues if pdf-parse is not installed
-    const pdfParse = (await import('pdf-parse')).default;
+    const pdfParseModule = await import('pdf-parse');
+    const pdfParse = ("default" in pdfParseModule ? pdfParseModule.default : pdfParseModule) as unknown as PdfParse;
     const data = await pdfParse(buffer);
     const text = normalizeText(data.text);
     return { text, success: true };
@@ -123,10 +130,10 @@ export function chunkText(text: string, maxChunkSize: number = 50000): string[] 
 
 export function calculateRelevanceScore(text: string, query: string): number {
   if (!query.trim()) return 0;
-  
+
   const queryTerms = query.toLowerCase().split(/\s+/).filter(t => t.length > 2);
   const textLower = text.toLowerCase();
-  
+
   let score = 0;
   for (const term of queryTerms) {
     const regex = new RegExp(term, 'gi');
@@ -135,7 +142,7 @@ export function calculateRelevanceScore(text: string, query: string): number {
       score += matches.length;
     }
   }
-  
+
   // Normalize by text length to avoid bias toward longer texts
   return score / Math.sqrt(text.length);
 }

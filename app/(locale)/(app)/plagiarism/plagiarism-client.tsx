@@ -247,7 +247,7 @@ export function PlagiarismClient({ recentReports }: PlagiarismClientProps) {
                       </div>
                       <div className="mt-3 rounded-lg bg-muted/50 p-3">
                         <p className="text-sm italic text-muted-foreground">
-                          "{source.matchedText}"
+                          &quot;{source.matchedText}&quot;
                         </p>
                       </div>
                     </div>

@@ -27,16 +27,22 @@ export async function resolveModel(options: ModelResolutionOptions): Promise<AiM
 
     const planSlug = user?.Subscription?.plan || "free";
 
-    // 2. Get plan details
+    // 2. Get plan details with features
     const plan = await prisma.plan.findUnique({
         where: { slug: planSlug },
+        include: {
+            planFeatures: {
+                where: { enabled: true },
+                select: { featureSlug: true },
+            },
+        },
     });
 
     if (!plan) {
         throw new Error(`Plan configuration not found for slug: ${planSlug}`);
     }
 
-    const planCapabilities = (plan.capabilities as string[]) || [];
+    const planCapabilities = plan.planFeatures.map(f => f.featureSlug);
 
     // 3. Map action/mode to required capabilities
     const requiredCapabilities: string[] = [];

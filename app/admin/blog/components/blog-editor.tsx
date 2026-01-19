@@ -5,9 +5,10 @@ import { useRouter } from "next/navigation";
 import { createBlogPost, updateBlogPost, deleteBlogPost } from "../actions";
 import { Save, Trash2, Globe, Archive, ChevronLeft } from "lucide-react";
 import Link from "next/link";
+import type { BlogPost } from "@prisma/client";
 
 interface BlogEditorProps {
-    post?: any; // Partial<BlogPost>
+    post?: Partial<BlogPost>;
 }
 
 export function BlogEditor({ post }: BlogEditorProps) {
@@ -57,6 +58,7 @@ export function BlogEditor({ post }: BlogEditorProps) {
     };
 
     const handleDelete = async () => {
+        if (!post?.id) return;
         if (!confirm("Are you sure you want to delete this post?")) return;
         setLoading(true);
         try {

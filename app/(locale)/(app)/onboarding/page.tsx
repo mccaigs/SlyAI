@@ -7,41 +7,41 @@ import type { OnboardingState, WritingSampleData } from "@/lib/onboarding/types"
 export default async function OnboardingPage() {
   const session = await auth();
 
-    if (!session?.user?.email) {
-      redirect("/login");
-    }
+  if (!session?.user?.email) {
+    redirect("/login");
+  }
 
-    // Get or create user profile with current onboarding state
-    const user = await prisma.user.findUnique({
-      where: { email: session.user.email },
-      select: {
-        id: true,
-        onboardingCompleted: true,
-        userProfile: {
-          select: {
-            onboardingStep: true,
-            onboardingData: true,
-            country: true,
-            primaryLanguage: true,
-            educationalStage: true,
-            subjects: true,
-            courseName: true,
-            institution: true,
-            referencingStyle: true,
-            writingSamples: {
-              select: {
-                id: true,
-                fileName: true,
-                fileType: true,
-                fileSize: true,
-                wordCount: true,
-                uploadedAt: true,
-              },
+  // Get or create user profile with current onboarding state
+  const user = await prisma.user.findUnique({
+    where: { email: session.user.email },
+    select: {
+      id: true,
+      onboardingCompleted: true,
+      userProfile: {
+        select: {
+          onboardingStep: true,
+          onboardingData: true,
+          country: true,
+          primaryLanguage: true,
+          educationalStage: true,
+          subjects: true,
+          courseName: true,
+          institution: true,
+          referencingStyle: true,
+          writingSamples: {
+            select: {
+              id: true,
+              fileName: true,
+              fileType: true,
+              fileSize: true,
+              wordCount: true,
+              uploadedAt: true,
             },
           },
         },
       },
-    });
+    },
+  });
 
   if (!user) {
     redirect("/login");
@@ -59,19 +59,19 @@ export default async function OnboardingPage() {
     step: currentStep as 1 | 2 | 3 | 4 | 5,
     basics: profile?.country
       ? {
-          country: profile.country,
-          primaryLanguage: profile.primaryLanguage ?? "en",
-          educationLevel: (profile.educationalStage as string) ?? "undergraduate",
-        }
+        country: profile.country,
+        primaryLanguage: profile.primaryLanguage ?? "en",
+        educationLevel: (profile.educationalStage ?? "undergraduate") as "gcse" | "a-level" | "undergraduate" | "postgraduate" | "doctoral" | "professional",
+      }
       : undefined,
     academics:
       profile?.subjects && profile.subjects.length > 0
         ? {
-            subjects: profile.subjects,
-            courseName: profile.courseName ?? "",
-            institution: profile.institution ?? "",
-            referencingStyle: (profile.referencingStyle as string) ?? "harvard",
-          }
+          subjects: profile.subjects,
+          courseName: profile.courseName ?? "",
+          institution: profile.institution ?? "",
+          referencingStyle: (profile.referencingStyle ?? "harvard") as "harvard" | "apa" | "mla" | "chicago" | "oscola" | "ieee" | "vancouver" | "other",
+        }
         : undefined,
     writingSamples: profile?.writingSamples?.map((s: { id: string; fileName: string; fileType: string; fileSize: number; wordCount: number; uploadedAt: Date }) => ({
       id: s.id,

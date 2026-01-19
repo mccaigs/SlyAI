@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { locales } from "@/i18n";
+import { generateId } from "@/lib/id-utils";
 
 export async function PATCH(request: Request) {
   try {
@@ -37,8 +38,10 @@ export async function PATCH(request: Request) {
       where: { userId: user.id },
       update: { locale },
       create: {
+        id: generateId(),
         userId: user.id,
         locale,
+        updatedAt: new Date(),
       },
     });
 

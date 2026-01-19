@@ -23,7 +23,23 @@ const essayOutlineSchema = z.object({
 
 export type EssayOutline = z.infer<typeof essayOutlineSchema>;
 
-export async function generateEssayOutline(topic: string, type: string) {
+interface GenerateOutlineSuccess {
+  success: true;
+  outline: EssayOutline;
+  remaining: number;
+}
+
+interface GenerateOutlineError {
+  success: false;
+  error: string;
+  code?: string;
+  remaining?: number;
+  limit?: number;
+}
+
+type GenerateOutlineResult = GenerateOutlineSuccess | GenerateOutlineError;
+
+export async function generateEssayOutline(topic: string, type: string): Promise<GenerateOutlineResult> {
   // Step 1: Authenticate
   const session = await auth();
   if (!session?.user?.email) {
@@ -44,8 +60,8 @@ export async function generateEssayOutline(topic: string, type: string) {
   const entitlement = await canUse(user.id, "academic_assistant");
   if (!entitlement.allowed) {
     const errorMessage = formatEntitlementError(entitlement, "Academic Assistant");
-    return { 
-      success: false, 
+    return {
+      success: false,
       error: errorMessage,
       code: entitlement.reason,
       remaining: entitlement.remaining,
@@ -98,9 +114,9 @@ export async function generateEssayOutline(topic: string, type: string) {
     // Step 7: Increment usage after successful execution
     await incrementUsage(user.id, "academic_assistant");
 
-    return { 
-      success: true, 
-      outline: result.object,
+    return {
+      success: true,
+      outline: result.object as unknown as EssayOutline,
       remaining: entitlement.remaining - 1,
     };
   } catch (error) {

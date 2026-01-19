@@ -15,7 +15,6 @@ import {
   Trash2,
   LogOut,
 } from "lucide-react";
-import { AnimatePresence, motion } from "framer-motion";
 import { WorkspaceChat } from "./workspace-chat";
 import { WorkspaceFiles } from "./workspace-files";
 import { WorkspaceMembers } from "./workspace-members";

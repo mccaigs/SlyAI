@@ -24,7 +24,7 @@ import { logIncident } from "@/lib/incident";
  */
 export async function safeExecuteAiTask(request: ExecuteAiTaskRequest) {
   const logger = createRequestLogger({
-    endpoint: "/ai/execute",
+    route: "/ai/execute",
     method: "POST",
     userId: request.userId,
   });
@@ -98,7 +98,7 @@ export async function safeExecuteAiTask(request: ExecuteAiTaskRequest) {
  */
 export async function safeExecuteAiTaskStream(request: ExecuteAiTaskRequest) {
   const logger = createRequestLogger({
-    endpoint: "/ai/execute-stream",
+    route: "/ai/execute-stream",
     method: "POST",
     userId: request.userId,
   });

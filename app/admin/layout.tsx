@@ -3,6 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import { AdminSidebar } from "./components/admin-sidebar";
 
+export const dynamic = "force-dynamic";
+
 export default async function AdminLayout({
     children,
 }: {
@@ -10,7 +12,8 @@ export default async function AdminLayout({
 }) {
     // ❌ DEV-TIME GUARD: Fail loudly if localization leaks into admin
     if (process.env.NODE_ENV !== "production") {
-        if ((globalThis as any).__NEXT_INTL_ACTIVE__) {
+        const intlState = globalThis as typeof globalThis & { __NEXT_INTL_ACTIVE__?: boolean };
+        if (intlState.__NEXT_INTL_ACTIVE__) {
             throw new Error("❌ Localization must never be used in /admin");
         }
     }

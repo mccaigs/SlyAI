@@ -16,7 +16,7 @@ import type { CoreMessage } from "ai";
  */
 export async function POST(
   req: Request,
-  { params }: { params: { groupId: string } }
+  { params }: { params: Promise<{ groupId: string }> }
 ) {
   const session = await auth();
   if (!session?.user?.id) {
@@ -24,7 +24,7 @@ export async function POST(
   }
 
   const userId = session.user.id;
-  const { groupId } = params;
+  const { groupId } = await params;
 
   // Verify user is a member of the group
   const hasAccess = await checkGroupPermission(groupId, userId, "viewer");
@@ -62,7 +62,7 @@ export async function POST(
     // Get user's subscription for plan routing
     const user = await prisma.user.findUnique({
       where: { id: userId },
-      include: { 
+      include: {
         Subscription: true,
         userProfile: true,
       },

@@ -22,7 +22,7 @@ export default function TermsPage() {
           <li>United Kingdom</li>
           <li>📧 info@mccaigs.ai</li>
         </ul>
-        <p>These Terms of Service ("Terms") govern your use of the StudentlyAI platform ("the Service").</p>
+        <p>These Terms of Service (&quot;Terms&quot;) govern your use of the StudentlyAI platform (&quot;the Service&quot;).</p>
 
         <h2>2. Acceptance of Terms</h2>
         <p>By creating an account or using the Service, you agree to be bound by these Terms. If you do not agree, you must not use the Service.</p>
@@ -96,7 +96,7 @@ export default function TermsPage() {
         <h2>9. Limitation of Liability</h2>
         <p>To the maximum extent permitted by law:</p>
         <ul>
-          <li>The Service is provided "as is"</li>
+          <li>The Service is provided &quot;as is&quot;</li>
           <li>McCaigs Group Ltd is not liable for indirect or consequential losses</li>
           <li>Total liability is limited to the amount paid by you in the previous 12 months</li>
           <li>Nothing limits liability for death, personal injury, or fraud</li>

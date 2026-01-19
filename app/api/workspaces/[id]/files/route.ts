@@ -9,21 +9,23 @@ import { prisma } from "@/lib/prisma";
 
 export async function GET(
   req: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const session = await auth();
   if (!session?.user?.id) {
     return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
   }
 
+  const { id } = await params;
+
   try {
-    const access = await hasWorkspaceAccess(params.id, session.user.id);
+    const access = await hasWorkspaceAccess(id, session.user.id);
     if (!access.hasAccess) {
       return NextResponse.json({ error: "Access denied" }, { status: 403 });
     }
 
     const workspaceFiles = await prisma.workspaceFile.findMany({
-      where: { workspaceId: params.id },
+      where: { workspaceId: id },
       orderBy: { addedAt: "desc" },
     });
 
@@ -61,12 +63,14 @@ export async function GET(
 
 export async function POST(
   req: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const session = await auth();
   if (!session?.user?.id) {
     return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
   }
+
+  const { id } = await params;
 
   try {
     const body = await req.json();
@@ -76,7 +80,7 @@ export async function POST(
       return NextResponse.json({ error: "fileId is required" }, { status: 400 });
     }
 
-    await addFileToWorkspace(params.id, fileId, session.user.id);
+    await addFileToWorkspace(id, fileId, session.user.id);
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("Failed to add file to workspace:", error);
@@ -89,12 +93,14 @@ export async function POST(
 
 export async function DELETE(
   req: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const session = await auth();
   if (!session?.user?.id) {
     return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
   }
+
+  const { id } = await params;
 
   try {
     const { searchParams } = new URL(req.url);
@@ -104,7 +110,7 @@ export async function DELETE(
       return NextResponse.json({ error: "fileId is required" }, { status: 400 });
     }
 
-    await removeFileFromWorkspace(params.id, fileId, session.user.id);
+    await removeFileFromWorkspace(id, fileId, session.user.id);
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("Failed to remove file from workspace:", error);

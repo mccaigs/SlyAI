@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import type { Route } from "next";
+import type { LucideIcon } from "lucide-react";
 import { usePathname } from "next/navigation";
 import {
     LayoutDashboard,
@@ -8,7 +10,6 @@ import {
     Users,
     CreditCard,
     Settings,
-    Shield,
     Layers,
     Server,
     FileText,
@@ -22,8 +23,6 @@ import {
     PanelLeft,
 } from "lucide-react";
 import { useState, useEffect } from "react";
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-import { cn } from "@/lib/utils";
 
 interface AdminSidebarProps {
     user: {
@@ -51,7 +50,7 @@ const navItems = [
     { href: "/admin/blog", label: "Blog", icon: FileText },
     { href: "/admin/analytics/blog", label: "Blog Analytics", icon: TrendingUp },
     { href: "/admin/settings", label: "Settings", icon: Settings },
-];
+] satisfies Array<{ href: Route; label: string; icon: LucideIcon }>;
 
 type Theme = "dark" | "light";
 
@@ -99,30 +98,17 @@ export function AdminSidebar({ user }: AdminSidebarProps) {
         localStorage.setItem("admin-sidebar-collapsed", String(next));
     };
 
-    // Tooltip component for collapsed state
-    const Tooltip = ({ children, label }: { children: React.ReactNode; label: string }) => (
-        <div className="group relative">
-            {children}
-            {collapsed && (
-                <div className="pointer-events-none absolute left-full top-1/2 z-50 ml-2 -translate-y-1/2 whitespace-nowrap rounded-md bg-popover px-2.5 py-1.5 text-xs font-medium text-popover-foreground opacity-0 shadow-md transition-opacity group-hover:opacity-100">
-                    {label}
-                </div>
-            )}
-        </div>
-    );
-
     return (
         <aside
-            className={cn(
-                "flex flex-col shrink-0 border-r border-border bg-card transition-all duration-200",
+            className={`flex flex-col shrink-0 border-r border-border bg-card transition-all duration-200 ${
                 collapsed ? "w-16" : "w-64"
-            )}
+            }`}
         >
             {/* Brand selector / Logo */}
             <div className="flex-shrink-0 border-b border-border p-3">
                 {collapsed ? (
                     <div className="flex h-10 items-center justify-center">
-                        <div className={cn("h-8 w-8 rounded-lg", selectedBrand.color)} />
+                        <div className={`h-8 w-8 rounded-lg ${selectedBrand.color}`} />
                     </div>
                 ) : (
                     <>
@@ -131,10 +117,10 @@ export function AdminSidebar({ user }: AdminSidebarProps) {
                             className="flex w-full items-center justify-between rounded-lg bg-muted px-3 py-2 text-sm font-medium hover:bg-muted/80"
                         >
                             <div className="flex items-center gap-2">
-                                <div className={cn("h-3 w-3 rounded-full", selectedBrand.color)} />
+                                <div className={`h-3 w-3 rounded-full ${selectedBrand.color}`} />
                                 <span>{selectedBrand.name}</span>
                             </div>
-                            <ChevronDown className={cn("h-4 w-4 transition-transform", brandDropdownOpen && "rotate-180")} />
+                            <ChevronDown className={`h-4 w-4 transition-transform ${brandDropdownOpen ? "rotate-180" : ""}`} />
                         </button>
 
                         {brandDropdownOpen && (
@@ -146,12 +132,11 @@ export function AdminSidebar({ user }: AdminSidebarProps) {
                                             setSelectedBrand(brand);
                                             setBrandDropdownOpen(false);
                                         }}
-                                        className={cn(
-                                            "flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-muted",
-                                            selectedBrand.id === brand.id && "bg-muted"
-                                        )}
+                                        className={`flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-muted ${
+                                            selectedBrand.id === brand.id ? "bg-muted" : ""
+                                        }`}
                                     >
-                                        <div className={cn("h-3 w-3 rounded-full", brand.color)} />
+                                        <div className={`h-3 w-3 rounded-full ${brand.color}`} />
                                         <span>{brand.name}</span>
                                     </button>
                                 ))}
@@ -177,29 +162,22 @@ export function AdminSidebar({ user }: AdminSidebarProps) {
 
                     const isActive = bestMatch?.href === item.href;
 
-                    const linkContent = (
+                    return (
                         <Link
                             key={item.href}
-                            href={item.href as any}
-                            className={cn(
-                                "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
-                                collapsed && "justify-center px-2",
+                            href={item.href}
+                            className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+                                collapsed ? "justify-center px-2" : ""
+                            } ${
                                 isActive
                                     ? "bg-primary text-primary-foreground"
                                     : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                            )}
+                            }`}
+                            title={collapsed ? item.label : undefined}
                         >
                             <item.icon className="h-4 w-4 shrink-0" />
                             {!collapsed && <span>{item.label}</span>}
                         </Link>
-                    );
-
-                    return collapsed ? (
-                        <Tooltip key={item.href} label={item.label}>
-                            {linkContent}
-                        </Tooltip>
-                    ) : (
-                        linkContent
                     );
                 })}
             </nav>
@@ -207,63 +185,59 @@ export function AdminSidebar({ user }: AdminSidebarProps) {
             {/* Footer */}
             <div className="flex-shrink-0 border-t border-border p-3">
                 {/* Collapse toggle */}
-                <Tooltip label={collapsed ? "Expand" : "Collapse"}>
-                    <button
-                        onClick={toggleCollapsed}
-                        className={cn(
-                            "mb-2 flex w-full items-center rounded-lg px-3 py-2 text-sm text-muted-foreground hover:bg-muted",
-                            collapsed && "justify-center px-2"
-                        )}
-                    >
-                        {collapsed ? (
-                            <PanelLeft className="h-4 w-4" />
-                        ) : (
-                            <>
-                                <PanelLeftClose className="h-4 w-4" />
-                                <span className="ml-3">Collapse</span>
-                            </>
-                        )}
-                    </button>
-                </Tooltip>
+                <button
+                    onClick={toggleCollapsed}
+                    className={`mb-2 flex w-full items-center rounded-lg px-3 py-2 text-sm text-muted-foreground hover:bg-muted ${
+                        collapsed ? "justify-center px-2" : ""
+                    }`}
+                    title={collapsed ? "Expand" : "Collapse"}
+                >
+                    {collapsed ? (
+                        <PanelLeft className="h-4 w-4" />
+                    ) : (
+                        <>
+                            <PanelLeftClose className="h-4 w-4" />
+                            <span className="ml-3">Collapse</span>
+                        </>
+                    )}
+                </button>
 
                 {/* Dark mode toggle */}
-                <Tooltip label={theme === "dark" ? "Light mode" : "Dark mode"}>
-                    <button
-                        onClick={toggleTheme}
-                        className={cn(
-                            "mb-3 flex w-full items-center rounded-lg px-3 py-2 text-sm text-muted-foreground hover:bg-muted",
-                            collapsed ? "justify-center px-2" : "justify-between"
-                        )}
-                    >
-                        {!collapsed && <span>Dark mode</span>}
-                        {mounted ? (
-                            theme === "dark" ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />
-                        ) : (
-                            <span className="h-4 w-4" />
-                        )}
-                    </button>
-                </Tooltip>
+                <button
+                    onClick={toggleTheme}
+                    className={`mb-3 flex w-full items-center rounded-lg px-3 py-2 text-sm text-muted-foreground hover:bg-muted ${
+                        collapsed ? "justify-center px-2" : "justify-between"
+                    }`}
+                    title={theme === "dark" ? "Light mode" : "Dark mode"}
+                >
+                    {!collapsed && <span>Dark mode</span>}
+                    {mounted ? (
+                        theme === "dark" ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />
+                    ) : (
+                        <span className="h-4 w-4" />
+                    )}
+                </button>
 
                 {/* User info */}
-                <Tooltip label={user.email}>
-                    <div className={cn(
-                        "flex items-center gap-3",
-                        collapsed && "justify-center"
-                    )}>
-                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-medium text-primary-foreground">
-                            {user.name?.[0]?.toUpperCase() || user.email[0].toUpperCase()}
-                        </div>
-                        {!collapsed && (
-                            <>
-                                <div className="flex-1 overflow-hidden">
-                                    <p className="truncate text-sm font-medium">{user.name || "Admin"}</p>
-                                    <p className="truncate text-xs text-muted-foreground">{user.email}</p>
-                                </div>
-                                <Shield className="h-4 w-4 shrink-0 text-orange-500" />
-                            </>
-                        )}
+                <div
+                    className={`flex items-center gap-3 ${collapsed ? "justify-center" : ""}`}
+                    title={user.email}
+                >
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-medium text-primary-foreground">
+                        {user.name?.[0]?.toUpperCase() || user.email[0].toUpperCase()}
                     </div>
-                </Tooltip>
+                    {!collapsed && (
+                        <>
+                            <div className="flex-1 overflow-hidden">
+                                <p className="truncate text-sm font-medium">{user.name || "Admin"}</p>
+                                <p className="truncate text-xs text-muted-foreground">{user.email}</p>
+                            </div>
+                            <span className="text-[10px] uppercase text-muted-foreground">
+                                {user.role}
+                            </span>
+                        </>
+                    )}
+                </div>
             </div>
         </aside>
     );

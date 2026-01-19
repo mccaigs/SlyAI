@@ -2,22 +2,21 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { hasWorkspaceAccess, getWorkspaceAIContext, getWorkspaceMessages } from "@/lib/workspaces/workspace-service";
 import { executeAiTaskStream } from "@/lib/ai/executor";
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 import { generateId } from "@/lib/id-utils";
 import { prisma } from "@/lib/prisma";
 import type { CoreMessage } from "ai";
 
 export async function POST(
   req: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const session = await auth();
   if (!session?.user?.id) {
     return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
   }
 
+  const { id: workspaceId } = await params;
   const userId = session.user.id;
-  const workspaceId = params.id;
 
   // Check access
   const access = await hasWorkspaceAccess(workspaceId, userId);
@@ -97,8 +96,6 @@ ${workspaceContext.contextText}
     });
 
     // Return streaming response
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const encoder = new TextEncoder();
     const stream = new ReadableStream({
       async start(controller) {
         const reader = result.stream.getReader();

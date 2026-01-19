@@ -135,6 +135,7 @@ export async function getWorkspace(workspaceId: string, userId: string) {
         select: {
           id: true,
           title: true,
+          content: true,
           createdAt: true,
           updatedAt: true,
         },

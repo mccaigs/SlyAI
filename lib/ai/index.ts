@@ -15,7 +15,6 @@
 
 // ===== CENTRAL EXECUTION LAYER (PRIMARY API) =====
 // This is the ONLY way to execute AI models
-export * from "./sdk";
 export {
     executeAiTask,
     executeAiTaskStream,
@@ -79,6 +78,33 @@ export {
     type ModelInfo,
 } from "./adapters";
 
-// Legacy exports (backward compatibility - will be deprecated)
-export * from "./models";
-export * from "./router";
+// SDK exports (provider instances)
+export {
+    openai,
+    getModel,
+    defaultModel,
+} from "./sdk";
+
+// Legacy model definitions (backward compatibility - will be deprecated)
+export {
+    MODELS,
+    canAccessModel,
+    getModelsForPlan,
+    getDefaultModelForPlan,
+    getModelConfig,
+    type SubscriptionPlan,
+    type ModelConfig,
+} from "./models";
+
+// Legacy router exports (backward compatibility - will be deprecated)
+export {
+    getProviderModel,
+    createChatStream,
+    createChatResponse,
+    SYSTEM_PROMPTS,
+    getSystemPrompt,
+    type ChatRequest,
+    type ChatStreamResult,
+    type ChatMode,
+} from "./router";
+

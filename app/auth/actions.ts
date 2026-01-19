@@ -110,7 +110,7 @@ export async function registerAction(
     });
   } catch {}
 
-  redirect("/chat" as any);
+  redirect("/chat");
 }
 
 export async function loginAction(formData: FormData) {
@@ -158,5 +158,5 @@ export async function loginAction(formData: FormData) {
     );
   }
 
-  redirect("/chat" as any);
+  redirect("/chat");
 }

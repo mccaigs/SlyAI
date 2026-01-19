@@ -2,12 +2,12 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { 
-  BookOpen, 
-  BrainCircuit, 
-  Clock, 
-  Layers, 
-  Loader2, 
+import {
+  BookOpen,
+  BrainCircuit,
+  Clock,
+  Layers,
+  Loader2,
   Sparkles,
   CheckCircle2
 } from "lucide-react";
@@ -29,11 +29,11 @@ export function StudyClient() {
 
     try {
       const result = await generateStudyPlan(topic);
-      
-      if (result.success && result.plan) {
+
+      if (result.success) {
         setPlan(result.plan);
       } else {
-        setError(result.error || "Failed to generate plan");
+        setError(result.error);
       }
     } catch {
       setError("An unexpected error occurred");
@@ -51,7 +51,7 @@ export function StudyClient() {
         </div>
         <h1 className="text-3xl font-bold tracking-tight text-foreground">AI Study Planner</h1>
         <p className="text-muted-foreground max-w-lg mx-auto">
-          Enter a topic you want to master. We'll create a personalized study plan adapted to your learning style and needs.
+          Enter a topic you want to master. We&apos;ll create a personalized study plan adapted to your learning style and needs.
         </p>
       </div>
 
@@ -66,8 +66,8 @@ export function StudyClient() {
             className="flex-1 bg-transparent px-4 py-3 text-foreground placeholder:text-muted-foreground focus:outline-none"
             onKeyDown={(e) => e.key === "Enter" && handleGenerate()}
           />
-          <Button 
-            onClick={handleGenerate} 
+          <Button
+            onClick={handleGenerate}
             disabled={!topic.trim() || isGenerating}
             className="rounded-xl px-6 py-6"
           >
@@ -88,7 +88,7 @@ export function StudyClient() {
 
       {/* Error State */}
       {error && (
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           className="p-4 rounded-xl bg-destructive/10 text-destructive border border-destructive/20 text-center"
@@ -112,11 +112,10 @@ export function StudyClient() {
                 <div>
                   <h2 className="text-2xl font-bold text-foreground">{plan.title}</h2>
                   <div className="flex items-center gap-2 mt-2">
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium border ${
-                      plan.difficulty === 'Beginner' ? 'bg-green-500/10 text-green-500 border-green-500/20' :
-                      plan.difficulty === 'Intermediate' ? 'bg-yellow-500/10 text-yellow-500 border-yellow-500/20' :
-                      'bg-red-500/10 text-red-500 border-red-500/20'
-                    }`}>
+                    <span className={`px-3 py-1 rounded-full text-xs font-medium border ${plan.difficulty === 'Beginner' ? 'bg-green-500/10 text-green-500 border-green-500/20' :
+                        plan.difficulty === 'Intermediate' ? 'bg-yellow-500/10 text-yellow-500 border-yellow-500/20' :
+                          'bg-red-500/10 text-red-500 border-red-500/20'
+                      }`}>
                       {plan.difficulty}
                     </span>
                     <span className="text-muted-foreground text-sm flex items-center gap-1">
@@ -128,7 +127,7 @@ export function StudyClient() {
                   New Plan
                 </Button>
               </div>
-              
+
               <p className="text-muted-foreground leading-relaxed">
                 {plan.summary}
               </p>
