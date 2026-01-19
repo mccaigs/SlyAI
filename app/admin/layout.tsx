@@ -43,6 +43,11 @@ export default async function AdminLayout({
         select: { name: true, email: true, role: true },
     });
 
+    // Edge case: user should exist since session is valid, but handle gracefully
+    if (!user) {
+        redirect("/login?callbackUrl=/admin");
+    }
+
     return (
         <div className="flex min-h-screen bg-background">
             {/* Sidebar - natural height */}
