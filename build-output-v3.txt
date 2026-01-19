@@ -1,0 +1,135 @@
+﻿
+> studentlyai@0.1.0 prebuild
+> npx tsx scripts/validate-locales.ts
+
+­ƒöì Validating locales...
+
+­ƒôï Found 39 supported locales
+
+­ƒôØ Base locale (en.json) has 16 top-level keys
+
+ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+
+Ô£à All locale files validated successfully!
+   Checked 39 locales
+ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+
+
+> studentlyai@0.1.0 build
+> next build
+
+   Ôû▓ Next.js 15.5.4
+   - Environments: .env.local, .env
+   - Experiments (use with caution):
+     ┬À serverActions
+     Ô£ô reactCompiler
+
+   Creating an optimized production build ...
+ Ô£ô Compiled successfully in 27.0s
+   Skipping linting
+   Checking validity of types ...
+node.exe : Failed to 
+compile.
+At line:1 char:1
++ & "C:\Program 
+Files\nodejs/node.exe" "C:\U
+sers\User\AppData\Roaming\n 
+...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~
+    + CategoryInfo          
+    : NotSpecified: (Faile  
+  d to compile.:String) [   
+ ], RemoteException
+    + FullyQualifiedErrorId 
+    : NativeCommandError
+ 
+
+./app/(locale)/(app)/academi
+c/actions.ts:119:16
+Type error: Conversion of 
+type 'ZodObject<{ title: 
+ZodString; thesis: 
+ZodString; targetAudience: 
+ZodString; sections: 
+ZodArray<ZodObject<{ 
+heading: ZodString; 
+contentPoints: 
+ZodArray<ZodString, 
+"many">; 
+estimatedWordCount: 
+ZodNumber; }, "strip", 
+ZodTypeAny, { ...; }, { 
+...; }>, "many">; 
+academicTone: ZodString; }, 
+"strip", ZodTypeAny, { ...; 
+}, { ...' to type '{ title: 
+string; thesis: string; 
+targetAudience: string; 
+sections: { heading: 
+string; contentPoints: 
+string[]; 
+estimatedWordCount: number; 
+}[]; academicTone: string; 
+}' may be a mistake because 
+neither type sufficiently 
+overlaps with the other. If 
+this was intentional, 
+convert the expression to 
+'unknown' first.
+  Type 'ZodObject<{ title: 
+ZodString; thesis: 
+ZodString; targetAudience: 
+ZodString; sections: 
+ZodArray<ZodObject<{ 
+heading: ZodString; 
+contentPoints: 
+ZodArray<ZodString, 
+"many">; 
+estimatedWordCount: 
+ZodNumber; }, "strip", 
+ZodTypeAny, { ...; }, { 
+...; }>, "many">; 
+academicTone: ZodString; }, 
+"strip", ZodTypeAny, { ...; 
+}, { ...' is missing the 
+following properties from 
+type '{ title: string; 
+thesis: string; 
+targetAudience: string; 
+sections: { heading: 
+string; contentPoints: 
+string[]; 
+estimatedWordCount: number; 
+}[]; academicTone: string; 
+}': title, thesis, 
+targetAudience, sections, 
+academicTone
+
+[0m [90m 117 |[39m     
+[36mreturn[39m {
+ [90m 118 |[39m       
+success[33m:[39m 
+[36mtrue[39m[33m,[39m
+[31m[1m>[22m[39m[90m 
+119 |[39m       
+outline[33m:[39m 
+result[33m.[39mobject 
+[36mas[39m [33mEssayOutli
+ne[39m[33m,[39m
+ [90m     |[39m           
+     [31m[1m^[22m[39m
+ [90m 120 |[39m       
+remaining[33m:[39m entitle
+ment[33m.[39mremaining 
+[33m-[39m 
+[35m1[39m[33m,[39m
+ [90m 121 |[39m     
+}[33m;[39m
+ [90m 122 |[39m   } 
+[36mcatch[39m (error) 
+{[0m
+Next.js build worker exited 
+with code: 1 and signal: 
+null

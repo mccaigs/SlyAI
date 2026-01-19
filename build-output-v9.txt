@@ -1,0 +1,91 @@
+﻿
+> studentlyai@0.1.0 prebuild
+> npx tsx scripts/validate-locales.ts
+
+­ƒöì Validating locales...
+
+­ƒôï Found 39 supported locales
+
+­ƒôØ Base locale (en.json) has 16 top-level keys
+
+ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+
+Ô£à All locale files validated successfully!
+   Checked 39 locales
+ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+
+
+> studentlyai@0.1.0 build
+> next build
+
+   Ôû▓ Next.js 15.5.4
+   - Environments: .env.local, .env
+   - Experiments (use with caution):
+     ┬À serverActions
+     Ô£ô reactCompiler
+
+   Creating an optimized production build ...
+ Ô£ô Compiled successfully in 16.6s
+   Skipping linting
+   Checking validity of types ...
+node.exe : Failed to 
+compile.
+At line:1 char:1
++ & "C:\Program 
+Files\nodejs/node.exe" "C:\U
+sers\User\AppData\Roaming\n 
+...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~
+    + CategoryInfo          
+    : NotSpecified: (Faile  
+  d to compile.:String) [   
+ ], RemoteException
+    + FullyQualifiedErrorId 
+    : NativeCommandError
+ 
+
+./lib/ai/model-resolver.ts:3
+9:36
+Type error: Property 
+'capabilities' does not 
+exist on type '{ id: 
+string; createdAt: Date; 
+updatedAt: Date; name: 
+string; brand: string; 
+isPublic: boolean; 
+description: string | null; 
+displayOrder: number; slug: 
+string; isActive: boolean; 
+isHighlighted: boolean; 
+isFairUse: boolean; 
+defaultAutoModelId: string 
+| null; }'.
+
+[0m [90m 37 |[39m     }
+ [90m 38 |[39m
+[31m[1m>[22m[39m[90m 
+39 |[39m     
+[36mconst[39m 
+planCapabilities 
+[33m=[39m (plan[33m.[39m
+capabilities [36mas[39m 
+string[]) [33m||[39m 
+[][33m;[39m
+ [90m    |[39m            
+                        
+[31m[1m^[22m[39m
+ [90m 40 |[39m
+ [90m 41 |[39m     
+[90m// 3. Map action/mode 
+to required 
+capabilities[39m
+ [90m 42 |[39m     
+[36mconst[39m requiredCapa
+bilities[33m:[39m 
+string[] [33m=[39m 
+[][33m;[39m[0m
+Next.js build worker exited 
+with code: 1 and signal: 
+null

@@ -1,0 +1,1067 @@
+﻿
+> studentlyai@0.1.0 prebuild
+> npx tsx scripts/validate-locales.ts
+
+­ƒöì Validating locales...
+
+­ƒôï Found 39 supported locales
+
+­ƒôØ Base locale (en.json) has 16 top-level keys
+
+ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+
+Ô£à All locale files validated successfully!
+   Checked 39 locales
+ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+
+
+> studentlyai@0.1.0 build
+> next build
+
+   Ôû▓ Next.js 15.5.4
+   - Environments: .env.local, .env
+   - Experiments (use with caution):
+     ┬À serverActions
+     Ô£ô reactCompiler
+
+   Creating an optimized production build ...
+ Ô£ô Compiled successfully in 30.5s
+   Skipping linting
+   Checking validity of types ...
+   Collecting page data ...
+   Generating static pages (0/90) ...
+node.exe : [Not 
+Found] Auth error: 
+Error: Dynamic 
+server usage: Route 
+/admin/analytics 
+couldn't be rendered 
+statically because 
+it used `headers`. 
+See more info here: h
+ttps://nextjs.org/doc
+s/messages/dynamic-se
+rver-error
+At line:1 char:1
++ & "C:\Program Files
+\nodejs/node.exe" "C:
+\Users\User\AppData\R
+oaming\n ...
++ ~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~
+    + CategoryInfo   
+           : NotSpe  
+  cified: ([Not Fo   
+ und] Aut...ic-se    
+rver-error:Strin    
+g) [], RemoteExc    
+eption
+    + FullyQualified 
+   ErrorId : Native  
+  CommandError
+ 
+    at s (C:\dev\Stud
+entlyAI\.next\server\
+chunks\5745.js:1:3283
+5)
+    at m (C:\dev\Stud
+entlyAI\.next\server\
+chunks\6802.js:1:1103
+6)
+    at <unknown> (C:\
+dev\StudentlyAI\.next
+\server\chunks\3112.j
+s:368:57387)
+    at i (C:\dev\Stud
+entlyAI\.next\server\
+chunks\724.js:1:216)
+    at stringify 
+(<anonymous>) {
+  description: 
+"Route 
+/admin/analytics 
+couldn't be rendered 
+statically because 
+it used `headers`. 
+See more info here: h
+ttps://nextjs.org/doc
+s/messages/dynamic-se
+rver-error",
+  digest: 'DYNAMIC_SE
+RVER_USAGE'
+}
+[Admin Layout] Auth 
+error: Error: 
+Dynamic server 
+usage: Route 
+/admin/analytics 
+couldn't be rendered 
+statically because 
+it used `headers`. 
+See more info here: h
+ttps://nextjs.org/doc
+s/messages/dynamic-se
+rver-error
+    at s (C:\dev\Stud
+entlyAI\.next\server\
+chunks\5745.js:1:3283
+5)
+    at m (C:\dev\Stud
+entlyAI\.next\server\
+chunks\6802.js:1:1103
+6)
+    at <unknown> (C:\
+dev\StudentlyAI\.next
+\server\chunks\3112.j
+s:368:57387)
+    at i (C:\dev\Stud
+entlyAI\.next\server\
+app\admin\providers\n
+ew\page.js:2:8266)
+    at stringify 
+(<anonymous>) {
+  description: 
+"Route 
+/admin/analytics 
+couldn't be rendered 
+statically because 
+it used `headers`. 
+See more info here: h
+ttps://nextjs.org/doc
+s/messages/dynamic-se
+rver-error",
+  digest: 'DYNAMIC_SE
+RVER_USAGE'
+}
+[Not Found] Auth 
+error: Error: 
+Dynamic server 
+usage: Route /admin/a
+nalytics/blog 
+couldn't be rendered 
+statically because 
+it used `headers`. 
+See more info here: h
+ttps://nextjs.org/doc
+s/messages/dynamic-se
+rver-error
+    at s (C:\dev\Stud
+entlyAI\.next\server\
+chunks\5745.js:1:3283
+5)
+    at m (C:\dev\Stud
+entlyAI\.next\server\
+chunks\6802.js:1:1103
+6)
+    at <unknown> (C:\
+dev\StudentlyAI\.next
+\server\chunks\3112.j
+s:368:57387)
+    at i (C:\dev\Stud
+entlyAI\.next\server\
+chunks\724.js:1:216)
+    at stringify 
+(<anonymous>) {
+  description: 
+"Route /admin/analyti
+cs/blog couldn't be 
+rendered statically 
+because it used 
+`headers`. See more 
+info here: https://ne
+xtjs.org/docs/message
+s/dynamic-server-erro
+r",
+  digest: 'DYNAMIC_SE
+RVER_USAGE'
+}
+[Admin Layout] Auth 
+error: Error: 
+Dynamic server 
+usage: Route /admin/a
+nalytics/blog 
+couldn't be rendered 
+statically because 
+it used `headers`. 
+See more info here: h
+ttps://nextjs.org/doc
+s/messages/dynamic-se
+rver-error
+    at s (C:\dev\Stud
+entlyAI\.next\server\
+chunks\5745.js:1:3283
+5)
+    at m (C:\dev\Stud
+entlyAI\.next\server\
+chunks\6802.js:1:1103
+6)
+    at <unknown> (C:\
+dev\StudentlyAI\.next
+\server\chunks\3112.j
+s:368:57387)
+    at i (C:\dev\Stud
+entlyAI\.next\server\
+app\admin\providers\n
+ew\page.js:2:8266)
+    at stringify 
+(<anonymous>) {
+  description: 
+"Route /admin/analyti
+cs/blog couldn't be 
+rendered statically 
+because it used 
+`headers`. See more 
+info here: https://ne
+xtjs.org/docs/message
+s/dynamic-server-erro
+r",
+  digest: 'DYNAMIC_SE
+RVER_USAGE'
+}
+[Not Found] Auth 
+error: Error: 
+Dynamic server 
+usage: Route 
+/admin/models 
+couldn't be rendered 
+statically because 
+it used `headers`. 
+See more info here: h
+ttps://nextjs.org/doc
+s/messages/dynamic-se
+rver-error
+    at s (C:\dev\Stud
+entlyAI\.next\server\
+chunks\5745.js:1:3283
+5)
+    at m (C:\dev\Stud
+entlyAI\.next\server\
+chunks\6802.js:1:1103
+6)
+    at <unknown> (C:\
+dev\StudentlyAI\.next
+\server\chunks\3112.j
+s:368:57387)
+    at i (C:\dev\Stud
+entlyAI\.next\server\
+chunks\724.js:1:216)
+    at stringify 
+(<anonymous>) {
+  description: 
+"Route /admin/models 
+couldn't be rendered 
+statically because 
+it used `headers`. 
+See more info here: h
+ttps://nextjs.org/doc
+s/messages/dynamic-se
+rver-error",
+  digest: 'DYNAMIC_SE
+RVER_USAGE'
+}
+[Admin Layout] Auth 
+error: Error: 
+Dynamic server 
+usage: Route 
+/admin/models 
+couldn't be rendered 
+statically because 
+it used `headers`. 
+See more info here: h
+ttps://nextjs.org/doc
+s/messages/dynamic-se
+rver-error
+    at s (C:\dev\Stud
+entlyAI\.next\server\
+chunks\5745.js:1:3283
+5)
+    at m (C:\dev\Stud
+entlyAI\.next\server\
+chunks\6802.js:1:1103
+6)
+    at <unknown> (C:\
+dev\StudentlyAI\.next
+\server\chunks\3112.j
+s:368:57387)
+    at i (C:\dev\Stud
+entlyAI\.next\server\
+app\admin\providers\n
+ew\page.js:2:8266)
+    at stringify 
+(<anonymous>) {
+  description: 
+"Route /admin/models 
+couldn't be rendered 
+statically because 
+it used `headers`. 
+See more info here: h
+ttps://nextjs.org/doc
+s/messages/dynamic-se
+rver-error",
+  digest: 'DYNAMIC_SE
+RVER_USAGE'
+}
+[Admin Models] Auth 
+error: Error: 
+Dynamic server 
+usage: Route 
+/admin/models 
+couldn't be rendered 
+statically because 
+it used `headers`. 
+See more info here: h
+ttps://nextjs.org/doc
+s/messages/dynamic-se
+rver-error
+    at s (C:\dev\Stud
+entlyAI\.next\server\
+chunks\5745.js:1:3283
+5)
+    at m (C:\dev\Stud
+entlyAI\.next\server\
+chunks\6802.js:1:1103
+6)
+    at <unknown> (C:\
+dev\StudentlyAI\.next
+\server\chunks\3112.j
+s:368:57387)
+    at j (C:\dev\Stud
+entlyAI\.next\server\
+app\admin\models\page
+.js:2:8400)
+    at stringify 
+(<anonymous>) {
+  description: 
+"Route /admin/models 
+couldn't be rendered 
+statically because 
+it used `headers`. 
+See more info here: h
+ttps://nextjs.org/doc
+s/messages/dynamic-se
+rver-error",
+  digest: 'DYNAMIC_SE
+RVER_USAGE'
+}
+[Not Found] Auth 
+error: Error: 
+Dynamic server 
+usage: Route /admin/a
+nalytics/profitabilit
+y couldn't be 
+rendered statically 
+because it used 
+`headers`. See more 
+info here: https://ne
+xtjs.org/docs/message
+s/dynamic-server-erro
+r
+    at s (C:\dev\Stud
+entlyAI\.next\server\
+chunks\5745.js:1:3283
+5)
+    at m (C:\dev\Stud
+entlyAI\.next\server\
+chunks\6802.js:1:1103
+6)
+    at <unknown> (C:\
+dev\StudentlyAI\.next
+\server\chunks\3112.j
+s:368:57387)
+    at i (C:\dev\Stud
+entlyAI\.next\server\
+chunks\724.js:1:216)
+    at stringify 
+(<anonymous>) {
+  description: 
+"Route /admin/analyti
+cs/profitability 
+couldn't be rendered 
+statically because 
+it used `headers`. 
+See more info here: h
+ttps://nextjs.org/doc
+s/messages/dynamic-se
+rver-error",
+  digest: 'DYNAMIC_SE
+RVER_USAGE'
+}
+[Admin Layout] Auth 
+error: Error: 
+Dynamic server 
+usage: Route /admin/a
+nalytics/profitabilit
+y couldn't be 
+rendered statically 
+because it used 
+`headers`. See more 
+info here: https://ne
+xtjs.org/docs/message
+s/dynamic-server-erro
+r
+    at s (C:\dev\Stud
+entlyAI\.next\server\
+chunks\5745.js:1:3283
+5)
+    at m (C:\dev\Stud
+entlyAI\.next\server\
+chunks\6802.js:1:1103
+6)
+    at <unknown> (C:\
+dev\StudentlyAI\.next
+\server\chunks\3112.j
+s:368:57387)
+    at i (C:\dev\Stud
+entlyAI\.next\server\
+app\admin\providers\n
+ew\page.js:2:8266)
+    at stringify 
+(<anonymous>) {
+  description: 
+"Route /admin/analyti
+cs/profitability 
+couldn't be rendered 
+statically because 
+it used `headers`. 
+See more info here: h
+ttps://nextjs.org/doc
+s/messages/dynamic-se
+rver-error",
+  digest: 'DYNAMIC_SE
+RVER_USAGE'
+}
+[Not Found] Auth 
+error: Error: 
+Dynamic server 
+usage: Route 
+/admin/providers/new 
+couldn't be rendered 
+statically because 
+it used `headers`. 
+See more info here: h
+ttps://nextjs.org/doc
+s/messages/dynamic-se
+rver-error
+    at s (C:\dev\Stud
+entlyAI\.next\server\
+chunks\5745.js:1:3283
+5)
+    at m (C:\dev\Stud
+entlyAI\.next\server\
+chunks\6802.js:1:1103
+6)
+    at <unknown> (C:\
+dev\StudentlyAI\.next
+\server\chunks\3112.j
+s:368:57387)
+    at i (C:\dev\Stud
+entlyAI\.next\server\
+chunks\724.js:1:216)
+    at stringify 
+(<anonymous>) {
+  description: 
+"Route 
+/admin/providers/new 
+couldn't be rendered 
+statically because 
+it used `headers`. 
+See more info here: h
+ttps://nextjs.org/doc
+s/messages/dynamic-se
+rver-error",
+  digest: 'DYNAMIC_SE
+RVER_USAGE'
+}
+[Admin Layout] Auth 
+error: Error: 
+Dynamic server 
+usage: Route 
+/admin/providers/new 
+couldn't be rendered 
+statically because 
+it used `headers`. 
+See more info here: h
+ttps://nextjs.org/doc
+s/messages/dynamic-se
+rver-error
+    at s (C:\dev\Stud
+entlyAI\.next\server\
+chunks\5745.js:1:3283
+5)
+    at m (C:\dev\Stud
+entlyAI\.next\server\
+chunks\6802.js:1:1103
+6)
+    at <unknown> (C:\
+dev\StudentlyAI\.next
+\server\chunks\3112.j
+s:368:57387)
+    at i (C:\dev\Stud
+entlyAI\.next\server\
+app\admin\providers\n
+ew\page.js:2:8266)
+    at stringify 
+(<anonymous>) {
+  description: 
+"Route 
+/admin/providers/new 
+couldn't be rendered 
+statically because 
+it used `headers`. 
+See more info here: h
+ttps://nextjs.org/doc
+s/messages/dynamic-se
+rver-error",
+  digest: 'DYNAMIC_SE
+RVER_USAGE'
+}
+[Not Found] Auth 
+error: Error: 
+Dynamic server 
+usage: Route 
+/admin/blog couldn't 
+be rendered 
+statically because 
+it used `headers`. 
+See more info here: h
+ttps://nextjs.org/doc
+s/messages/dynamic-se
+rver-error
+    at s (C:\dev\Stud
+entlyAI\.next\server\
+chunks\5745.js:1:3283
+5)
+    at m (C:\dev\Stud
+entlyAI\.next\server\
+chunks\6802.js:1:1103
+6)
+    at <unknown> (C:\
+dev\StudentlyAI\.next
+\server\chunks\3112.j
+s:368:57387)
+    at i (C:\dev\Stud
+entlyAI\.next\server\
+chunks\724.js:1:216)
+    at stringify 
+(<anonymous>) {
+  description: 
+"Route /admin/blog 
+couldn't be rendered 
+statically because 
+it used `headers`. 
+See more info here: h
+ttps://nextjs.org/doc
+s/messages/dynamic-se
+rver-error",
+  digest: 'DYNAMIC_SE
+RVER_USAGE'
+}
+[Admin Layout] Auth 
+error: Error: 
+Dynamic server 
+usage: Route 
+/admin/blog couldn't 
+be rendered 
+statically because 
+it used `headers`. 
+See more info here: h
+ttps://nextjs.org/doc
+s/messages/dynamic-se
+rver-error
+    at s (C:\dev\Stud
+entlyAI\.next\server\
+chunks\5745.js:1:3283
+5)
+    at m (C:\dev\Stud
+entlyAI\.next\server\
+chunks\6802.js:1:1103
+6)
+    at <unknown> (C:\
+dev\StudentlyAI\.next
+\server\chunks\3112.j
+s:368:57387)
+    at i (C:\dev\Stud
+entlyAI\.next\server\
+app\admin\providers\n
+ew\page.js:2:8266)
+    at stringify 
+(<anonymous>) {
+  description: 
+"Route /admin/blog 
+couldn't be rendered 
+statically because 
+it used `headers`. 
+See more info here: h
+ttps://nextjs.org/doc
+s/messages/dynamic-se
+rver-error",
+  digest: 'DYNAMIC_SE
+RVER_USAGE'
+}
+[Not Found] Auth 
+error: Error: 
+Dynamic server 
+usage: Route /files 
+couldn't be rendered 
+statically because 
+it used `headers`. 
+See more info here: h
+ttps://nextjs.org/doc
+s/messages/dynamic-se
+rver-error
+    at s (C:\dev\Stud
+entlyAI\.next\server\
+chunks\5745.js:1:3283
+5)
+    at m (C:\dev\Stud
+entlyAI\.next\server\
+chunks\6802.js:1:1103
+6)
+    at <unknown> (C:\
+dev\StudentlyAI\.next
+\server\chunks\3112.j
+s:368:57387)
+    at i (C:\dev\Stud
+entlyAI\.next\server\
+chunks\724.js:1:216)
+    at stringify 
+(<anonymous>) {
+  description: 
+"Route /files 
+couldn't be rendered 
+statically because 
+it used `headers`. 
+See more info here: h
+ttps://nextjs.org/doc
+s/messages/dynamic-se
+rver-error",
+  digest: 'DYNAMIC_SE
+RVER_USAGE'
+}
+[Not Found] Auth 
+error: Error: 
+Dynamic server 
+usage: Route /groups 
+couldn't be rendered 
+statically because 
+it used `headers`. 
+See more info here: h
+ttps://nextjs.org/doc
+s/messages/dynamic-se
+rver-error
+    at s (C:\dev\Stud
+entlyAI\.next\server\
+chunks\5745.js:1:3283
+5)
+    at m (C:\dev\Stud
+entlyAI\.next\server\
+chunks\6802.js:1:1103
+6)
+    at <unknown> (C:\
+dev\StudentlyAI\.next
+\server\chunks\3112.j
+s:368:57387)
+    at i (C:\dev\Stud
+entlyAI\.next\server\
+chunks\724.js:1:216)
+    at stringify 
+(<anonymous>) {
+  description: 
+"Route /groups 
+couldn't be rendered 
+statically because 
+it used `headers`. 
+See more info here: h
+ttps://nextjs.org/doc
+s/messages/dynamic-se
+rver-error",
+  digest: 'DYNAMIC_SE
+RVER_USAGE'
+}
+[Not Found] Auth 
+error: Error: 
+Dynamic server 
+usage: Route /search 
+couldn't be rendered 
+statically because 
+it used `headers`. 
+See more info here: h
+ttps://nextjs.org/doc
+s/messages/dynamic-se
+rver-error
+    at s (C:\dev\Stud
+entlyAI\.next\server\
+chunks\5745.js:1:3283
+5)
+    at m (C:\dev\Stud
+entlyAI\.next\server\
+chunks\6802.js:1:1103
+6)
+    at <unknown> (C:\
+dev\StudentlyAI\.next
+\server\chunks\3112.j
+s:368:57387)
+    at i (C:\dev\Stud
+entlyAI\.next\server\
+chunks\724.js:1:216)
+    at stringify 
+(<anonymous>) {
+  description: 
+"Route /search 
+couldn't be rendered 
+statically because 
+it used `headers`. 
+See more info here: h
+ttps://nextjs.org/doc
+s/messages/dynamic-se
+rver-error",
+  digest: 'DYNAMIC_SE
+RVER_USAGE'
+}
+[Not Found] Auth 
+error: Error: 
+Dynamic server 
+usage: Route 
+/settings couldn't 
+be rendered 
+statically because 
+it used `headers`. 
+See more info here: h
+ttps://nextjs.org/doc
+s/messages/dynamic-se
+rver-error
+    at s (C:\dev\Stud
+entlyAI\.next\server\
+chunks\5745.js:1:3283
+5)
+    at m (C:\dev\Stud
+entlyAI\.next\server\
+chunks\6802.js:1:1103
+6)
+    at <unknown> (C:\
+dev\StudentlyAI\.next
+\server\chunks\3112.j
+s:368:57387)
+    at i (C:\dev\Stud
+entlyAI\.next\server\
+chunks\724.js:1:216)
+    at stringify 
+(<anonymous>) {
+  description: 
+"Route /settings 
+couldn't be rendered 
+statically because 
+it used `headers`. 
+See more info here: h
+ttps://nextjs.org/doc
+s/messages/dynamic-se
+rver-error",
+  digest: 'DYNAMIC_SE
+RVER_USAGE'
+}
+[Not Found] Auth 
+error: Error: 
+Dynamic server 
+usage: Route 
+/academic couldn't 
+be rendered 
+statically because 
+it used `headers`. 
+See more info here: h
+ttps://nextjs.org/doc
+s/messages/dynamic-se
+rver-error
+    at s (C:\dev\Stud
+entlyAI\.next\server\
+chunks\5745.js:1:3283
+5)
+    at m (C:\dev\Stud
+entlyAI\.next\server\
+chunks\6802.js:1:1103
+6)
+    at <unknown> (C:\
+dev\StudentlyAI\.next
+\server\chunks\3112.j
+s:368:57387)
+    at i (C:\dev\Stud
+entlyAI\.next\server\
+chunks\724.js:1:216)
+    at stringify 
+(<anonymous>) {
+  description: 
+"Route /academic 
+couldn't be rendered 
+statically because 
+it used `headers`. 
+See more info here: h
+ttps://nextjs.org/doc
+s/messages/dynamic-se
+rver-error",
+  digest: 'DYNAMIC_SE
+RVER_USAGE'
+}
+[Not Found] Auth 
+error: Error: 
+Dynamic server 
+usage: Route /study 
+couldn't be rendered 
+statically because 
+it used `headers`. 
+See more info here: h
+ttps://nextjs.org/doc
+s/messages/dynamic-se
+rver-error
+    at s (C:\dev\Stud
+entlyAI\.next\server\
+chunks\5745.js:1:3283
+5)
+    at m (C:\dev\Stud
+entlyAI\.next\server\
+chunks\6802.js:1:1103
+6)
+    at <unknown> (C:\
+dev\StudentlyAI\.next
+\server\chunks\3112.j
+s:368:57387)
+    at i (C:\dev\Stud
+entlyAI\.next\server\
+chunks\724.js:1:216)
+    at stringify 
+(<anonymous>) {
+  description: 
+"Route /study 
+couldn't be rendered 
+statically because 
+it used `headers`. 
+See more info here: h
+ttps://nextjs.org/doc
+s/messages/dynamic-se
+rver-error",
+  digest: 'DYNAMIC_SE
+RVER_USAGE'
+}
+[Not Found] Auth 
+error: Error: 
+Dynamic server 
+usage: Route 
+/workspace couldn't 
+be rendered 
+statically because 
+it used `headers`. 
+See more info here: h
+ttps://nextjs.org/doc
+s/messages/dynamic-se
+rver-error
+    at s (C:\dev\Stud
+entlyAI\.next\server\
+chunks\5745.js:1:3283
+5)
+    at m (C:\dev\Stud
+entlyAI\.next\server\
+chunks\6802.js:1:1103
+6)
+    at <unknown> (C:\
+dev\StudentlyAI\.next
+\server\chunks\3112.j
+s:368:57387)
+    at i (C:\dev\Stud
+entlyAI\.next\server\
+chunks\724.js:1:216)
+    at stringify 
+(<anonymous>) {
+  description: 
+"Route /workspace 
+couldn't be rendered 
+statically because 
+it used `headers`. 
+See more info here: h
+ttps://nextjs.org/doc
+s/messages/dynamic-se
+rver-error",
+  digest: 'DYNAMIC_SE
+RVER_USAGE'
+}
+[Not Found] Auth 
+error: Error: 
+Dynamic server 
+usage: Route /blog 
+couldn't be rendered 
+statically because 
+it used `headers`. 
+See more info here: h
+ttps://nextjs.org/doc
+s/messages/dynamic-se
+rver-error
+    at s (C:\dev\Stud
+entlyAI\.next\server\
+chunks\5745.js:1:3283
+5)
+    at m (C:\dev\Stud
+entlyAI\.next\server\
+chunks\6802.js:1:1103
+6)
+    at <unknown> (C:\
+dev\StudentlyAI\.next
+\server\chunks\3112.j
+s:368:57387)
+    at i (C:\dev\Stud
+entlyAI\.next\server\
+chunks\724.js:1:216)
+    at stringify 
+(<anonymous>) {
+  description: 
+"Route /blog 
+couldn't be rendered 
+statically because 
+it used `headers`. 
+See more info here: h
+ttps://nextjs.org/doc
+s/messages/dynamic-se
+rver-error",
+  digest: 'DYNAMIC_SE
+RVER_USAGE'
+}
+[Not Found] Auth 
+error: Error: 
+Dynamic server 
+usage: Route 
+/_not-found couldn't 
+be rendered 
+statically because 
+it used `headers`. 
+See more info here: h
+ttps://nextjs.org/doc
+s/messages/dynamic-se
+rver-error
+    at s (C:\dev\Stud
+entlyAI\.next\server\
+chunks\5745.js:1:3283
+5)
+    at m (C:\dev\Stud
+entlyAI\.next\server\
+chunks\6802.js:1:1103
+6)
+    at <unknown> (C:\
+dev\StudentlyAI\.next
+\server\chunks\3112.j
+s:368:57387)
+    at i (C:\dev\Stud
+entlyAI\.next\server\
+chunks\724.js:1:216)
+    at stringify 
+(<anonymous>) {
+  description: 
+"Route /_not-found 
+couldn't be rendered 
+statically because 
+it used `headers`. 
+See more info here: h
+ttps://nextjs.org/doc
+s/messages/dynamic-se
+rver-error",
+  digest: 'DYNAMIC_SE
+RVER_USAGE'
+}
+[Not Found] Auth 
+error: Error: 
+Dynamic server 
+usage: Route 
+/_not-found couldn't 
+be rendered 
+statically because 
+it used `headers`. 
+See more info here: h
+ttps://nextjs.org/doc
+s/messages/dynamic-se
+rver-error
+    at s (C:\dev\Stud
+entlyAI\.next\server\
+chunks\5745.js:1:3283
+5)
+    at m (C:\dev\Stud
+entlyAI\.next\server\
+chunks\6802.js:1:1103
+6)
+    at <unknown> (C:\
+dev\StudentlyAI\.next
+\server\chunks\3112.j
+s:368:57387)
+    at i (C:\dev\Stud
+entlyAI\.next\server\
+chunks\724.js:1:216)
+    at stringify 
+(<anonymous>) {
+  description: 
+"Route /_not-found 
+couldn't be rendered 
+statically because 
+it used `headers`. 
+See more info here: h
+ttps://nextjs.org/doc
+s/messages/dynamic-se
+rver-error",
+  digest: 'DYNAMIC_SE
+RVER_USAGE'
+}
+   Generating static pages (22/90) 
+   Generating static pages (44/90) 
+prisma:error 
+Invalid `prisma.blogPost.aggregate()` invocation:
+
+
+Can't reach database server at `ep-quiet-flower-abk6o4qa-pooler.eu-west-2.aws.neon.tech:5432`
+
+Please make sure your database server is running at `ep-quiet-flower-abk6o4qa-pooler.eu-west-2.aws.neon.tech:5432`.
+prisma:error 
+Invalid `prisma.blogPost.findMany()` invocation:
+
+
+Can't reach database server at `ep-quiet-flower-abk6o4qa-pooler.eu-west-2.aws.neon.tech:5432`
+
+Please make sure your database server is running at `ep-quiet-flower-abk6o4qa-pooler.eu-west-2.aws.neon.tech:5432`.
+Error occurred 
+prerendering page 
+"/admin/blog". Read 
+more: https://nextjs.
+org/docs/messages/pre
+render-error
+Error [PrismaClientIn
+itializationError]: 
+Invalid `prisma.blogP
+ost.findMany()` 
+invocation:
+
+
+Can't reach database 
+server at `ep-quiet-f
+lower-abk6o4qa-pooler
+.eu-west-2.aws.neon.t
+ech:5432`
+
+Please make sure 
+your database server 
+is running at `ep-qui
+et-flower-abk6o4qa-po
+oler.eu-west-2.aws.ne
+on.tech:5432`.
+    at async m (C:\de
+v\StudentlyAI\.next\s
+erver\app\admin\blog\
+page.js:1:706) {
+  clientVersion: 
+'5.20.0',
+  errorCode: 
+undefined,
+  digest: '23692813'
+}
+Export encountered 
+an error on 
+/admin/blog/page: 
+/admin/blog, exiting 
+the build.
+ Ô¿» Next.js build 
+worker exited with 
+code: 1 and signal: 
+null

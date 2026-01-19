@@ -72,7 +72,7 @@ export const authConfig: NextAuthConfig = {
       if (session.user) {
         session.user.id = token.id as string;
         if (token.role) {
-          session.user.role = token.role;
+          session.user.role = token.role as string;
         }
       }
       return session;

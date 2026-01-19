@@ -1,0 +1,102 @@
+﻿
+> studentlyai@0.1.0 prebuild
+> npx tsx scripts/validate-locales.ts
+
+­ƒöì Validating locales...
+
+­ƒôï Found 39 supported locales
+
+­ƒôØ Base locale (en.json) has 16 top-level keys
+
+ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+
+Ô£à All locale files validated successfully!
+   Checked 39 locales
+ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+
+
+> studentlyai@0.1.0 build
+> next build
+
+   Ôû▓ Next.js 15.5.4
+   - Environments: .env.local, .env
+   - Experiments (use with caution):
+     ┬À serverActions
+     Ô£ô reactCompiler
+
+   Creating an optimized production build ...
+ Ô£ô Compiled successfully in 30.3s
+   Skipping linting
+   Checking validity of types ...
+node.exe : Failed to 
+compile.
+At line:1 char:1
++ & "C:\Program 
+Files\nodejs/node.exe" "C:\U
+sers\User\AppData\Roaming\n 
+...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~
+    + CategoryInfo          
+    : NotSpecified: (Faile  
+  d to compile.:String) [   
+ ], RemoteException
+    + FullyQualifiedErrorId 
+    : NativeCommandError
+ 
+
+./app/(locale)/(app)/onboard
+ing/page.tsx:60:5
+Type error: Type '{ 
+country: string; 
+primaryLanguage: string; 
+educationLevel: string; } | 
+undefined' is not 
+assignable to type 
+'BasicsData | undefined'.
+  Type '{ country: string; 
+primaryLanguage: string; 
+educationLevel: string; }' 
+is not assignable to type 
+'BasicsData'.
+    Types of property 
+'educationLevel' are 
+incompatible.
+      Type 'string' is not 
+assignable to type 
+'EducationLevel'.
+
+[0m [90m 58 |[39m   
+[36mconst[39m 
+initialState[33m:[39m 
+[33mOnboardingState[39m 
+[33m=[39m {
+ [90m 59 |[39m     
+step[33m:[39m currentStep 
+[36mas[39m [35m1[39m 
+[33m|[39m [35m2[39m 
+[33m|[39m [35m3[39m 
+[33m|[39m [35m4[39m 
+[33m|[39m 
+[35m5[39m[33m,[39m
+[31m[1m>[22m[39m[90m 
+60 |[39m     
+basics[33m:[39m profile[3
+3m?[39m[33m.[39mcountry
+ [90m    |[39m     
+[31m[1m^[22m[39m
+ [90m 61 |[39m       
+[33m?[39m {
+ [90m 62 |[39m           
+country[33m:[39m profile[
+33m.[39mcountry[33m,[39m
+ [90m 63 |[39m           
+primaryLanguage[33m:[39m p
+rofile[33m.[39mprimaryLang
+uage [33m?[39m[33m?[39m 
+[32m"en"[39m[33m,[39m[0
+m
+Next.js build worker exited 
+with code: 1 and signal: 
+null

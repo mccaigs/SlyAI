@@ -1,0 +1,82 @@
+﻿
+> studentlyai@0.1.0 prebuild
+> npx tsx scripts/validate-locales.ts
+
+­ƒöì Validating locales...
+
+­ƒôï Found 39 supported locales
+
+­ƒôØ Base locale (en.json) has 16 top-level keys
+
+ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+
+Ô£à All locale files validated successfully!
+   Checked 39 locales
+ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+
+
+> studentlyai@0.1.0 build
+> next build
+
+   Ôû▓ Next.js 15.5.4
+   - Environments: .env.local, .env
+   - Experiments (use with caution):
+     ┬À serverActions
+     Ô£ô reactCompiler
+
+   Creating an optimized production build ...
+ Ô£ô Compiled successfully in 20.8s
+   Skipping linting
+   Checking validity of types ...
+node.exe : Failed to 
+compile.
+At line:1 char:1
++ & "C:\Program 
+Files\nodejs/node.exe" "C:\U
+sers\User\AppData\Roaming\n 
+...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~
+    + CategoryInfo          
+    : NotSpecified: (Faile  
+  d to compile.:String) [   
+ ], RemoteException
+    + FullyQualifiedErrorId 
+    : NativeCommandError
+ 
+
+./app/(locale)/(app)/academi
+c/academic-client.tsx:44:25
+Type error: Property 
+'error' does not exist on 
+type 
+'GenerateOutlineResult'.
+  Property 'error' does not 
+exist on type 
+'GenerateOutlineSuccess'.
+
+[0m [90m 42 |[39m        
+ setOutline(result[33m.[39
+moutline)[33m;[39m
+ [90m 43 |[39m       } 
+[36melse[39m {
+[31m[1m>[22m[39m[90m 
+44 |[39m         setError(r
+esult[33m.[39merror 
+[33m||[39m [32m"Failed 
+to generate 
+outline"[39m)[33m;[39m
+ [90m    |[39m            
+             
+[31m[1m^[22m[39m
+ [90m 45 |[39m       }
+ [90m 46 |[39m     } 
+[36mcatch[39m {
+ [90m 47 |[39m       
+setError([32m"An 
+unexpected error occurred"[
+39m)[33m;[39m[0m
+Next.js build worker exited 
+with code: 1 and signal: 
+null

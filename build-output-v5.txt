@@ -1,0 +1,101 @@
+﻿
+> studentlyai@0.1.0 prebuild
+> npx tsx scripts/validate-locales.ts
+
+­ƒöì Validating locales...
+
+­ƒôï Found 39 supported locales
+
+­ƒôØ Base locale (en.json) has 16 top-level keys
+
+ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+
+Ô£à All locale files validated successfully!
+   Checked 39 locales
+ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+
+
+> studentlyai@0.1.0 build
+> next build
+
+   Ôû▓ Next.js 15.5.4
+   - Environments: .env.local, .env
+   - Experiments (use with caution):
+     ┬À serverActions
+     Ô£ô reactCompiler
+
+   Creating an optimized production build ...
+ Ô£ô Compiled successfully in 30.1s
+   Skipping linting
+   Checking validity of types ...
+node.exe : Failed to 
+compile.
+At line:1 char:1
++ & "C:\Program 
+Files\nodejs/node.exe" "C:\U
+sers\User\AppData\Roaming\n 
+...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~
+    + CategoryInfo          
+    : NotSpecified: (Faile  
+  d to compile.:String) [   
+ ], RemoteException
+    + FullyQualifiedErrorId 
+    : NativeCommandError
+ 
+
+./app/(locale)/(app)/study/s
+tudy-client.tsx:34:17
+Type error: Argument of 
+type 'ZodObject<{ title: 
+ZodString; summary: 
+ZodString; difficulty: 
+ZodEnum<["Beginner", 
+"Intermediate", 
+"Advanced"]>; modules: 
+ZodArray<ZodObject<{ title: 
+ZodString; description: 
+ZodString; duration: 
+ZodString; activities: 
+ZodArray<...>; resources: 
+ZodArray<...>; }, "strip", 
+ZodTypeAny, { ...; }, { 
+...; }>, "many">; }, "...' 
+is not assignable to 
+parameter of type 
+'SetStateAction<{ title: 
+string; summary: string; 
+difficulty: "Beginner" | 
+"Intermediate" | 
+"Advanced"; modules: { 
+title: string; duration: 
+string; description: 
+string; activities: 
+string[]; resources: 
+string[]; }[]; } | null>'.
+
+[0m [90m 32 |[39m       
+ [90m 33 |[39m       
+[36mif[39m 
+(result[33m.[39msuccess 
+[33m&&[39m 
+result[33m.[39mplan) {
+[31m[1m>[22m[39m[90m 
+34 |[39m         setPlan(re
+sult[33m.[39mplan)[33m;[
+39m
+ [90m    |[39m            
+     [31m[1m^[22m[39m
+ [90m 35 |[39m       } 
+[36melse[39m {
+ [90m 36 |[39m         set
+Error(result[33m.[39merror
+ [33m||[39m [32m"Failed 
+to generate 
+plan"[39m)[33m;[39m
+ [90m 37 |[39m       }[0m
+Next.js build worker exited 
+with code: 1 and signal: 
+null

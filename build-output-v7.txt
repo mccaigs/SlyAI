@@ -1,0 +1,99 @@
+﻿
+> studentlyai@0.1.0 prebuild
+> npx tsx scripts/validate-locales.ts
+
+­ƒöì Validating locales...
+
+­ƒôï Found 39 supported locales
+
+­ƒôØ Base locale (en.json) has 16 top-level keys
+
+ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+
+Ô£à All locale files validated successfully!
+   Checked 39 locales
+ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+
+
+> studentlyai@0.1.0 build
+> next build
+
+   Ôû▓ Next.js 15.5.4
+   - Environments: .env.local, .env
+   - Experiments (use with caution):
+     ┬À serverActions
+     Ô£ô reactCompiler
+
+   Creating an optimized production build ...
+ Ô£ô Compiled successfully in 33.0s
+   Skipping linting
+   Checking validity of types ...
+node.exe : Failed to 
+compile.
+At line:1 char:1
++ & "C:\Program 
+Files\nodejs/node.exe" "C:\U
+sers\User\AppData\Roaming\n 
+...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~
+    + CategoryInfo          
+    : NotSpecified: (Faile  
+  d to compile.:String) [   
+ ], RemoteException
+    + FullyQualifiedErrorId 
+    : NativeCommandError
+ 
+
+./app/api/chat/messages/rout
+e.ts:47:7
+Type error: Type '{ 
+sessionId: string; role: 
+"user" | "assistant"; 
+content: string; }' is not 
+assignable to type '(Without
+<ChatMessageCreateInput, Cha
+tMessageUncheckedCreateInput
+> & ChatMessageUncheckedCrea
+teInput) | (Without<...> & 
+ChatMessageCreateInput)'.
+  Type '{ sessionId: 
+string; role: "user" | 
+"assistant"; content: 
+string; }' is not 
+assignable to type 'Without<
+ChatMessageCreateInput, Chat
+MessageUncheckedCreateInput>
+ & ChatMessageUncheckedCreat
+eInput'.
+    Property 'id' is 
+missing in type '{ 
+sessionId: string; role: 
+"user" | "assistant"; 
+content: string; }' but 
+required in type 'ChatMessag
+eUncheckedCreateInput'.
+
+[0m [90m 45 |[39m     
+[90m// Save the 
+message[39m
+ [90m 46 |[39m     
+[36mconst[39m message 
+[33m=[39m [36mawait[39m 
+prisma[33m.[39mchatMessage
+[33m.[39mcreate({
+[31m[1m>[22m[39m[90m 
+47 |[39m       
+data[33m:[39m {
+ [90m    |[39m       
+[31m[1m^[22m[39m
+ [90m 48 |[39m         
+sessionId[33m,[39m
+ [90m 49 |[39m         
+role[33m,[39m
+ [90m 50 |[39m         
+content[33m,[39m[0m
+Next.js build worker exited 
+with code: 1 and signal: 
+null

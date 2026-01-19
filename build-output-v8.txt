@@ -1,0 +1,96 @@
+﻿
+> studentlyai@0.1.0 prebuild
+> npx tsx scripts/validate-locales.ts
+
+­ƒöì Validating locales...
+
+­ƒôï Found 39 supported locales
+
+­ƒôØ Base locale (en.json) has 16 top-level keys
+
+ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+
+Ô£à All locale files validated successfully!
+   Checked 39 locales
+ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+
+
+> studentlyai@0.1.0 build
+> next build
+
+   Ôû▓ Next.js 15.5.4
+   - Environments: .env.local, .env
+   - Experiments (use with caution):
+     ┬À serverActions
+     Ô£ô reactCompiler
+
+   Creating an optimized production build ...
+ Ô£ô Compiled successfully in 15.1s
+   Skipping linting
+   Checking validity of types ...
+node.exe : Failed to 
+compile.
+At line:1 char:1
++ & "C:\Program 
+Files\nodejs/node.exe" "C:\U
+sers\User\AppData\Roaming\n 
+...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~
+    + CategoryInfo          
+    : NotSpecified: (Faile  
+  d to compile.:String) [   
+ ], RemoteException
+    + FullyQualifiedErrorId 
+    : NativeCommandError
+ 
+
+./app/api/settings/locale/ro
+ute.ts:39:7
+Type error: Type '{ userId: 
+string; locale: any; }' is 
+not assignable to type '(Wit
+hout<UserProfileCreateInput,
+ UserProfileUncheckedCreateI
+nput> & UserProfileUnchecked
+CreateInput) | 
+(Without<...> & 
+UserProfileCreateInput)'.
+  Type '{ userId: string; 
+locale: any; }' is not 
+assignable to type 'Without<
+UserProfileCreateInput, User
+ProfileUncheckedCreateInput>
+ & UserProfileUncheckedCreat
+eInput'.
+    Type '{ userId: string; 
+locale: any; }' is missing 
+the following properties 
+from type 'UserProfileUnchec
+kedCreateInput': id, 
+updatedAt
+
+[0m [90m 37 |[39m       
+where[33m:[39m { 
+userId[33m:[39m 
+user[33m.[39mid 
+}[33m,[39m
+ [90m 38 |[39m       
+update[33m:[39m { locale 
+}[33m,[39m
+[31m[1m>[22m[39m[90m 
+39 |[39m       
+create[33m:[39m {
+ [90m    |[39m       
+[31m[1m^[22m[39m
+ [90m 40 |[39m         
+userId[33m:[39m 
+user[33m.[39mid[33m,[39m
+ [90m 41 |[39m         
+locale[33m,[39m
+ [90m 42 |[39m       
+}[33m,[39m[0m
+Next.js build worker exited 
+with code: 1 and signal: 
+null

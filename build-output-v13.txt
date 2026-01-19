@@ -1,0 +1,109 @@
+﻿
+> studentlyai@0.1.0 prebuild
+> npx tsx scripts/validate-locales.ts
+
+­ƒöì Validating locales...
+
+­ƒôï Found 39 supported locales
+
+­ƒôØ Base locale (en.json) has 16 top-level keys
+
+ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+
+Ô£à All locale files validated successfully!
+   Checked 39 locales
+ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+
+
+> studentlyai@0.1.0 build
+> next build
+
+   Ôû▓ Next.js 15.5.4
+   - Environments: .env.local, .env
+   - Experiments (use with caution):
+     ┬À serverActions
+     Ô£ô reactCompiler
+
+   Creating an optimized production build ...
+ Ô£ô Compiled successfully in 21.7s
+   Skipping linting
+   Checking validity of types ...
+node.exe : Failed to 
+compile.
+At line:1 char:1
++ & "C:\Program 
+Files\nodejs/node.exe" "C:\U
+sers\User\AppData\Roaming\n 
+...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~
+    + CategoryInfo          
+    : NotSpe    cified: 
+(Failed     to 
+compile.:Stri    ng) [], 
+RemoteEx    ception
+    + FullyQualified    
+ErrorId : Native    
+CommandError
+ 
+
+./lib/citations/citation-ser
+vice.ts:402:41
+Type error: Argument of 
+type '{ id: string; 
+createdAt: Date; updatedAt: 
+Date; userId: string; 
+title: string; documentId: 
+string | null; 
+citationType: string; 
+citationStyle: string; 
+authors: string[]; year: 
+number | null; ... 17 more 
+...; notes: string | null; 
+}' is not assignable to 
+parameter of type '{ 
+authors: string[]; year?: 
+number | null | undefined; 
+title: string; 
+citationType: string; 
+publisher?: string | 
+undefined; journalName?: 
+string | undefined; 
+volume?: string | 
+undefined; ... 4 more ...; 
+accessDate?: Date | ... 1 
+more ... | undefined; }'.
+  Types of property 
+'publisher' are 
+incompatible.
+    Type 'string | null' is 
+not assignable to type 
+'string | undefined'.
+      Type 'null' is not 
+assignable to type 'string 
+| undefined'.
+
+[0m [90m 400 |[39m     
+}[33m;[39m
+ [90m 401 |[39m
+[31m[1m>[22m[39m[90m 
+402 |[39m     updateData[3
+3m.[39mformattedApa 
+[33m=[39m formatAPA(citati
+onData)[33m;[39m
+ [90m     |[39m           
+                            
+  [31m[1m^[22m[39m
+ [90m 403 |[39m     update
+Data[33m.[39mformattedHarv
+ard [33m=[39m formatHarvar
+d(citationData)[33m;[39m
+ [90m 404 |[39m     update
+Data[33m.[39mformattedMla 
+[33m=[39m formatMLA(citati
+onData)[33m;[39m
+ [90m 405 |[39m   }[0m
+Next.js build worker exited 
+with code: 1 and signal: 
+null

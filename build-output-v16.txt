@@ -1,0 +1,116 @@
+﻿
+> studentlyai@0.1.0 prebuild
+> npx tsx scripts/validate-locales.ts
+
+­ƒöì Validating locales...
+
+­ƒôï Found 39 supported locales
+
+­ƒôØ Base locale (en.json) has 16 top-level keys
+
+ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+
+Ô£à All locale files validated successfully!
+   Checked 39 locales
+ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+
+
+> studentlyai@0.1.0 build
+> next build
+
+   Ôû▓ Next.js 15.5.4
+   - Environments: .env.local, .env
+   - Experiments (use with caution):
+     ┬À serverActions
+     Ô£ô reactCompiler
+
+   Creating an optimized production build ...
+ Ô£ô Compiled successfully in 28.9s
+   Skipping linting
+   Checking validity of types ...
+node.exe : Failed to 
+compile.
+At line:1 char:1
++ & "C:\Program Files
+\nodejs/node.exe" "C:
+\Users\User\AppData\R
+oaming\n ...
++ ~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~
+    + CategoryInfo   
+           : NotSpe  
+  cified: (Failed    
+ to compile.:Stri    
+ng) [], RemoteEx    
+ception
+    + FullyQualified 
+   ErrorId : Native  
+  CommandError
+ 
+
+./lib/documents/docum
+ent-service.ts:369:35
+Type error: Property 
+'maxCollaborators' 
+does not exist on 
+type '{ id: string; 
+createdAt: Date; 
+updatedAt: Date; 
+planId: string; 
+tokenAllocationMode: 
+string; 
+totalMonthlyTokens: 
+number | null; 
+totalDailyTokens: 
+number | null; 
+tokenRefillDay: 
+number; ... 29 more 
+...; 
+deepSearchEnabled: 
+boolean; } | { ...; 
+}'.
+  Property 
+'maxCollaborators' 
+does not exist on 
+type '{ 
+maxDocuments: 
+number; 
+maxDocumentSize: 
+number; 
+maxVersionsPerDoc: 
+number; }'.
+
+[0m [90m 367 
+|[39m   
+})[33m;[39m
+ [90m 368 |[39m
+[31m[1m>[22m[39m
+[90m 369 |[39m   
+[36mif[39m 
+(collaboratorCount 
+[33m>=[39m limits[
+33m.[39mmaxCollabora
+tors) {
+ [90m     |[39m    
+                     
+          
+[31m[1m^[22m[39m
+ [90m 370 |[39m    
+ [36mthrow[39m 
+[36mnew[39m [33mDo
+cumentLimitError[39m
+(
+ [90m 371 |[39m    
+   [32m`Maximum 
+collaborators 
+reached (${limits.max
+Collaborators})`[39m
+[33m,[39m
+ [90m 372 |[39m    
+   [32m"max_collabor
+ators"[39m[0m
+Next.js build worker 
+exited with code: 1 
+and signal: null

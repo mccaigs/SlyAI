@@ -1,0 +1,101 @@
+﻿
+> studentlyai@0.1.0 prebuild
+> npx tsx scripts/validate-locales.ts
+
+­ƒöì Validating locales...
+
+­ƒôï Found 39 supported locales
+
+­ƒôØ Base locale (en.json) has 16 top-level keys
+
+ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+
+Ô£à All locale files validated successfully!
+   Checked 39 locales
+ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+
+
+> studentlyai@0.1.0 build
+> next build
+
+   Ôû▓ Next.js 15.5.4
+   - Environments: .env.local, .env
+   - Experiments (use with caution):
+     ┬À serverActions
+     Ô£ô reactCompiler
+
+   Creating an optimized production build ...
+ Ô£ô Compiled successfully in 26.4s
+   Skipping linting
+   Checking validity of types ...
+node.exe : Failed to 
+compile.
+At line:1 char:1
++ & "C:\Program 
+Files\nodejs/node.exe" "C:\U
+sers\User\AppData\Roaming\n 
+...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~
+    + CategoryInfo          
+    : NotSpecified: (Faile  
+  d to compile.:String) [   
+ ], RemoteException
+    + FullyQualifiedErrorId 
+    : NativeCommandError
+ 
+
+./app/(locale)/(app)/academi
+c/academic-client.tsx:42:20
+Type error: Argument of 
+type 'ZodObject<{ title: 
+ZodString; thesis: 
+ZodString; targetAudience: 
+ZodString; sections: 
+ZodArray<ZodObject<{ 
+heading: ZodString; 
+contentPoints: 
+ZodArray<ZodString, 
+"many">; 
+estimatedWordCount: 
+ZodNumber; }, "strip", 
+ZodTypeAny, { ...; }, { 
+...; }>, "many">; 
+academicTone: ZodString; }, 
+"strip", ZodTypeAny, { ...; 
+}, { ...' is not assignable 
+to parameter of type 
+'SetStateAction<{ title: 
+string; thesis: string; 
+targetAudience: string; 
+sections: { heading: 
+string; contentPoints: 
+string[]; 
+estimatedWordCount: number; 
+}[]; academicTone: string; 
+} | null>'.
+
+[0m [90m 40 |[39m       
+ [90m 41 |[39m       
+[36mif[39m 
+(result[33m.[39msuccess 
+[33m&&[39m 
+result[33m.[39moutline) {
+[31m[1m>[22m[39m[90m 
+42 |[39m         setOutline
+(result[33m.[39moutline)[
+33m;[39m
+ [90m    |[39m            
+        [31m[1m^[22m[39m
+ [90m 43 |[39m       } 
+[36melse[39m {
+ [90m 44 |[39m         set
+Error(result[33m.[39merror
+ [33m||[39m [32m"Failed 
+to generate 
+outline"[39m)[33m;[39m
+ [90m 45 |[39m       }[0m
+Next.js build worker exited 
+with code: 1 and signal: 
+null

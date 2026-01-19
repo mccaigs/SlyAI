@@ -147,6 +147,17 @@ export async function middleware(request: NextRequest) {
       return response;
     }
 
+    // Check admin role for API routes (case-insensitive)
+    const userRole = (token.role as string)?.toUpperCase();
+    if (userRole !== "ADMIN" && userRole !== "SUPERADMIN") {
+      const response = NextResponse.json(
+        { error: "Forbidden: Admin access required" },
+        { status: 403 }
+      );
+      response.headers.set("x-request-id", requestId);
+      return response;
+    }
+
     const response = NextResponse.next({
       request: {
         headers: requestHeaders,
@@ -175,13 +186,32 @@ export async function middleware(request: NextRequest) {
     );
   }
 
-  // Handle authentication for admin routes
+  // Handle authentication AND authorization for admin routes
   if (pathname.startsWith("/admin")) {
-    const authCheck = await handleAuthCheck(request, pathname);
-    if (authCheck) {
-      authCheck.headers.set("x-request-id", requestId);
-      return authCheck;
+    const token = await getToken({
+      req: request,
+      secret: process.env.NEXTAUTH_SECRET || process.env.AUTH_SECRET,
+    });
+
+    // Not authenticated - redirect to login
+    if (!token) {
+      const loginUrl = new URL("/login", request.url);
+      loginUrl.searchParams.set("callbackUrl", pathname);
+      const redirectResponse = NextResponse.redirect(loginUrl);
+      redirectResponse.headers.set("x-request-id", requestId);
+      return redirectResponse;
     }
+
+    // Check admin role (case-insensitive)
+    const userRole = (token.role as string)?.toUpperCase();
+    if (userRole !== "ADMIN" && userRole !== "SUPERADMIN") {
+      // Authenticated but not admin - redirect to dashboard
+      const dashboardUrl = new URL("/dashboard", request.url);
+      const redirectResponse = NextResponse.redirect(dashboardUrl);
+      redirectResponse.headers.set("x-request-id", requestId);
+      return redirectResponse;
+    }
+
     const response = NextResponse.next({
       request: {
         headers: requestHeaders,

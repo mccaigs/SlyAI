@@ -1,0 +1,14 @@
+﻿
+> studentlyai@0.1.0 typecheck
+> tsc --noEmit
+
+lib/incident.ts(361,3): error TS2322: Type '{ id: string; category: {}; severity: {}; message: string; timestamp: Date; userId: string | undefined; providerId: unknown; }[]' is not assignable to type '{ id: string; category: string; severity: string; message: string; timestamp: Date; userId?: string | undefined; providerId?: string | undefined; }[]'.
+  Type '{ id: string; category: {}; severity: {}; message: string; timestamp: Date; userId: string | undefined; providerId: unknown; }' is not assignable to type '{ id: string; category: string; severity: string; message: string; timestamp: Date; userId?: string | undefined; providerId?: string | undefined; }'.
+    Types of property 'category' are incompatible.
+      Type '{}' is not assignable to type 'string'.
+lib/incident.ts(399,16): error TS2538: Type '{}' cannot be used as an index type.
+lib/incident.ts(399,40): error TS2538: Type '{}' cannot be used as an index type.
+lib/incident.ts(400,16): error TS2538: Type '{}' cannot be used as an index type.
+lib/incident.ts(400,40): error TS2538: Type '{}' cannot be used as an index type.
+lib/providers/openrouter.ts(280,25): error TS2322: Type 'unknown' is not assignable to type 'NullableJsonNullValueInput | InputJsonValue | undefined'.
+lib/providers/openrouter.ts(303,25): error TS2322: Type 'unknown' is not assignable to type 'NullableJsonNullValueInput | InputJsonValue | undefined'.

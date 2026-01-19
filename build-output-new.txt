@@ -1,0 +1,93 @@
+﻿
+> studentlyai@0.1.0 prebuild
+> npx tsx scripts/validate-locales.ts
+
+­ƒöì Validating locales...
+
+­ƒôï Found 39 supported locales
+
+­ƒôØ Base locale (en.json) has 16 top-level keys
+
+ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+
+Ô£à All locale files validated successfully!
+   Checked 39 locales
+ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+
+
+> studentlyai@0.1.0 build
+> next build
+
+   Ôû▓ Next.js 15.5.4
+   - Environments: .env.local, .env
+   - Experiments (use with caution):
+     ┬À serverActions
+     Ô£ô reactCompiler
+
+   Creating an optimized production build ...
+ Ô£ô Compiled successfully in 21.2s
+   Skipping linting
+   Checking validity of types ...
+node.exe : Failed to 
+compile.
+At line:1 char:1
++ & "C:\Program 
+Files\nodejs/node.exe" "C:\U
+sers\User\AppData\Roaming\n 
+...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~
+    + CategoryInfo          
+    : NotSpecified: (Faile  
+  d to compile.:String) [   
+ ], RemoteException
+    + FullyQualifiedErrorId 
+    : NativeCommandError
+ 
+
+.next/types/app/(locale)/(ap
+p)/workspaces/[id]/page.ts:3
+4:29
+Type error: Type 
+'WorkspacePageProps' does 
+not satisfy the constraint 
+'PageProps'.
+  Types of property 
+'params' are incompatible.
+    Type '{ id: string; }' 
+is missing the following 
+properties from type 
+'Promise<any>': then, 
+catch, finally, 
+[Symbol.toStringTag]
+
+[0m [90m 32 |[39m
+ [90m 33 |[39m [90m// 
+Check the prop type of the 
+entry function[39m
+[31m[1m>[22m[39m[90m 
+34 |[39m checkFields[33m<
+[39m[33mDiff[39m[33m<[39
+m[33mPageProps[39m[33m,[
+39m [33mFirstArg[39m[33m<
+[39m[33mTEntry[39m[[32m'
+default'[39m][33m>[39m[3
+3m,[39m [32m'default'[39m
+[33m>>[39m()
+ [90m    |[39m            
+                 
+[31m[1m^[22m[39m
+ [90m 35 |[39m
+ [90m 36 |[39m [90m// 
+Check the arguments and 
+return type of the 
+generateMetadata 
+function[39m
+ [90m 37 |[39m 
+[36mif[39m ([32m'generate
+Metadata'[39m [36min[39m 
+entry) {[0m
+Next.js build worker exited 
+with code: 1 and signal: 
+null

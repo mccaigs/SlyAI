@@ -1,0 +1,102 @@
+﻿
+> studentlyai@0.1.0 prebuild
+> npx tsx scripts/validate-locales.ts
+
+­ƒöì Validating locales...
+
+­ƒôï Found 39 supported locales
+
+­ƒôØ Base locale (en.json) has 16 top-level keys
+
+ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+
+Ô£à All locale files validated successfully!
+   Checked 39 locales
+ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+
+
+> studentlyai@0.1.0 build
+> next build
+
+   Ôû▓ Next.js 15.5.4
+   - Environments: .env.local, .env
+   - Experiments (use with caution):
+     ┬À serverActions
+     Ô£ô reactCompiler
+
+   Creating an optimized production build ...
+ Ô£ô Compiled successfully in 29.8s
+   Skipping linting
+   Checking validity of types ...
+node.exe : Failed to 
+compile.
+At line:1 char:1
++ & "C:\Program Files
+\nodejs/node.exe" "C:
+\Users\User\AppData\R
+oaming\n ...
++ ~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~
+    + CategoryInfo   
+           : NotSpe  
+  cified: (Failed    
+ to compile.:Stri    
+ng) [], RemoteEx    
+ception
+    + FullyQualified 
+   ErrorId : Native  
+  CommandError
+ 
+
+./lib/deepsearch/pipe
+line.ts:529:7
+Type error: Type 
+'Record<string, 
+unknown>' is not 
+assignable to type 
+'JsonNull | 
+InputJsonValue'.
+  Type 
+'Record<string, 
+unknown>' is missing 
+the following 
+properties from type 
+'readonly 
+(InputJsonValue | 
+null)[]': length, 
+concat, join, slice, 
+and 20 more.
+
+[0m [90m 527 
+|[39m       
+sources[33m,[39m
+ [90m 528 |[39m    
+   citationStyle[33m
+,[39m
+[31m[1m>[22m[39m
+[90m 529 |[39m      
+ response[33m:[39m 
+response 
+[36mas[39m [33mRec
+ord[39m[33m<[39m[
+33mstring[39m[33m,
+[39m unknown[33m>[3
+9m[33m,[39m
+ [90m     |[39m    
+   
+[31m[1m^[22m[39m
+ [90m 530 |[39m    
+   status[33m:[39m 
+[32m"completed"[39m
+[33m,[39m
+ [90m 531 |[39m    
+   
+durationMs[33m,[39m
+ [90m 532 |[39m    
+   inputTokens[33m,
+[39m[0m
+Next.js build worker 
+exited with code: 1 
+and signal: null

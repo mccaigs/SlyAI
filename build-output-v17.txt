@@ -1,0 +1,104 @@
+﻿
+> studentlyai@0.1.0 prebuild
+> npx tsx scripts/validate-locales.ts
+
+­ƒöì Validating locales...
+
+­ƒôï Found 39 supported locales
+
+­ƒôØ Base locale (en.json) has 16 top-level keys
+
+ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+
+Ô£à All locale files validated successfully!
+   Checked 39 locales
+ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+
+
+> studentlyai@0.1.0 build
+> next build
+
+   Ôû▓ Next.js 15.5.4
+   - Environments: .env.local, .env
+   - Experiments (use with caution):
+     ┬À serverActions
+     Ô£ô reactCompiler
+
+   Creating an optimized production build ...
+ Ô£ô Compiled successfully in 25.4s
+   Skipping linting
+   Checking validity of types ...
+node.exe : Failed to 
+compile.
+At line:1 char:1
++ & "C:\Program Files
+\nodejs/node.exe" "C:
+\Users\User\AppData\R
+oaming\n ...
++ ~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~
+    + CategoryInfo   
+           : NotSpe  
+  cified: (Failed    
+ to compile.:Stri    
+ng) [], RemoteEx    
+ception
+    + FullyQualified 
+   ErrorId : Native  
+  CommandError
+ 
+
+./lib/files/extractor
+.ts:33:50
+Type error: Property 
+'default' does not 
+exist on type 
+'typeof import("C:/de
+v/StudentlyAI/node_mo
+dules/pdf-parse/dist/
+pdf-parse/esm/index")
+'.
+
+[0m [90m 31 |[39m 
+  [36mtry[39m {
+ [90m 32 |[39m     
+[90m// Dynamic 
+import to avoid 
+issues if pdf-parse 
+is not installed[39m
+[31m[1m>[22m[39m
+[90m 33 |[39m     
+[36mconst[39m 
+pdfParse [33m=[39m 
+([36mawait[39m [36
+mimport[39m([32m'pd
+f-parse'[39m))[33m.
+[39m[36mdefault[39
+m[33m;[39m
+ [90m    |[39m     
+                     
+                     
+   
+[31m[1m^[22m[39m
+ [90m 34 |[39m     
+[36mconst[39m data 
+[33m=[39m 
+[36mawait[39m pdfPa
+rse(buffer)[33m;[39
+m
+ [90m 35 |[39m     
+[36mconst[39m text 
+[33m=[39m normalize
+Text(data[33m.[39mt
+ext)[33m;[39m
+ [90m 36 |[39m     
+[36mreturn[39m { 
+text[33m,[39m 
+success[33m:[39m 
+[36mtrue[39m 
+}[33m;[39m[0m
+Next.js build worker 
+exited with code: 1 
+and signal: null
