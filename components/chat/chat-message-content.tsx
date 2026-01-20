@@ -33,8 +33,8 @@ export function ChatMessageContent({
 
   if (role === "user") {
     return (
-      <div className="mx-auto max-w-[65ch] flex-none rounded-2xl bg-primary px-4 py-3 text-sm leading-[1.7] text-primary-foreground">
-        <div className="prose-studently text-primary-foreground">
+      <div className="ml-auto max-w-[80%] md:max-w-[70%] rounded-2xl bg-primary px-4 py-3 text-sm leading-[1.7] text-primary-foreground overflow-hidden">
+        <div className="prose-studently text-primary-foreground break-words overflow-wrap-anywhere">
           {content}
         </div>
       </div>
@@ -42,8 +42,8 @@ export function ChatMessageContent({
   }
 
   return (
-    <div className="group flex w-full">
-      <div className="relative mx-auto max-w-[65ch] flex-none rounded-2xl bg-muted px-4 py-3 shadow-sm">
+    <div className="group flex w-full max-w-full overflow-hidden">
+      <div className="relative max-w-[85%] md:max-w-[80%] rounded-2xl bg-muted px-4 py-3 shadow-sm overflow-hidden">
         <div className="prose-studently">
           <MarkdownRenderer content={content} />
         </div>

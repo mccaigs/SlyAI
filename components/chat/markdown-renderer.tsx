@@ -22,12 +22,12 @@ function CodeBlock({ code, language }: CodeBlockProps) {
   }, [code]);
 
   return (
-    <div className="group relative my-3 rounded-lg bg-zinc-900 dark:bg-zinc-950">
+    <div className="group relative my-3 rounded-lg bg-zinc-900 dark:bg-zinc-950 max-w-full overflow-hidden">
       <div className="flex items-center justify-between border-b border-zinc-700 px-4 py-2">
-        <span className="text-xs text-zinc-400">{language || "code"}</span>
+        <span className="text-xs text-zinc-400 truncate">{language || "code"}</span>
         <button
           onClick={handleCopy}
-          className="flex items-center gap-1.5 rounded px-2 py-1 text-xs text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-200"
+          className="flex items-center gap-1.5 rounded px-2 py-1 text-xs text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-200 shrink-0"
         >
           {copied ? (
             <>
@@ -42,16 +42,18 @@ function CodeBlock({ code, language }: CodeBlockProps) {
           )}
         </button>
       </div>
-      <pre className="overflow-x-auto p-4">
-        <code className="text-sm text-zinc-100">{code}</code>
-      </pre>
+      <div className="overflow-x-auto">
+        <pre className="p-4 min-w-0">
+          <code className="text-sm text-zinc-100 whitespace-pre">{code}</code>
+        </pre>
+      </div>
     </div>
   );
 }
 
 function InlineCode({ children }: { children: string }) {
   return (
-    <code className="rounded bg-muted px-1.5 py-0.5 text-sm font-mono text-foreground">
+    <code className="rounded bg-muted px-1.5 py-0.5 text-sm font-mono text-foreground break-all">
       {children}
     </code>
   );
@@ -188,7 +190,7 @@ function parseMarkdown(content: string): React.ReactNode[] {
 
     // Regular paragraph
     elements.push(
-      <p key={key++} className="my-4 leading-[1.7]">
+      <p key={key++} className="my-4 leading-[1.7] break-words overflow-wrap-anywhere">
         {parseInline(line)}
       </p>
     );

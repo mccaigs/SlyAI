@@ -24,7 +24,7 @@ import { ChatMessageContent } from "@/components/chat/chat-message-content";
 import { ThinkingIndicator } from "@/components/chat/thinking-indicator";
 import { ModelSelector } from "@/components/chat/model-selector";
 import { useChatStore } from "@/stores/chat-store";
-import { useIsDesktop } from "@/hooks/use-media-query";
+import { useIsTablet } from "@/hooks/use-media-query";
 
 const quickActions = [
     { id: "research", label: "Research", icon: Search, prompt: "Research this topic and summarise the key findings: ", mode: "deepSearch" },
@@ -115,7 +115,18 @@ function MobileModelSelector({ onClose }: MobileModelSelectorProps) {
     };
 
     if (loading) {
-        return <div className="px-3 py-2 text-sm text-muted-foreground">Loading models...</div>;
+        return (
+            <div className="px-3 py-2 space-y-2">
+                <div className="flex items-center gap-3">
+                    <div className="h-4 w-4 rounded bg-muted animate-pulse" />
+                    <div className="h-4 w-20 rounded bg-muted animate-pulse" />
+                </div>
+                <div className="flex items-center gap-3">
+                    <div className="h-4 w-4 rounded bg-muted animate-pulse" />
+                    <div className="h-4 w-24 rounded bg-muted animate-pulse" />
+                </div>
+            </div>
+        );
     }
 
     if (allowedModels.length === 0 && !defaultAutoModelId) {
@@ -181,7 +192,8 @@ export function SimpleChatInterface({
     const [isThinking, setIsThinking] = useState(false);
     
     // Viewport detection for conditional rendering (not CSS hiding)
-    const isDesktop = useIsDesktop();
+    // isTablet = true for viewports ≥768px (tablet and desktop)
+    const isTablet = useIsTablet();
     
     // Project state isolation and model selection
     const { setProjectId, projectId: storeProjectId, selectedModelId } = useChatStore();
@@ -402,7 +414,7 @@ export function SimpleChatInterface({
                                             <Sparkles className="h-4 w-4 text-white" />
                                         </div>
                                     )}
-                                    <div className="flex-1">
+                                    <div className="min-w-0 max-w-full">
                                         <ChatMessageContent
                                             content={m.content}
                                             role={m.role as "user" | "assistant"}
@@ -497,12 +509,12 @@ export function SimpleChatInterface({
                             rows={1}
                             className="max-h-[200px] min-h-[56px] w-full resize-none bg-transparent px-4 py-4 text-base outline-none placeholder:text-muted-foreground"
                         />
-                        <div className="flex flex-row items-center justify-between border-t border-border/50 px-3 py-2 sm:px-4">
-                            <div className="flex flex-row items-center gap-2">
+                        <div className="flex flex-row items-center justify-between border-t border-border/50 px-3 py-2.5 sm:px-4">
+                            <div className="flex flex-row items-center gap-3 sm:gap-2">
                                 <FileUploadButton />
 
-                                {/* Mobile Plus Menu - only rendered on mobile (not just CSS hidden) */}
-                                {!isDesktop && (
+                                {/* Mobile Plus Menu - only rendered on mobile <768px (not just CSS hidden) */}
+                                {!isTablet && (
                                 <div className="relative">
                                     <button
                                         type="button"
@@ -570,8 +582,8 @@ export function SimpleChatInterface({
                                 </div>
                                 )}
 
-                                {/* Desktop Mode Pills - only rendered on desktop */}
-                                {isDesktop && (
+                                {/* Mode Pills - rendered on tablet and desktop (≥768px) */}
+                                {isTablet && (
                                 <div className="flex items-center gap-2">
                                     <button
                                         type="button"
@@ -601,8 +613,8 @@ export function SimpleChatInterface({
                                 )}
                             </div>
                             <div className="flex items-center gap-2">
-                                {/* Desktop Model Selector - only rendered on desktop (mobile uses MobileModelSelector in menu) */}
-                                {isDesktop && <ModelSelector disabled={isLoading} />}
+                                {/* Model Selector - rendered on tablet and desktop (≥768px) */}
+                                {isTablet && <ModelSelector disabled={isLoading} />}
                                 <button
                                     type="submit"
                                     disabled={!input.trim() || isLoading}

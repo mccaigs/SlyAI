@@ -28,16 +28,24 @@ export function useMediaQuery(query: string): boolean {
 }
 
 /**
- * Hook to detect if viewport is desktop (min-width: 768px).
- * Returns false on mobile/tablet and during SSR.
+ * Hook to detect if viewport is tablet or larger (min-width: 768px).
+ * Returns false on mobile and during SSR.
  */
-export function useIsDesktop(): boolean {
+export function useIsTablet(): boolean {
     return useMediaQuery("(min-width: 768px)");
 }
 
 /**
+ * Hook to detect if viewport is desktop (min-width: 1024px).
+ * Returns false on mobile/tablet and during SSR.
+ */
+export function useIsDesktop(): boolean {
+    return useMediaQuery("(min-width: 1024px)");
+}
+
+/**
  * Hook to detect if viewport is mobile (max-width: 767px).
- * Returns false on desktop and during SSR.
+ * Returns false on tablet/desktop and during SSR.
  */
 export function useIsMobile(): boolean {
     return useMediaQuery("(max-width: 767px)");

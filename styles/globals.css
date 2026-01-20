@@ -158,6 +158,13 @@ body::after {
   }
 }
 
+@layer utilities {
+  .overflow-wrap-anywhere {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+}
+
 @layer components {
   /* Glass panel - adapts to theme */
   .glass-panel {

@@ -98,10 +98,14 @@ export function ModelSelector({ disabled, className }: ModelSelectorProps) {
         return model?.name || "Auto";
     };
 
-    // Don't render if no models available or still loading
+    // Show skeleton while loading - no text flash
     if (loading) {
         return (
-            <div className={cn("h-8 w-20 animate-pulse rounded-lg bg-muted", className)} />
+            <div className={cn("flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 border border-border/60 bg-background", className)}>
+                <div className="h-3 w-3 rounded bg-muted animate-pulse" />
+                <div className="h-3 w-12 rounded bg-muted animate-pulse" />
+                <div className="h-3 w-3 rounded bg-muted animate-pulse" />
+            </div>
         );
     }
 
