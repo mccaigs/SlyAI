@@ -82,9 +82,9 @@ export async function middleware(request: NextRequest) {
     // Check admin role (case-insensitive)
     const userRole = (token.role as string)?.toUpperCase();
     if (userRole !== "ADMIN" && userRole !== "SUPERADMIN") {
-      // Authenticated but not admin - redirect to dashboard
-      const dashboardUrl = new URL("/dashboard", request.url);
-      const redirectResponse = NextResponse.redirect(dashboardUrl);
+      // Authenticated but not admin - redirect to 403 Forbidden page
+      const forbiddenUrl = new URL("/403", request.url);
+      const redirectResponse = NextResponse.redirect(forbiddenUrl);
       redirectResponse.headers.set("x-request-id", requestId);
       return redirectResponse;
     }

@@ -63,7 +63,8 @@ export function FileUploadButton({ onUploaded }: FileUploadButtonProps) {
         type="button"
         onClick={handleClick}
         disabled={uploading}
-        className="flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground hover:bg-muted disabled:opacity-50"
+        className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-background text-muted-foreground transition-colors hover:bg-muted active:bg-muted/80 disabled:opacity-50"
+        aria-label="Attach file"
       >
         <Paperclip className="h-4 w-4" />
       </button>

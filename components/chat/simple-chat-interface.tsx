@@ -38,9 +38,10 @@ interface MobileMenuItemProps {
     label: string;
     active: boolean;
     onClick: () => void;
+    subtitle?: string;
 }
 
-const MobileMenuItem = ({ icon: Icon, label, active, onClick }: MobileMenuItemProps) => (
+const MobileMenuItem = ({ icon: Icon, label, active, onClick, subtitle }: MobileMenuItemProps) => (
     <button
         type="button"
         onClick={onClick}
@@ -51,11 +52,102 @@ const MobileMenuItem = ({ icon: Icon, label, active, onClick }: MobileMenuItemPr
                 : "text-muted-foreground hover:bg-muted hover:text-foreground"
         )}
     >
-        <Icon className={cn("h-4 w-4", active && "text-primary")} />
-        {label}
-        {active && <div className="ml-auto h-1.5 w-1.5 rounded-full bg-primary" />}
+        <Icon className={cn("h-4 w-4 shrink-0", active && "text-primary")} />
+        <div className="flex-1 text-left">
+            <div>{label}</div>
+            {subtitle && <div className="text-xs text-muted-foreground font-normal">{subtitle}</div>}
+        </div>
+        {active && <div className="ml-auto h-1.5 w-1.5 rounded-full bg-primary shrink-0" />}
     </button>
 );
+
+interface MobileModelSelectorProps {
+    onClose: () => void;
+}
+
+interface AllowedModel {
+    id: string;
+    name: string;
+    description?: string | null;
+    capabilities?: {
+        reasoning?: boolean;
+        vision?: boolean;
+        tools?: boolean;
+    };
+}
+
+function MobileModelSelector({ onClose }: MobileModelSelectorProps) {
+    const [allowedModels, setAllowedModels] = useState<AllowedModel[]>([]);
+    const [defaultAutoModelId, setDefaultAutoModelId] = useState<string | null>(null);
+    const [loading, setLoading] = useState(true);
+    const { selectedModelId, setSelectedModelId } = useChatStore();
+
+    useEffect(() => {
+        async function fetchModels() {
+            try {
+                const response = await fetch("/api/user/models");
+                if (response.ok) {
+                    const data = await response.json();
+                    setAllowedModels(data.allowedModels || []);
+                    setDefaultAutoModelId(data.defaultAutoModelId);
+                }
+            } catch (err) {
+                console.error("Failed to fetch models:", err);
+            } finally {
+                setLoading(false);
+            }
+        }
+        fetchModels();
+    }, []);
+
+    const handleSelect = (modelId: string | null) => {
+        setSelectedModelId(modelId);
+        onClose();
+    };
+
+    const getDisplayName = (modelId: string | null) => {
+        if (!modelId || modelId === "auto") {
+            return "Auto";
+        }
+        const model = allowedModels.find(m => m.id === modelId);
+        return model?.name || "Auto";
+    };
+
+    if (loading) {
+        return <div className="px-3 py-2 text-sm text-muted-foreground">Loading models...</div>;
+    }
+
+    if (allowedModels.length === 0 && !defaultAutoModelId) {
+        return null;
+    }
+
+    return (
+        <div className="space-y-0.5">
+            {defaultAutoModelId && (
+                <MobileMenuItem
+                    icon={Sparkles}
+                    label="Auto"
+                    subtitle="Uses your plan's default model"
+                    active={!selectedModelId || selectedModelId === "auto"}
+                    onClick={() => handleSelect(null)}
+                />
+            )}
+            {allowedModels.map(model => (
+                <MobileMenuItem
+                    key={model.id}
+                    icon={Sparkles}
+                    label={model.name}
+                    subtitle={model.capabilities?.reasoning ? "Reasoning" : undefined}
+                    active={selectedModelId === model.id}
+                    onClick={() => handleSelect(model.id)}
+                />
+            ))}
+            <div className="px-3 py-1.5 text-xs text-muted-foreground">
+                Current: {getDisplayName(selectedModelId)}
+            </div>
+        </div>
+    );
+}
 
 interface EntitlementError {
     error: string;
@@ -410,8 +502,10 @@ export function SimpleChatInterface({
                                     <button
                                         type="button"
                                         onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                                        aria-label="More options"
+                                        aria-expanded={mobileMenuOpen}
                                         className={cn(
-                                            "flex h-8 w-8 items-center justify-center rounded-full border border-border bg-background transition-colors hover:bg-muted",
+                                            "flex h-10 w-10 items-center justify-center rounded-full border border-border bg-background transition-colors hover:bg-muted active:bg-muted/80",
                                             (mobileMenuOpen || ["deepSearch", "think", "study"].includes(selectedMode)) && "border-primary text-primary bg-primary/5"
                                         )}
                                     >
@@ -420,17 +514,20 @@ export function SimpleChatInterface({
 
                                     <AnimatePresence>
                                         {mobileMenuOpen && (
-                                            <div>
+                                            <>
                                                 <div
                                                     className="fixed inset-0 z-40"
                                                     onClick={() => setMobileMenuOpen(false)}
+                                                    aria-hidden="true"
                                                 />
                                                 <motion.div
                                                     initial={{ opacity: 0, scale: 0.95, y: 10 }}
                                                     animate={{ opacity: 1, scale: 1, y: 0 }}
                                                     exit={{ opacity: 0, scale: 0.95, y: 10 }}
-                                                    className="absolute bottom-full left-0 z-50 mb-2 w-48 overflow-hidden rounded-xl border border-border bg-popover p-1 shadow-lg backdrop-blur-md"
+                                                    className="fixed left-4 right-4 bottom-[calc(env(safe-area-inset-bottom,0px)+120px)] z-50 overflow-hidden rounded-xl border border-border bg-popover/95 p-1 shadow-xl backdrop-blur-md"
+                                                    style={{ maxWidth: '280px' }}
                                                 >
+                                                    <div className="px-3 py-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Mode</div>
                                                     <MobileMenuItem
                                                         icon={Search}
                                                         label="DeepSearch"
@@ -458,8 +555,11 @@ export function SimpleChatInterface({
                                                             setMobileMenuOpen(false);
                                                         }}
                                                     />
+                                                    <div className="my-1 border-t border-border/60" />
+                                                    <div className="px-3 py-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Model</div>
+                                                    <MobileModelSelector onClose={() => setMobileMenuOpen(false)} />
                                                 </motion.div>
-                                            </div>
+                                            </>
                                         )}
                                     </AnimatePresence>
                                 </div>
@@ -493,12 +593,15 @@ export function SimpleChatInterface({
                                 </div>
                             </div>
                             <div className="flex items-center gap-2">
-                                <ModelSelector disabled={isLoading} />
+                                {/* Desktop Model Selector - hidden on mobile since it's in the mobile menu */}
+                                <div className="hidden md:block">
+                                    <ModelSelector disabled={isLoading} />
+                                </div>
                                 <button
                                     type="submit"
                                     disabled={!input.trim() || isLoading}
                                     className={cn(
-                                        "flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-all",
+                                        "flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-all",
                                         input.trim() && !isLoading
                                             ? "bg-primary text-primary-foreground hover:bg-primary/90 scale-100"
                                             : "bg-muted text-muted-foreground scale-95"
