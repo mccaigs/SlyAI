@@ -14,12 +14,14 @@ import {
   X,
   Sparkles,
   Loader2,
+  Plus,
 } from "lucide-react";
 import { useChat } from "ai/react";
 import { cn } from "@/lib/utils";
 import { FileUploadButton } from "@/components/chat/file-upload-button";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { MobileMenuItem } from "@/components/chat/mobile-menu-item";
 
 // Dev-time assertion to prevent namespace prefix bugs
 function assertNoNamespacePrefix(key: string) {
@@ -84,6 +86,7 @@ interface HeroProps {
 
 export function Hero({ isAuthenticated, userName, userProfile }: HeroProps) {
   const [moreOpen, setMoreOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [selectedMode, setSelectedMode] = useState("default");
   const [selectedAction, setSelectedAction] = useState<string | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -271,37 +274,100 @@ export function Hero({ isAuthenticated, userName, userProfile }: HeroProps) {
             placeholder={tSafe("inputPlaceholder")}
             className="w-full resize-none rounded-t-2xl border-none bg-transparent px-4 py-3 text-base text-foreground placeholder:text-muted-foreground focus:outline-none sm:px-5 sm:py-4"
           />
-          <div className="flex flex-col gap-3 border-t border-border/50 px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-4">
-            <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center justify-between border-t border-border/50 px-3 py-2 sm:px-4">
+            <div className="flex items-center gap-2">
               <FileUploadButton />
-              <button
-                type="button"
-                onClick={() => handleModeSwitch("deepSearch")}
-                className={cn("pill", selectedMode === "deepSearch" && "pill-active")}
-              >
-                <Search className="h-4 w-4" />
-                <span className="hidden xs:inline">{tSafe("modes.deepSearch")}</span>
-                <span className="xs:hidden">{tSafe("modes.deepSearch")}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleModeSwitch("think")}
-                className={cn("pill", selectedMode === "think" && "pill-active")}
-              >
-                <Lightbulb className="h-4 w-4" />
-                <span className="hidden sm:inline">{tSafe("modes.think")}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleModeSwitch("study")}
-                className={cn("pill", selectedMode === "study" && "pill-active")}
-              >
-                <BookOpen className="h-4 w-4" />
-                <span className="hidden sm:inline">{tSafe("modes.study")}</span>
-              </button>
+
+              {/* Mobile Plus Menu */}
+              <div className="relative md:hidden">
+                <button
+                  type="button"
+                  onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                  className={cn(
+                    "flex h-8 w-8 items-center justify-center rounded-full border border-border bg-background transition-colors hover:bg-muted",
+                    (mobileMenuOpen || ["deepSearch", "think", "study"].includes(selectedMode)) && "border-primary text-primary bg-primary/5"
+                  )}
+                >
+                  <Plus className={cn("h-4 w-4 transition-transform", mobileMenuOpen && "rotate-45")} />
+                </button>
+
+                <AnimatePresence>
+                  {mobileMenuOpen && (
+                    <>
+                      <div
+                        className="fixed inset-0 z-40"
+                        onClick={() => setMobileMenuOpen(false)}
+                      />
+                      <motion.div
+                        initial={{ opacity: 0, scale: 0.95, y: 10 }}
+                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                        exit={{ opacity: 0, scale: 0.95, y: 10 }}
+                        className="absolute bottom-full left-0 z-50 mb-2 w-48 overflow-hidden rounded-xl border border-border bg-popover p-1 shadow-lg backdrop-blur-md"
+                      >
+                        <MobileMenuItem
+                          icon={Search}
+                          label={tSafe("modes.deepSearch")}
+                          active={selectedMode === "deepSearch"}
+                          onClick={() => {
+                            handleModeSwitch("deepSearch");
+                            setMobileMenuOpen(false);
+                          }}
+                        />
+                        <MobileMenuItem
+                          icon={Lightbulb}
+                          label={tSafe("modes.think")}
+                          active={selectedMode === "think"}
+                          onClick={() => {
+                            handleModeSwitch("think");
+                            setMobileMenuOpen(false);
+                          }}
+                        />
+                        <MobileMenuItem
+                          icon={BookOpen}
+                          label={tSafe("modes.study")}
+                          active={selectedMode === "study"}
+                          onClick={() => {
+                            handleModeSwitch("study");
+                            setMobileMenuOpen(false);
+                          }}
+                        />
+                      </motion.div>
+                    </>
+                  )}
+                </AnimatePresence>
+              </div>
+
+              {/* Desktop Mode Pills */}
+              <div className="hidden items-center gap-2 md:flex">
+                <button
+                  type="button"
+                  onClick={() => handleModeSwitch("deepSearch")}
+                  className={cn("pill", selectedMode === "deepSearch" && "pill-active")}
+                >
+                  <Search className="h-4 w-4" />
+                  <span className="hidden xs:inline">{tSafe("modes.deepSearch")}</span>
+                  <span className="xs:hidden">{tSafe("modes.deepSearch")}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleModeSwitch("think")}
+                  className={cn("pill", selectedMode === "think" && "pill-active")}
+                >
+                  <Lightbulb className="h-4 w-4" />
+                  <span className="hidden sm:inline">{tSafe("modes.think")}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleModeSwitch("study")}
+                  className={cn("pill", selectedMode === "study" && "pill-active")}
+                >
+                  <BookOpen className="h-4 w-4" />
+                  <span className="hidden sm:inline">{tSafe("modes.study")}</span>
+                </button>
+              </div>
             </div>
-            <div className="flex items-center justify-between gap-2 sm:justify-end">
-              <span className="text-sm text-muted-foreground">
+            <div className="flex items-center gap-2">
+              <span className="hidden text-sm text-muted-foreground sm:inline">
                 Auto
               </span>
               <button

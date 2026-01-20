@@ -6,6 +6,8 @@ import { auth, signOut } from "@/lib/auth";
 import { getLocale } from "next-intl/server";
 import { getTranslations } from "next-intl/server";
 
+import { MobileNav } from "@/components/marketing/mobile-nav";
+
 export default async function PublicLayout({
     children,
 }: {
@@ -31,7 +33,9 @@ export default async function PublicLayout({
                     <div className="flex items-center gap-2 text-base font-semibold text-foreground sm:text-lg">
                         <MarketingLogo />
                     </div>
-                    <div className="flex items-center gap-4 sm:gap-6">
+                    
+                    {/* Desktop Navigation */}
+                    <div className="hidden items-center gap-4 sm:gap-6 md:flex">
                         <nav className="flex items-center gap-4 text-sm font-medium sm:gap-6">
                             <Link
                                 href="/pricing"
@@ -79,6 +83,9 @@ export default async function PublicLayout({
                         </nav>
                         <ThemeToggle />
                     </div>
+
+                    {/* Mobile Navigation */}
+                    <MobileNav currentLocale={locale} isLoggedIn={!!session?.user} />
                 </header>
 
                 <main className="flex min-w-0 flex-1 flex-col overflow-x-hidden">

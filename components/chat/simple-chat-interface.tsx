@@ -15,6 +15,7 @@ import {
     Code2,
     AlertCircle,
     Zap,
+    Plus,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useTranslations } from "next-intl";
@@ -31,6 +32,30 @@ const quickActions = [
     { id: "createImages", label: "Create images", icon: ImageIcon, prompt: "Create an image based on the following description: ", mode: "default" },
     { id: "code", label: "Code", icon: Code2, prompt: "Write code to help with the following task: ", mode: "default" },
 ];
+
+interface MobileMenuItemProps {
+    icon: React.ElementType;
+    label: string;
+    active: boolean;
+    onClick: () => void;
+}
+
+const MobileMenuItem = ({ icon: Icon, label, active, onClick }: MobileMenuItemProps) => (
+    <button
+        type="button"
+        onClick={onClick}
+        className={cn(
+            "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+            active
+                ? "bg-primary/10 text-primary"
+                : "text-muted-foreground hover:bg-muted hover:text-foreground"
+        )}
+    >
+        <Icon className={cn("h-4 w-4", active && "text-primary")} />
+        {label}
+        {active && <div className="ml-auto h-1.5 w-1.5 rounded-full bg-primary" />}
+    </button>
+);
 
 interface EntitlementError {
     error: string;
@@ -57,6 +82,7 @@ export function SimpleChatInterface({
     const [selectedAction, setSelectedAction] = useState<string | null>(null);
     const [activePreset, setActivePreset] = useState<string>("");
     const [entitlementError, setEntitlementError] = useState<EntitlementError | null>(null);
+    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     
     // Thinking state - shown immediately on submit before streaming starts
     const [isThinking, setIsThinking] = useState(false);
@@ -320,78 +346,126 @@ export function SimpleChatInterface({
                         )}
                     </AnimatePresence>
                     
-                    {/* Entitlement Error Banner */}
-                    {entitlementError && (
-                        <motion.div
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            className="rounded-xl border border-amber-200 bg-amber-50 dark:border-amber-900 dark:bg-amber-950/50 p-4"
-                        >
-                            <div className="flex items-start gap-3">
-                                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-900">
-                                    <AlertCircle className="h-4 w-4 text-amber-600 dark:text-amber-400" />
-                                </div>
-                                <div className="flex-1">
-                                    <h3 className="font-medium text-amber-900 dark:text-amber-100">
-                                        {entitlementError.reason === 'no_subscription' 
-                                            ? 'Subscription Required'
-                                            : 'Usage Limit Reached'}
-                                    </h3>
-                                    <p className="mt-1 text-sm text-amber-700 dark:text-amber-300">
-                                        {entitlementError.reason === 'no_subscription'
-                                            ? 'You need an active subscription to use the AI chat.'
-                                            : `You've used ${entitlementError.used} of ${entitlementError.limit} chat responses this month.`}
-                                    </p>
-                                    {entitlementError.upgradeRequired && (
-                                        <a
-                                            href="/settings/billing"
-                                            className="mt-3 inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-orange-500 to-orange-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition-all hover:from-orange-600 hover:to-orange-700 hover:shadow-md"
-                                        >
-                                            <Zap className="h-4 w-4" />
-                                            Upgrade Plan
-                                        </a>
-                                    )}
-                                </div>
-                                <button
-                                    onClick={() => setEntitlementError(null)}
-                                    className="text-amber-500 hover:text-amber-700 dark:text-amber-400 dark:hover:text-amber-200"
-                                >
-                                    <span className="sr-only">Dismiss</span>
-                                    ×
-                                </button>
-                            </div>
-                        </motion.div>
-                    )}
-                    
-                    <div ref={messagesEndRef} className="h-4" />
+                    <div ref={messagesEndRef} />
                 </div>
             </div>
 
-            {/* Input area */}
-            <div className={cn(
-                "px-4 pb-8 sm:px-6 lg:px-8",
-                hasMessages && "border-t border-border bg-background/80 py-4 backdrop-blur-sm"
-            )}>
-                <div className="mx-auto w-full max-w-screen-md">
-                    <form onSubmit={onFormSubmit}>
-                        <div className="chat-input-box relative">
-                            <textarea
-                                ref={textareaRef}
-                                rows={1}
-                                value={input}
-                                onChange={handleInputChange}
-                                placeholder={getPlaceholder()}
-                                className="w-full resize-none rounded-t-2xl border-none bg-transparent px-4 py-3 text-base text-foreground placeholder:text-muted-foreground focus:outline-none sm:px-5 sm:py-4"
-                                onKeyDown={(e) => {
-                                    if (e.key === "Enter" && !e.shiftKey) {
-                                        e.preventDefault();
-                                        onFormSubmit();
-                                    }
-                                }}
-                            />
-                            <div className="flex flex-col gap-3 border-t border-border/50 px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-4">
-                                <div className="flex flex-wrap items-center gap-2">
-                                    <FileUploadButton />
+            {/* Entitlement Error Banner */}
+            <AnimatePresence>
+                {entitlementError && (
+                    <motion.div
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: 20 }}
+                        className="mx-auto w-full max-w-screen-md px-4 pb-2"
+                    >
+                        <div className="flex items-center gap-3 rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm">
+                            <AlertCircle className="h-5 w-5 shrink-0 text-amber-500" />
+                            <div className="flex-1">
+                                <p className="font-medium text-amber-600 dark:text-amber-400">
+                                    {entitlementError.reason}
+                                </p>
+                                <p className="text-muted-foreground">
+                                    Used {entitlementError.used} of {entitlementError.limit} messages today.
+                                </p>
+                            </div>
+                            {entitlementError.upgradeRequired && (
+                                <a
+                                    href="/pricing"
+                                    className="flex items-center gap-1.5 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 px-4 py-1.5 text-sm font-medium text-white shadow-sm transition-transform hover:scale-105"
+                                >
+                                    <Zap className="h-4 w-4" />
+                                    Upgrade
+                                </a>
+                            )}
+                        </div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+
+            {/* Input Area */}
+            <div className="mx-auto w-full max-w-screen-md px-4 pb-4 sm:px-6 lg:px-8">
+                <form onSubmit={onFormSubmit}>
+                    <div className="relative overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-shadow focus-within:shadow-md focus-within:ring-1 focus-within:ring-ring">
+                        <textarea
+                            ref={textareaRef}
+                            value={input}
+                            onChange={handleInputChange}
+                            onKeyDown={(e) => {
+                                if (e.key === "Enter" && !e.shiftKey) {
+                                    e.preventDefault();
+                                    onFormSubmit();
+                                }
+                            }}
+                            placeholder={getPlaceholder()}
+                            rows={1}
+                            className="max-h-[200px] min-h-[56px] w-full resize-none bg-transparent px-4 py-4 text-base outline-none placeholder:text-muted-foreground"
+                        />
+                        <div className="flex flex-row items-center justify-between border-t border-border/50 px-3 py-2 sm:px-4">
+                            <div className="flex flex-row items-center gap-2">
+                                <FileUploadButton />
+
+                                {/* Mobile Plus Menu */}
+                                <div className="relative md:hidden">
+                                    <button
+                                        type="button"
+                                        onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                                        className={cn(
+                                            "flex h-8 w-8 items-center justify-center rounded-full border border-border bg-background transition-colors hover:bg-muted",
+                                            (mobileMenuOpen || ["deepSearch", "think", "study"].includes(selectedMode)) && "border-primary text-primary bg-primary/5"
+                                        )}
+                                    >
+                                        <Plus className={cn("h-4 w-4 transition-transform", mobileMenuOpen && "rotate-45")} />
+                                    </button>
+
+                                    <AnimatePresence>
+                                        {mobileMenuOpen && (
+                                            <div>
+                                                <div
+                                                    className="fixed inset-0 z-40"
+                                                    onClick={() => setMobileMenuOpen(false)}
+                                                />
+                                                <motion.div
+                                                    initial={{ opacity: 0, scale: 0.95, y: 10 }}
+                                                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                                                    exit={{ opacity: 0, scale: 0.95, y: 10 }}
+                                                    className="absolute bottom-full left-0 z-50 mb-2 w-48 overflow-hidden rounded-xl border border-border bg-popover p-1 shadow-lg backdrop-blur-md"
+                                                >
+                                                    <MobileMenuItem
+                                                        icon={Search}
+                                                        label="DeepSearch"
+                                                        active={selectedMode === "deepSearch"}
+                                                        onClick={() => {
+                                                            handleModeSwitch("deepSearch");
+                                                            setMobileMenuOpen(false);
+                                                        }}
+                                                    />
+                                                    <MobileMenuItem
+                                                        icon={Lightbulb}
+                                                        label="Think"
+                                                        active={selectedMode === "think"}
+                                                        onClick={() => {
+                                                            handleModeSwitch("think");
+                                                            setMobileMenuOpen(false);
+                                                        }}
+                                                    />
+                                                    <MobileMenuItem
+                                                        icon={BookOpen}
+                                                        label="Study"
+                                                        active={selectedMode === "study"}
+                                                        onClick={() => {
+                                                            handleModeSwitch("study");
+                                                            setMobileMenuOpen(false);
+                                                        }}
+                                                    />
+                                                </motion.div>
+                                            </div>
+                                        )}
+                                    </AnimatePresence>
+                                </div>
+
+                                {/* Desktop Mode Pills */}
+                                <div className="hidden items-center gap-2 md:flex">
                                     <button
                                         type="button"
                                         onClick={() => handleModeSwitch("deepSearch")}
@@ -417,49 +491,49 @@ export function SimpleChatInterface({
                                         <span className="hidden sm:inline">Study</span>
                                     </button>
                                 </div>
-                                <div className="flex items-center justify-end gap-2">
-                                    <ModelSelector disabled={isLoading} />
-                                    <button
-                                        type="submit"
-                                        disabled={!input.trim() || isLoading}
-                                        className={cn(
-                                            "flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-all",
-                                            input.trim() && !isLoading
-                                                ? "bg-primary text-primary-foreground hover:bg-primary/90 scale-100"
-                                                : "bg-muted text-muted-foreground scale-95"
-                                        )}
-                                    >
-                                        {isLoading ? (
-                                            <Loader2 className="h-4 w-4 animate-spin" />
-                                        ) : (
-                                            <ArrowUp className="h-4 w-4" />
-                                        )}
-                                    </button>
-                                </div>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <ModelSelector disabled={isLoading} />
+                                <button
+                                    type="submit"
+                                    disabled={!input.trim() || isLoading}
+                                    className={cn(
+                                        "flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-all",
+                                        input.trim() && !isLoading
+                                            ? "bg-primary text-primary-foreground hover:bg-primary/90 scale-100"
+                                            : "bg-muted text-muted-foreground scale-95"
+                                    )}
+                                >
+                                    {isLoading ? (
+                                        <Loader2 className="h-4 w-4 animate-spin" />
+                                    ) : (
+                                        <ArrowUp className="h-4 w-4" />
+                                    )}
+                                </button>
                             </div>
                         </div>
-                    </form>
-                    {!hasMessages && (
-                        <div className="mt-6 flex flex-wrap items-center justify-center gap-2 sm:mt-8 sm:gap-3">
-                            {quickActions.map((action) => (
-                                <button
-                                    key={action.id}
-                                    onClick={() => handleActionClick(action)}
-                                    className={cn("pill text-sm", selectedAction === action.id && "pill-active")}
-                                >
-                                    <action.icon className="h-4 w-4" />
-                                    {action.label}
-                                </button>
-                            ))}
-                        </div>
-                    )}
-                    {!hasMessages && (
-                        <p className="mt-8 text-center text-xs text-muted-foreground sm:mt-10">
-                            By messaging StudentlyAI, you agree to our{" "}
-                            <a href="/terms" className="underline hover:text-foreground">Terms</a> and <a href="/privacy" className="underline hover:text-foreground">Privacy Policy</a>.
-                        </p>
-                    )}
-                </div>
+                    </div>
+                </form>
+                {!hasMessages && (
+                    <div className="mt-6 flex flex-wrap items-center justify-center gap-2 sm:mt-8 sm:gap-3">
+                        {quickActions.map((action) => (
+                            <button
+                                key={action.id}
+                                onClick={() => handleActionClick(action)}
+                                className={cn("pill text-sm", selectedAction === action.id && "pill-active")}
+                            >
+                                <action.icon className="h-4 w-4" />
+                                {action.label}
+                            </button>
+                        ))}
+                    </div>
+                )}
+                {!hasMessages && (
+                    <p className="mt-8 text-center text-xs text-muted-foreground sm:mt-10">
+                        By messaging StudentlyAI, you agree to our{" "}
+                        <a href="/terms" className="underline hover:text-foreground">Terms</a> and <a href="/privacy" className="underline hover:text-foreground">Privacy Policy</a>.
+                    </p>
+                )}
             </div>
         </div>
     );
