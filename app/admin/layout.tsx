@@ -1,6 +1,5 @@
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { redirect } from "next/navigation";
 import { AdminSidebar } from "./components/admin-sidebar";
 
 export const dynamic = "force-dynamic";
@@ -18,40 +17,31 @@ export default async function AdminLayout({
         }
     }
 
-    let session = null;
-    try {
-        session = await auth();
-    } catch (error) {
-        console.error("[Admin Layout] Auth error:", error);
-        redirect("/login?callbackUrl=/admin");
-    }
+    // NOTE: Authentication and authorization are handled by middleware.
+    // If we reach this point, the user is already verified as ADMIN/SUPERADMIN.
+    // We only fetch session here to get user details for the sidebar.
+    const session = await auth();
 
-    // Authentication check - redirect to login if not authenticated
-    if (!session?.user?.email) {
-        redirect("/login?callbackUrl=/admin");
-    }
+    // Fetch user details for sidebar display
+    // Session should always exist here since middleware verified auth
+    const user = session?.user?.email
+        ? await prisma.user.findUnique({
+              where: { email: session.user.email },
+              select: { name: true, email: true, role: true },
+          })
+        : null;
 
-    // Authorization check - redirect to dashboard if authenticated but not admin
-    const userRole = session.user.role?.toUpperCase();
-    if (!userRole || (userRole !== "ADMIN" && userRole !== "SUPERADMIN")) {
-        redirect("/dashboard");
-    }
-
-    // Fetch additional user details for sidebar display
-    const user = await prisma.user.findUnique({
-        where: { email: session.user.email },
-        select: { name: true, email: true, role: true },
-    });
-
-    // Edge case: user should exist since session is valid, but handle gracefully
-    if (!user) {
-        redirect("/login?callbackUrl=/admin");
-    }
+    // Fallback user info if database lookup fails
+    const displayUser = user || {
+        name: session?.user?.email?.split("@")[0] || "Admin",
+        email: session?.user?.email || "",
+        role: session?.user?.role || "ADMIN",
+    };
 
     return (
         <div className="flex min-h-screen bg-background">
             {/* Sidebar - natural height */}
-            <AdminSidebar user={{ name: user.name, email: user.email, role: user.role }} />
+            <AdminSidebar user={{ name: displayUser.name, email: displayUser.email, role: displayUser.role }} />
 
             {/* Main content - follows document scroll */}
             <main className="flex-1">
