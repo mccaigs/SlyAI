@@ -22,9 +22,13 @@ function LoginRedirectInner({ children }: { children: React.ReactNode }) {
     }
   }, [status, callbackUrl, router]);
 
-  // Don't render login form if already authenticated
+  // Show loading spinner while redirect is in progress
   if (status === "authenticated") {
-    return null;
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background">
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+      </div>
+    );
   }
 
   // Show loading state while checking session
