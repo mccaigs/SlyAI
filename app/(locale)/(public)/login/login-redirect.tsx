@@ -1,19 +1,26 @@
 "use client";
 
 import { useSession } from "next-auth/react";
-import { useSearchParams } from "next/navigation";
-import { useEffect } from "react";
+import { useSearchParams, useRouter } from "next/navigation";
+import { useEffect, Suspense } from "react";
 
-export function LoginRedirect({ children }: { children: React.ReactNode }) {
+function LoginRedirectInner({ children }: { children: React.ReactNode }) {
   const { status } = useSession();
+  const router = useRouter();
   const searchParams = useSearchParams();
-  const callbackUrl = searchParams.get("callbackUrl") || "/dashboard";
+  
+  // Normalize callback URL to prevent redirect loops
+  const rawCallback = searchParams.get("callbackUrl");
+  const callbackUrl =
+    rawCallback && rawCallback.startsWith("/") && !rawCallback.startsWith("/login")
+      ? rawCallback
+      : "/dashboard";
 
   useEffect(() => {
     if (status === "authenticated") {
-      window.location.href = callbackUrl;
+      router.replace(callbackUrl as __next_route_internal_types__.RouteImpl<string>);
     }
-  }, [status, callbackUrl]);
+  }, [status, callbackUrl, router]);
 
   // Don't render login form if already authenticated
   if (status === "authenticated") {
@@ -30,4 +37,18 @@ export function LoginRedirect({ children }: { children: React.ReactNode }) {
   }
 
   return <>{children}</>;
+}
+
+export function LoginRedirect({ children }: { children: React.ReactNode }) {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center bg-background">
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+        </div>
+      }
+    >
+      <LoginRedirectInner>{children}</LoginRedirectInner>
+    </Suspense>
+  );
 }
