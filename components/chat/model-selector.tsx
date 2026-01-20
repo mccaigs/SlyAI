@@ -137,8 +137,8 @@ export function ModelSelector({ disabled, className }: ModelSelectorProps) {
                 <div
                     className={cn(
                         "absolute bottom-full left-0 mb-1 z-50 min-w-[180px] max-w-[240px]",
-                        "rounded-xl border border-white/10 bg-background/95 backdrop-blur-md",
-                        "shadow-xl shadow-black/40",
+                        "rounded-xl border border-border bg-card",
+                        "shadow-xl",
                         "animate-in fade-in-0 zoom-in-95 slide-in-from-bottom-2"
                     )}
                     role="listbox"

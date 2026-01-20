@@ -524,7 +524,7 @@ export function SimpleChatInterface({
                                                     initial={{ opacity: 0, scale: 0.95, y: 10 }}
                                                     animate={{ opacity: 1, scale: 1, y: 0 }}
                                                     exit={{ opacity: 0, scale: 0.95, y: 10 }}
-                                                    className="fixed left-4 right-4 bottom-[calc(env(safe-area-inset-bottom,0px)+120px)] z-50 overflow-hidden rounded-xl border border-border bg-popover/95 p-1 shadow-xl backdrop-blur-md"
+                                                    className="fixed left-4 right-4 bottom-[calc(env(safe-area-inset-bottom,0px)+120px)] z-50 overflow-hidden rounded-xl border border-border bg-card p-1 shadow-xl"
                                                     style={{ maxWidth: '280px' }}
                                                 >
                                                     <div className="px-3 py-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Mode</div>
@@ -593,10 +593,8 @@ export function SimpleChatInterface({
                                 </div>
                             </div>
                             <div className="flex items-center gap-2">
-                                {/* Desktop Model Selector - hidden on mobile since it's in the mobile menu */}
-                                <div className="hidden md:block">
-                                    <ModelSelector disabled={isLoading} />
-                                </div>
+                                {/* Model Selector - visible on all screen sizes */}
+                                <ModelSelector disabled={isLoading} />
                                 <button
                                     type="submit"
                                     disabled={!input.trim() || isLoading}
