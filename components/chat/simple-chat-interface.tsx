@@ -24,6 +24,7 @@ import { ChatMessageContent } from "@/components/chat/chat-message-content";
 import { ThinkingIndicator } from "@/components/chat/thinking-indicator";
 import { ModelSelector } from "@/components/chat/model-selector";
 import { useChatStore } from "@/stores/chat-store";
+import { useIsDesktop } from "@/hooks/use-media-query";
 
 const quickActions = [
     { id: "research", label: "Research", icon: Search, prompt: "Research this topic and summarise the key findings: ", mode: "deepSearch" },
@@ -178,6 +179,9 @@ export function SimpleChatInterface({
     
     // Thinking state - shown immediately on submit before streaming starts
     const [isThinking, setIsThinking] = useState(false);
+    
+    // Viewport detection for conditional rendering (not CSS hiding)
+    const isDesktop = useIsDesktop();
     
     // Project state isolation and model selection
     const { setProjectId, projectId: storeProjectId, selectedModelId } = useChatStore();
@@ -497,8 +501,9 @@ export function SimpleChatInterface({
                             <div className="flex flex-row items-center gap-2">
                                 <FileUploadButton />
 
-                                {/* Mobile Plus Menu */}
-                                <div className="relative md:hidden">
+                                {/* Mobile Plus Menu - only rendered on mobile (not just CSS hidden) */}
+                                {!isDesktop && (
+                                <div className="relative">
                                     <button
                                         type="button"
                                         onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -563,9 +568,11 @@ export function SimpleChatInterface({
                                         )}
                                     </AnimatePresence>
                                 </div>
+                                )}
 
-                                {/* Desktop Mode Pills */}
-                                <div className="hidden items-center gap-2 md:flex">
+                                {/* Desktop Mode Pills - only rendered on desktop */}
+                                {isDesktop && (
+                                <div className="flex items-center gap-2">
                                     <button
                                         type="button"
                                         onClick={() => handleModeSwitch("deepSearch")}
@@ -591,10 +598,11 @@ export function SimpleChatInterface({
                                         <span className="hidden sm:inline">Study</span>
                                     </button>
                                 </div>
+                                )}
                             </div>
                             <div className="flex items-center gap-2">
-                                {/* Model Selector - visible on all screen sizes */}
-                                <ModelSelector disabled={isLoading} />
+                                {/* Desktop Model Selector - only rendered on desktop (mobile uses MobileModelSelector in menu) */}
+                                {isDesktop && <ModelSelector disabled={isLoading} />}
                                 <button
                                     type="submit"
                                     disabled={!input.trim() || isLoading}
