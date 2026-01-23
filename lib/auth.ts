@@ -67,10 +67,12 @@ export const authConfig: NextAuthConfig = {
     },
     async jwt({ token, user }) {
       // On initial sign-in, copy user data to token
-      if (user && typeof user.id === "string") {
-        token.id = user.id;
-        if ("role" in user && user.role) {
-          token.role = user.role as string;
+      if (user) {
+        token.id = user.id as string;
+        // Role comes from authorize() return value
+        const userRole = (user as { role?: string }).role;
+        if (userRole) {
+          token.role = userRole;
         }
       }
       
