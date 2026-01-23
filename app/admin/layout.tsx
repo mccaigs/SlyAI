@@ -1,5 +1,6 @@
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { redirect } from "next/navigation";
 import { AdminSidebar } from "./components/admin-sidebar";
 
 export const dynamic = "force-dynamic";
@@ -17,25 +18,30 @@ export default async function AdminLayout({
         }
     }
 
-    // NOTE: Authentication and authorization are handled by middleware.
-    // If we reach this point, the user is already verified as ADMIN/SUPERADMIN.
-    // We only fetch session here to get user details for the sidebar.
     const session = await auth();
 
-    // Fetch user details for sidebar display
-    // Session should always exist here since middleware verified auth
-    const user = session?.user?.email
-        ? await prisma.user.findUnique({
-              where: { email: session.user.email },
-              select: { name: true, email: true, role: true },
-          })
-        : null;
+    // 1. Not authenticated → redirect to login
+    if (!session?.user) {
+        redirect("/login?callbackUrl=/admin");
+    }
 
-    // Fallback user info if database lookup fails
+    // 2. Fetch user from database to get authoritative role
+    const user = await prisma.user.findUnique({
+        where: { email: session.user.email! },
+        select: { name: true, email: true, role: true },
+    });
+
+    // 3. Authenticated but not ADMIN or SUPERADMIN → redirect to 403
+    const role = user?.role || session.user.role;
+    if (role !== "ADMIN" && role !== "SUPERADMIN") {
+        redirect("/403");
+    }
+
+    // 4. User is ADMIN or SUPERADMIN → render admin UI
     const displayUser = user || {
-        name: session?.user?.email?.split("@")[0] || "Admin",
-        email: session?.user?.email || "",
-        role: session?.user?.role || "ADMIN",
+        name: session.user.email?.split("@")[0] || "Admin",
+        email: session.user.email || "",
+        role: role,
     };
 
     return (
