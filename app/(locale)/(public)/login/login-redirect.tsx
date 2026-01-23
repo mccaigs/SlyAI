@@ -2,78 +2,72 @@
 
 import { useSession } from "next-auth/react";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useCallback, useState, Suspense } from "react";
+import { useEffect, useRef, Suspense } from "react";
 
 function LoginRedirectInner({ children }: { children: React.ReactNode }) {
   const { data: session, status } = useSession();
   const searchParams = useSearchParams();
-  const [isRedirecting, setIsRedirecting] = useState(false);
   
-  // Normalize callback URL to prevent redirect loops
+  // Use ref to track if redirect has been initiated (survives re-renders)
+  const hasRedirected = useRef(false);
+  
+  // Get callback URL once (stable across renders)
   const rawCallback = searchParams.get("callbackUrl");
-  
-  // Check if session data is fully loaded (including role for admin routes)
-  const isSessionReady = useCallback(() => {
+
+  useEffect(() => {
+    // Prevent multiple redirects
+    if (hasRedirected.current) {
+      return;
+    }
+    
+    // Wait for session to be authenticated
     if (status !== "authenticated" || !session?.user) {
-      return false;
+      return;
     }
     
-    // For admin routes, we need the role to be present
-    // The role should be populated by the JWT callback
-    if (rawCallback?.startsWith("/admin")) {
-      // If role is present, session is ready
-      // If role is undefined/null, wait a bit more for session to fully hydrate
-      return session.user.role !== undefined;
+    // For admin routes, wait for role to be populated
+    if (rawCallback?.startsWith("/admin") && session.user.role === undefined) {
+      return;
     }
     
-    // For non-admin routes, session is ready as soon as authenticated
-    return true;
-  }, [status, session, rawCallback]);
-  
-  // Determine safe callback URL based on user role
-  const getSafeCallbackUrl = useCallback(() => {
-    // Don't redirect to login pages
-    if (!rawCallback || !rawCallback.startsWith("/") || rawCallback.startsWith("/login")) {
-      return "/dashboard";
-    }
+    // Mark as redirected immediately to prevent re-runs
+    hasRedirected.current = true;
     
-    // For admin routes, only allow if user has admin role
-    if (rawCallback.startsWith("/admin")) {
-      const userRole = session?.user?.role?.toUpperCase();
-      if (userRole !== "ADMIN" && userRole !== "SUPERADMIN") {
-        return "/dashboard";
+    // Determine safe callback URL
+    let callbackUrl = "/dashboard";
+    
+    if (rawCallback && rawCallback.startsWith("/") && !rawCallback.startsWith("/login")) {
+      // For admin routes, verify role
+      if (rawCallback.startsWith("/admin")) {
+        const userRole = session.user.role?.toUpperCase();
+        if (userRole === "ADMIN" || userRole === "SUPERADMIN") {
+          callbackUrl = rawCallback;
+        }
+        // else stays /dashboard
+      } else {
+        callbackUrl = rawCallback;
       }
     }
     
-    return rawCallback;
-  }, [rawCallback, session?.user?.role]);
+    // Redirect using window.location for reliable navigation
+    window.location.href = callbackUrl;
+  }, [status, session, rawCallback]);
 
-  useEffect(() => {
-    // Only redirect when session is fully ready
-    if (isSessionReady() && !isRedirecting) {
-      setIsRedirecting(true);
-      const callbackUrl = getSafeCallbackUrl();
-      
-      // Use window.location for more reliable navigation in production
-      // router.replace can sometimes hang in edge cases
-      window.location.href = callbackUrl;
-    }
-  }, [isSessionReady, getSafeCallbackUrl, isRedirecting]);
-
-  // Show loading spinner while checking session or redirecting
-  if (status === "authenticated" || status === "loading" || isRedirecting) {
+  // Show loading UI while session is loading or authenticated (waiting for redirect)
+  if (status === "loading" || status === "authenticated") {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-4">
           <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
           <p className="text-sm text-muted-foreground">
-            {isRedirecting ? "Redirecting..." : "Checking session..."}
+            {status === "authenticated" ? "Redirecting..." : "Checking session..."}
           </p>
         </div>
       </div>
     );
   }
 
+  // Only render children when unauthenticated (show login form)
   return <>{children}</>;
 }
 
