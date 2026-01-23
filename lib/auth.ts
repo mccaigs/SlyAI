@@ -56,7 +56,13 @@ export const authConfig: NextAuthConfig = {
     strategy: "jwt",
   },
   callbacks: {
-    authorized({ auth }) {
+    authorized({ auth, request }) {
+      // Skip auth check for admin routes - handled by custom middleware
+      // This prevents conflicts between authorized callback and middleware
+      const pathname = request.nextUrl?.pathname;
+      if (pathname?.startsWith("/admin")) {
+        return true; // Let middleware handle admin auth
+      }
       return !!auth?.user;
     },
     async jwt({ token, user }) {
