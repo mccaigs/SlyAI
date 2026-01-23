@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ShieldX } from "lucide-react";
 
+export const dynamic = "force-dynamic";
+
 export const metadata = {
     title: "403 - Forbidden | StudentlyAI",
     description: "You do not have permission to access this page.",
