@@ -5,6 +5,8 @@ import { prisma } from "@/lib/prisma";
 import { AppShell } from "@/components/shell/app-shell";
 import { getLocale } from "next-intl/server";
 
+export const dynamic = "force-dynamic";
+
 export default async function AppShellLayout({ children }: { children: ReactNode }) {
   const session = await auth();
 

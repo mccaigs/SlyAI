@@ -2,6 +2,8 @@ import Link from "next/link";
 import { auth } from "@/lib/auth";
 import { StudentlyLogo } from "@/components/icons/studently-logo";
 
+export const dynamic = "force-dynamic";
+
 export default async function NotFound() {
     let session = null;
     try {

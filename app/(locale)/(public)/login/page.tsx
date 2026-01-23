@@ -2,6 +2,8 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { LoginRedirect } from "./login-redirect";
 
+export const dynamic = "force-dynamic";
+
 type LoginSearchParams = {
   error?: string | string[];
 };

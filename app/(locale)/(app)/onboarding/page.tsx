@@ -4,6 +4,8 @@ import { prisma } from "@/lib/prisma";
 import { OnboardingWizard } from "./components/onboarding-wizard";
 import type { OnboardingState, WritingSampleData } from "@/lib/onboarding/types";
 
+export const dynamic = "force-dynamic";
+
 export default async function OnboardingPage() {
   const session = await auth();
 

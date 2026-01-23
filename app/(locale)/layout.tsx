@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import { getLocale, getMessages } from "next-intl/server";
 import IntlProvider from "@/components/providers/intl-provider";
 
+export const dynamic = "force-dynamic";
+
 /**
  * =============================================================================
  * LOCALE LAYOUT - Single source of i18n for all localised routes

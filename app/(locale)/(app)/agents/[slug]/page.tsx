@@ -3,6 +3,8 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { AgentWorkspace } from "@/components/agents";
 
+export const dynamic = "force-dynamic";
+
 interface AgentPageProps {
   params: Promise<{ slug: string }>;
 }

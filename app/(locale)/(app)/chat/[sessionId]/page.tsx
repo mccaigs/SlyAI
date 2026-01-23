@@ -3,6 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { redirect, notFound } from "next/navigation";
 import { ChatSessionClient } from "./chat-session-client";
 
+export const dynamic = "force-dynamic";
+
 interface ChatSessionPageProps {
   params: Promise<{ sessionId: string }>;
 }

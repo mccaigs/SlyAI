@@ -3,6 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { SimpleChatInterface } from "@/components/chat/simple-chat-interface";
 import { ProjectView } from "@/components/projects/project-view";
 
+export const dynamic = "force-dynamic";
+
 interface ChatPageProps {
   searchParams: Promise<{ projectId?: string; sessionId?: string; new?: string }>;
 }

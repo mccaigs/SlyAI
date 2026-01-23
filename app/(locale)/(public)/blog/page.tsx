@@ -4,6 +4,8 @@ import { format } from "date-fns";
 import { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
     title: "Blog | StudentlyAI",
     description: "The latest news, tips, and articles from StudentlyAI.",

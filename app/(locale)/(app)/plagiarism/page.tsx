@@ -3,6 +3,8 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { PlagiarismClient } from "./plagiarism-client";
 
+export const dynamic = "force-dynamic";
+
 interface PlagiarismReportRow {
   id: string;
   similarityScore: number;

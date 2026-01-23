@@ -4,6 +4,8 @@ import { format } from "date-fns";
 import { Metadata } from "next";
 import Link from "next/link";
 
+export const dynamic = "force-dynamic";
+
 interface BlogPostProps {
     params: Promise<{ slug: string }>;
 }

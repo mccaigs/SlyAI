@@ -5,6 +5,8 @@ import { prisma } from "@/lib/prisma";
 import IntlProvider from "@/components/providers/intl-provider";
 import { getMessages, getLocale } from "next-intl/server";
 
+export const dynamic = "force-dynamic";
+
 export default async function OnboardingLayout({ children }: { children: ReactNode }) {
   const session = await auth();
 
