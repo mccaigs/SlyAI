@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { ChevronDown, Sparkles, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useChatStore } from "@/stores/chat-store";
@@ -26,9 +27,17 @@ export function ModelSelector({ disabled, className }: ModelSelectorProps) {
     const [allowedModels, setAllowedModels] = useState<AllowedModel[]>([]);
     const [defaultAutoModelId, setDefaultAutoModelId] = useState<string | null>(null);
     const [loading, setLoading] = useState(true);
+    const [mounted, setMounted] = useState(false);
+    const triggerRef = useRef<HTMLButtonElement>(null);
     const dropdownRef = useRef<HTMLDivElement>(null);
+    const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0 });
     
     const { selectedModelId, setSelectedModelId } = useChatStore();
+
+    // Client-side only rendering for portal
+    useEffect(() => {
+        setMounted(true);
+    }, []);
 
     // Fetch allowed models on mount
     useEffect(() => {
@@ -49,10 +58,33 @@ export function ModelSelector({ disabled, className }: ModelSelectorProps) {
         fetchModels();
     }, []);
 
+    // Calculate dropdown position when opened
+    useEffect(() => {
+        if (isOpen && triggerRef.current) {
+            const updatePosition = () => {
+                const rect = triggerRef.current!.getBoundingClientRect();
+                setDropdownPosition({
+                    top: rect.top - 8,
+                    left: rect.left,
+                });
+            };
+            updatePosition();
+            window.addEventListener('scroll', updatePosition, true);
+            window.addEventListener('resize', updatePosition);
+            return () => {
+                window.removeEventListener('scroll', updatePosition, true);
+                window.removeEventListener('resize', updatePosition);
+            };
+        }
+    }, [isOpen]);
+
     // Close dropdown when clicking outside
     useEffect(() => {
         function handleClickOutside(event: MouseEvent) {
-            if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+            const target = event.target as Node;
+            const clickedTrigger = triggerRef.current?.contains(target);
+            const clickedDropdown = dropdownRef.current?.contains(target);
+            if (!clickedTrigger && !clickedDropdown) {
                 setIsOpen(false);
             }
         }
@@ -114,39 +146,22 @@ export function ModelSelector({ disabled, className }: ModelSelectorProps) {
         return null;
     }
 
-    return (
-        <div ref={dropdownRef} className={cn("relative", className)}>
-            <button
-                type="button"
-                onClick={() => setIsOpen(!isOpen)}
-                disabled={disabled}
-                className={cn(
-                    "flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors",
-                    "border border-border/60 bg-background hover:bg-muted/50",
-                    "focus:outline-none focus:ring-2 focus:ring-primary/30",
-                    disabled && "opacity-50 cursor-not-allowed"
-                )}
-                aria-haspopup="listbox"
-                aria-expanded={isOpen}
-            >
-                <Sparkles className="h-3 w-3 text-muted-foreground" />
-                <span className="max-w-[100px] truncate">{getDisplayName()}</span>
-                <ChevronDown className={cn(
-                    "h-3 w-3 text-muted-foreground transition-transform",
-                    isOpen && "rotate-180"
-                )} />
-            </button>
-
-            {isOpen && (
-                <div
-                    className={cn(
-                        "absolute bottom-full left-0 mb-1 z-50 min-w-[180px] max-w-[240px]",
-                        "rounded-xl border border-border bg-card",
-                        "shadow-xl",
-                        "animate-in fade-in-0 zoom-in-95 slide-in-from-bottom-2"
-                    )}
-                    role="listbox"
-                >
+    const dropdownContent = isOpen && mounted && (
+        <div
+            ref={dropdownRef}
+            className={cn(
+                "fixed z-50 min-w-[180px] max-w-[240px]",
+                "rounded-xl border border-border bg-card",
+                "shadow-xl",
+                "animate-in fade-in-0 zoom-in-95 slide-in-from-bottom-2"
+            )}
+            style={{
+                top: `${dropdownPosition.top}px`,
+                left: `${dropdownPosition.left}px`,
+                transform: 'translateY(-100%)',
+            }}
+            role="listbox"
+        >
                     <div className="p-1 max-h-[280px] overflow-y-auto">
                         {/* Auto option - always first */}
                         {defaultAutoModelId && (
@@ -217,9 +232,35 @@ export function ModelSelector({ disabled, className }: ModelSelectorProps) {
                                 )}
                             </button>
                         ))}
-                    </div>
-                </div>
-            )}
+            </div>
         </div>
+    );
+
+    return (
+        <>
+            <button
+                ref={triggerRef}
+                type="button"
+                onClick={() => setIsOpen(!isOpen)}
+                disabled={disabled}
+                className={cn(
+                    "flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors",
+                    "border border-border/60 bg-background hover:bg-muted/50",
+                    "focus:outline-none focus:ring-2 focus:ring-primary/30",
+                    disabled && "opacity-50 cursor-not-allowed",
+                    className
+                )}
+                aria-haspopup="listbox"
+                aria-expanded={isOpen}
+            >
+                <Sparkles className="h-3 w-3 text-muted-foreground" />
+                <span className="max-w-[100px] truncate">{getDisplayName()}</span>
+                <ChevronDown className={cn(
+                    "h-3 w-3 text-muted-foreground transition-transform",
+                    isOpen && "rotate-180"
+                )} />
+            </button>
+            {mounted && createPortal(dropdownContent, document.body)}
+        </>
     );
 }

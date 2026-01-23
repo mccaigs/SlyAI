@@ -59,13 +59,27 @@ export const authConfig: NextAuthConfig = {
     authorized({ auth }) {
       return !!auth?.user;
     },
-    jwt({ token, user }) {
+    async jwt({ token, user }) {
+      // On initial sign-in, copy user data to token
       if (user && typeof user.id === "string") {
         token.id = user.id;
         if ("role" in user && user.role) {
           token.role = user.role as string;
         }
       }
+      
+      // If token exists but role is missing, fetch from database
+      // This handles existing sessions and ensures role is always current
+      if (token.id && !token.role) {
+        const dbUser = await prisma.user.findUnique({
+          where: { id: token.id as string },
+          select: { role: true },
+        });
+        if (dbUser?.role) {
+          token.role = dbUser.role;
+        }
+      }
+      
       return token;
     },
     session({ session, token }) {
