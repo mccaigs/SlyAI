@@ -1,8 +1,9 @@
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { redirect } from "next/navigation";
 import { AdminSidebar } from "./components/admin-sidebar";
 
-// Force Node.js runtime for consistent session handling (avoids Edge/Node mismatch with middleware)
+// Force Node.js runtime for reliable session/role access (Edge runtime has stale JWT claims)
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
@@ -19,28 +20,40 @@ export default async function AdminLayout({
         }
     }
 
-    // NOTE: Authentication and authorization are handled by middleware.
-    // Middleware uses getToken() to verify JWT and redirects:
-    //   - Unauthenticated → /login?callbackUrl=/admin
-    //   - Authenticated but not ADMIN/SUPERADMIN → /403
-    // If we reach this point, the user is already verified as ADMIN/SUPERADMIN.
-    // We only fetch session here to get user details for the sidebar.
+    // ==========================================================================
+    // ROLE-BASED ACCESS CONTROL (Node runtime - reliable JWT claims)
+    // ==========================================================================
+    // Middleware only checks authentication (token exists).
+    // This layout enforces authorization (role = ADMIN or SUPERADMIN).
     const session = await auth();
 
-    // Fetch user details for sidebar display
-    // Session should exist since middleware verified auth, but handle gracefully
-    const user = session?.user?.email
-        ? await prisma.user.findUnique({
-              where: { email: session.user.email },
-              select: { name: true, email: true, role: true },
-          })
-        : null;
+    // No session = unauthenticated (fallback, middleware should have caught this)
+    if (!session?.user) {
+        redirect("/login?callbackUrl=/admin");
+    }
 
-    // Fallback user info if session or database lookup fails
-    const displayUser = user || {
-        name: session?.user?.email?.split("@")[0] || "Admin",
-        email: session?.user?.email || "",
-        role: session?.user?.role || "ADMIN",
+    // Fetch user from database for authoritative role check
+    const user = await prisma.user.findUnique({
+        where: { email: session.user.email! },
+        select: { name: true, email: true, role: true },
+    });
+
+    // User not found in database
+    if (!user) {
+        redirect("/login?callbackUrl=/admin");
+    }
+
+    // Role check: must be ADMIN or SUPERADMIN
+    const userRole = user.role?.toUpperCase();
+    if (userRole !== "ADMIN" && userRole !== "SUPERADMIN") {
+        redirect("/403");
+    }
+
+    // User is authenticated AND authorized - render admin UI
+    const displayUser = {
+        name: user.name || session.user.email?.split("@")[0] || "Admin",
+        email: user.email,
+        role: user.role,
     };
 
     return (

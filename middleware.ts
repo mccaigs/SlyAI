@@ -5,35 +5,43 @@ import { generateRequestId } from "@/lib/observability/request-context";
 
 /**
  * =============================================================================
- * ADMIN ROUTE PROTECTION MIDDLEWARE
+ * AUTHENTICATION-ONLY MIDDLEWARE
  * =============================================================================
  *
- * This middleware ONLY runs on /admin/* and /api/admin/* routes.
+ * This middleware handles AUTHENTICATION only, NOT authorization.
  * 
- * - /login, /api/auth, and all public routes are NOT processed here
- * - Authentication for other protected routes is handled by layouts/pages
- * - Request correlation IDs are added for observability
+ * For /admin/* page routes:
+ *   - No token → redirect to /login?callbackUrl=/admin
+ *   - Token exists → allow through (role checks happen in layout)
+ *
+ * For /api/admin/* API routes:
+ *   - No token → 401 Unauthorized
+ *   - Token exists but wrong role → 403 Forbidden (API needs immediate response)
+ *   - Token + admin role → allow through
+ *
+ * Role-based access for pages is enforced in app/admin/layout.tsx (Node runtime)
+ * because Edge runtime (middleware) has unreliable access to JWT custom claims.
  *
  * =============================================================================
  */
 
 export async function middleware(request: NextRequest) {
-  // Generate correlation ID for request tracing
   const requestId = request.headers.get("x-request-id") || generateRequestId();
-  
-  // Clone request headers and add request ID
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-request-id", requestId);
 
   const pathname = request.nextUrl.pathname;
 
-  // SECURITY: Admin API route enforcement for /api/admin/*
-  if (pathname.startsWith("/api/admin")) {
-    const token = await getToken({
-      req: request,
-      secret: process.env.NEXTAUTH_SECRET || process.env.AUTH_SECRET,
-    });
+  // Get token once for all checks
+  const token = await getToken({
+    req: request,
+    secret: process.env.NEXTAUTH_SECRET || process.env.AUTH_SECRET,
+  });
 
+  // ==========================================================================
+  // /api/admin/* - API routes need immediate auth + role response
+  // ==========================================================================
+  if (pathname.startsWith("/api/admin")) {
     if (!token) {
       const response = NextResponse.json(
         { error: "Unauthorized" },
@@ -43,7 +51,7 @@ export async function middleware(request: NextRequest) {
       return response;
     }
 
-    // Check admin role for API routes (case-insensitive)
+    // API routes check role here because they can't defer to a layout
     const userRole = (token.role as string)?.toUpperCase();
     if (userRole !== "ADMIN" && userRole !== "SUPERADMIN") {
       const response = NextResponse.json(
@@ -54,23 +62,16 @@ export async function middleware(request: NextRequest) {
       return response;
     }
 
-    const response = NextResponse.next({
-      request: {
-        headers: requestHeaders,
-      },
-    });
+    const response = NextResponse.next({ request: { headers: requestHeaders } });
     response.headers.set("x-request-id", requestId);
     return response;
   }
 
-  // Handle authentication AND authorization for admin page routes
+  // ==========================================================================
+  // /admin/* - Page routes: AUTHENTICATION ONLY, no role checks
+  // ==========================================================================
   if (pathname.startsWith("/admin")) {
-    const token = await getToken({
-      req: request,
-      secret: process.env.NEXTAUTH_SECRET || process.env.AUTH_SECRET,
-    });
-
-    // Not authenticated - redirect to login
+    // No token = unauthenticated → redirect to login
     if (!token) {
       const loginUrl = new URL("/login", request.url);
       loginUrl.searchParams.set("callbackUrl", pathname);
@@ -79,36 +80,15 @@ export async function middleware(request: NextRequest) {
       return redirectResponse;
     }
 
-    // Get role from token (case-insensitive check)
-    const tokenRole = token.role as string | undefined;
-    const userRole = tokenRole?.toUpperCase();
-    
-    // Valid admin roles
-    const isAdmin = userRole === "ADMIN" || userRole === "SUPERADMIN";
-    
-    if (!isAdmin) {
-      // Authenticated but not admin - redirect to 403 Forbidden page
-      const forbiddenUrl = new URL("/403", request.url);
-      const redirectResponse = NextResponse.redirect(forbiddenUrl);
-      redirectResponse.headers.set("x-request-id", requestId);
-      return redirectResponse;
-    }
-
-    const response = NextResponse.next({
-      request: {
-        headers: requestHeaders,
-      },
-    });
+    // Token exists = authenticated → allow through
+    // Role-based access is enforced in app/admin/layout.tsx (Node runtime)
+    const response = NextResponse.next({ request: { headers: requestHeaders } });
     response.headers.set("x-request-id", requestId);
     return response;
   }
 
-  // Fallback (should not reach here with correct matcher)
-  const response = NextResponse.next({
-    request: {
-      headers: requestHeaders,
-    },
-  });
+  // Fallback
+  const response = NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set("x-request-id", requestId);
   return response;
 }
