@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { auth } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -14,12 +16,28 @@ export default async function LoginPage({
   searchParams: Promise<LoginSearchParams>;
 }) {
   const params = await searchParams;
-  const errorParam = params?.error;
-  const error =
-    Array.isArray(errorParam) ? errorParam[0] : errorParam ?? undefined;
   const callbackUrlParam = params?.callbackUrl;
   const callbackUrl =
     Array.isArray(callbackUrlParam) ? callbackUrlParam[0] : callbackUrlParam ?? undefined;
+
+  // Server-side auth check: redirect authenticated users immediately
+  const session = await auth();
+  if (session?.user) {
+    // Validate callbackUrl is safe (relative path, not /login)
+    const safeCallback =
+      callbackUrl &&
+      callbackUrl.startsWith("/") &&
+      !callbackUrl.startsWith("//") &&
+      !callbackUrl.startsWith("/login")
+        ? callbackUrl
+        : "/chat";
+    redirect(safeCallback as "/chat");
+  }
+
+  // Only unauthenticated users reach here
+  const errorParam = params?.error;
+  const error =
+    Array.isArray(errorParam) ? errorParam[0] : errorParam ?? undefined;
   const t = await getTranslations("auth.login");
 
   return (
