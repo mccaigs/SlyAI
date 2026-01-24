@@ -61,12 +61,7 @@ export default async function PublicLayout({
                                 </Link>
                             )}
                             {session?.user ? (
-                                <form
-                                    action={async () => {
-                                        "use server";
-                                        await signOut({ redirectTo: "/" });
-                                    }}
-                                >
+                                <form action="/api/logout" method="POST">
                                     <button
                                         type="submit"
                                         className="rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground transition-all hover:bg-muted hover:text-foreground sm:px-4 sm:py-2 sm:text-sm"

@@ -172,7 +172,7 @@ export function MobileNav({ currentLocale, isLoggedIn }: MobileNavProps) {
                       >
                         {t("openApp")}
                       </Link>
-                      <form action="/api/auth/signout" method="POST" className="w-full">
+                      <form action="/api/logout" method="POST" className="w-full">
                         <button
                           type="submit"
                           className="flex w-full items-center justify-center rounded-lg border border-border bg-card px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
