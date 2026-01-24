@@ -1,12 +1,14 @@
 "use client";
 
-import { useConvexAuth } from "convex/react";
+import { useConvexAuth, useQuery } from "convex/react";
 import { useState } from "react";
 import { ConvexLoginForm } from "./convex-login-form";
+import { api } from "@/convex/_generated/api";
 
 export function ConvexAuthStatus() {
   const { isLoading, isAuthenticated } = useConvexAuth();
   const [showForm, setShowForm] = useState(false);
+  const currentUser = useQuery(api.users.getCurrentUser);
 
   if (isLoading) {
     return (
@@ -15,6 +17,13 @@ export function ConvexAuthStatus() {
       </div>
     );
   }
+
+  const getStatusText = () => {
+    if (!isAuthenticated) return "Logged out";
+    if (!currentUser) return "Authenticated";
+    if (currentUser.role) return `Logged in as ${currentUser.role}`;
+    return "Logged in (no role found)";
+  };
 
   return (
     <>
@@ -26,7 +35,7 @@ export function ConvexAuthStatus() {
             : "bg-gray-100 text-gray-800 hover:bg-gray-200"
         }`}
       >
-        Convex Auth: {isAuthenticated ? "Authenticated" : "Logged out"}
+        Convex Auth: {getStatusText()}
       </button>
 
       {showForm && (
