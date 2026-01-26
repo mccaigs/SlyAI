@@ -1,4 +1,4 @@
-import { auth } from '@/lib/auth';
+import { auth } from '@/lib/convex-auth-server';
 import { prisma } from '@/lib/prisma';
 import { generateId } from '@/lib/id-utils';
 import { NextResponse } from 'next/server';

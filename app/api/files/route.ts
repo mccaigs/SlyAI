@@ -1,4 +1,4 @@
-import { auth } from '@/lib/auth';
+import { auth } from '@/lib/convex-auth-server';
 import { prisma } from '@/lib/prisma';
 import { NextResponse } from 'next/server';
 import { getFileTypeLabel } from '@/lib/files/storage';
