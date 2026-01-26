@@ -1,4 +1,4 @@
-import { auth } from "@/lib/auth";
+import { auth } from "@/lib/convex-auth-server";
 import { prisma } from "@/lib/prisma";
 import { SimpleChatInterface } from "@/components/chat/simple-chat-interface";
 import { ProjectView } from "@/components/projects/project-view";

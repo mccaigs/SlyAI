@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { auth } from "@/lib/auth";
+import { auth } from "@/lib/convex-auth-server";
 import { generateId } from "@/lib/id-utils";
 
 async function isAdmin(email: string): Promise<boolean> {

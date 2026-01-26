@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { auth } from "@/lib/auth";
+import { auth } from "@/lib/convex-auth-server";
 import { prisma } from "@/lib/prisma";
 import { PlagiarismClient } from "./plagiarism-client";
 

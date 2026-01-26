@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { auth } from "@/lib/auth";
+import { auth } from "@/lib/convex-auth-server";
 
 export const dynamic = "force-dynamic";
 

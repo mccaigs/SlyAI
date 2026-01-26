@@ -6,7 +6,7 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
+import { auth } from "@/lib/convex-auth-server";
 import { getAllLatencyStats, getAiLatencyStats } from "@/lib/observability/metrics";
 import { Logger } from "@/lib/observability/logger";
 import { getRequestId } from "@/lib/observability/request-context";

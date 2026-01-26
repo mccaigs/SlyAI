@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
+import { auth } from "@/lib/convex-auth-server";
 import { joinWorkspaceByCode, leaveWorkspace } from "@/lib/workspaces/workspace-service";
 
 export async function POST(req: Request) {

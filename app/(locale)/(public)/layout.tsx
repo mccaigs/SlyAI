@@ -2,7 +2,7 @@ import { MarketingLogo } from "@/components/marketing/marketing-logo";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { LocaleSwitcher } from "@/components/locale/locale-switcher";
 import Link from "next/link";
-import { auth, signOut } from "@/lib/auth";
+import { auth } from "@/lib/convex-auth-server";
 import { getLocale } from "next-intl/server";
 import { getTranslations } from "next-intl/server";
 

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
+import { auth } from "@/lib/convex-auth-server";
 import { requireActiveSubscription } from "@/lib/subscription";
 
 const AGENT_CORE_URL = process.env.AGENT_CORE_URL ?? "http://localhost:8000";

@@ -1,7 +1,7 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
-import { auth } from "@/lib/auth";
+import { auth } from "@/lib/convex-auth-server";
 import { revalidatePath } from "next/cache";
 import { Role } from "@prisma/client";
 

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { auth } from "@/lib/auth";
+import { auth } from "@/lib/convex-auth-server";
 import { StudentlyLogo } from "@/components/icons/studently-logo";
 
 export const dynamic = "force-dynamic";

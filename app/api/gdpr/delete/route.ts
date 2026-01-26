@@ -4,7 +4,7 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
+import { auth } from "@/lib/convex-auth-server";
 import { requestDataDeletion, getDeletionRequestStatus } from "@/lib/gdpr/data-deletion";
 import { createRequestLogger, logRequest, trackRequestTiming } from "@/lib/observability/logger";
 

@@ -3,7 +3,7 @@
 import prisma from "@/lib/prisma";
 import { generateId, generateTimestamp } from "@/lib/id-utils";
 
-import { auth } from "@/lib/auth";
+import { auth } from "@/lib/convex-auth-server";
 import { requireActiveSubscription } from "@/lib/subscription";
 
 export async function getChatSessions() {

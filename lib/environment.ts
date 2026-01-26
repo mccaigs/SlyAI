@@ -55,25 +55,13 @@ export function validateProductionConfig(): void {
     errors.push("DATABASE_URL is required in production");
   }
 
-  if (!process.env.NEXTAUTH_SECRET) {
-    errors.push("NEXTAUTH_SECRET is required in production");
-  }
-
   if (!process.env.ENCRYPTION_MASTER_KEY) {
     errors.push("ENCRYPTION_MASTER_KEY is required in production");
-  }
-
-  if (!process.env.NEXTAUTH_URL) {
-    errors.push("NEXTAUTH_URL is required in production");
   }
 
   // Check for dangerous development settings
   if (process.env.DATABASE_URL?.includes("localhost")) {
     errors.push("DATABASE_URL cannot point to localhost in production");
-  }
-
-  if (process.env.NEXTAUTH_URL?.includes("localhost")) {
-    errors.push("NEXTAUTH_URL cannot point to localhost in production");
   }
 
   // Check encryption key length

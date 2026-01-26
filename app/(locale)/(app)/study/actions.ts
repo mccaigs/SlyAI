@@ -1,7 +1,7 @@
 "use server";
 
 import { z } from "zod";
-import { auth } from "@/lib/auth";
+import { auth } from "@/lib/convex-auth-server";
 import { prisma } from "@/lib/prisma";
 import { executeAiTaskStructured, AiExecutionError } from "@/lib/ai";
 import { canUse, incrementUsage, formatEntitlementError } from "@/lib/entitlements";

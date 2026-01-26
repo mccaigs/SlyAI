@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
+import { auth } from "@/lib/convex-auth-server";
 import { canUse, incrementUsage, formatEntitlementError } from "@/lib/entitlements";
 import { uploadFile, FileLimitError } from "@/lib/files/file-service";
 import { Logger } from "@/lib/observability/logger";

@@ -1,9 +1,7 @@
 "use server";
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
-import { signIn } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { generateId } from "@/lib/id-utils";
 
@@ -102,15 +100,7 @@ export async function registerAction(
     },
   });
 
-  try {
-    await signIn("credentials", {
-      email,
-      password,
-      redirect: false,
-    });
-  } catch {}
-
-  redirect("/chat");
+  redirect("/login");
 }
 
 export async function loginAction(formData: FormData) {
@@ -141,22 +131,5 @@ export async function loginAction(formData: FormData) {
     );
   }
 
-  try {
-    await signIn("credentials", {
-      email,
-      password,
-      redirect: false,
-    });
-  } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : String(error);
-    if (message.includes("NEXT_REDIRECT")) {
-      throw error;
-    }
-
-    redirect(
-      `/login?error=${encodeURIComponent("Sign in failed. Please try again.")}`
-    );
-  }
-
-  redirect("/chat");
+  redirect("/login");
 }

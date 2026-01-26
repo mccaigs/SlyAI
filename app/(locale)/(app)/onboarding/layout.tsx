@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
-import { auth } from "@/lib/auth";
+import { auth } from "@/lib/convex-auth-server";
 import { prisma } from "@/lib/prisma";
 import IntlProvider from "@/components/providers/intl-provider";
 import { getMessages, getLocale } from "next-intl/server";

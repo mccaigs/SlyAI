@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
+import { auth } from "@/lib/convex-auth-server";
 import { prisma } from "@/lib/prisma";
 import { locales } from "@/i18n";
 import { generateId } from "@/lib/id-utils";

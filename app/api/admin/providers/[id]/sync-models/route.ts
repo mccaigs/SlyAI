@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
+import { auth } from "@/lib/convex-auth-server";
 import { prisma } from "@/lib/prisma";
 import { syncOpenRouterModels } from "@/lib/providers/openrouter";
 import { generateId } from "@/lib/id-utils";

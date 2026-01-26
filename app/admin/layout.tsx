@@ -1,10 +1,9 @@
-import { auth } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
+import { fetchQuery } from "convex/nextjs";
+import { convexAuthNextjsToken } from "@convex-dev/auth/nextjs/server";
+import { api } from "@/convex/_generated/api";
 import { AdminSidebar } from "./components/admin-sidebar";
 
-// Force Node.js runtime for reliable session/role access (Edge runtime has stale JWT claims)
-export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export default async function AdminLayout({
@@ -21,39 +20,33 @@ export default async function AdminLayout({
     }
 
     // ==========================================================================
-    // ROLE-BASED ACCESS CONTROL (Node runtime - reliable JWT claims)
+    // SERVER-SIDE AUTH CHECK (Convex Auth)
     // ==========================================================================
-    // Middleware only checks authentication (token exists).
-    // This layout enforces authorization (role = ADMIN or SUPERADMIN).
-    const session = await auth();
+    const token = await convexAuthNextjsToken();
 
-    // No session = unauthenticated (fallback, middleware should have caught this)
-    if (!session?.user) {
+    if (!token) {
         redirect("/login?callbackUrl=/admin");
     }
 
-    // Fetch user from database for authoritative role check
-    const user = await prisma.user.findUnique({
-        where: { email: session.user.email! },
-        select: { name: true, email: true, role: true },
-    });
+    const currentUser = await fetchQuery(
+        api.users.getCurrentUser,
+        {},
+        { token }
+    );
 
-    // User not found in database
-    if (!user) {
+    if (!currentUser) {
         redirect("/login?callbackUrl=/admin");
     }
 
-    // Role check: must be ADMIN or SUPERADMIN
-    const userRole = user.role?.toUpperCase();
-    if (userRole !== "ADMIN" && userRole !== "SUPERADMIN") {
+    const role = currentUser.role?.toUpperCase();
+    if (role !== "ADMIN" && role !== "SUPERADMIN") {
         redirect("/403");
     }
 
-    // User is authenticated AND authorized - render admin UI
     const displayUser = {
-        name: user.name || session.user.email?.split("@")[0] || "Admin",
-        email: user.email,
-        role: user.role,
+        name: currentUser.email.split("@")[0],
+        email: currentUser.email,
+        role: currentUser.role || "ADMIN",
     };
 
     return (

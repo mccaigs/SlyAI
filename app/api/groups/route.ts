@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
+import { auth } from "@/lib/convex-auth-server";
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 import { canUse, incrementUsage, formatEntitlementError } from "@/lib/entitlements";
 import { createGroup, listGroups, GroupLimitError } from "@/lib/groups/group-service";

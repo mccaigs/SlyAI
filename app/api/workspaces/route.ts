@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
+import { auth } from "@/lib/convex-auth-server";
 import { canUse, formatEntitlementError } from "@/lib/entitlements";
 import { createWorkspace, listWorkspaces, WorkspaceLimitError } from "@/lib/workspaces/workspace-service";
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
