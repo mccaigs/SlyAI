@@ -1,4 +1,4 @@
-﻿{
+{
   "common": {
     "appName": "StudentlyAI",
     "loading": "Loading...",
@@ -31,7 +31,11 @@
     "workspaces": "Workspaces",
     "academic": "Academic",
     "study": "Study",
-    "plagiarism": "Plagiarism Check",
+    "writer": "Writer",
+
+    "sheets": "Sheets",
+    "presentations": "Presentations",
+    "plagiarism": "AI Writing Check",
     "settings": "Settings",
     "help": "Help",
     "pricing": "Pricing",
@@ -75,7 +79,7 @@
   },
   "tools": {
     "title": "Tools",
-    "plagiarismCheck": "Plagiarism Check"
+    "plagiarismCheck": "AI Writing Check"
   },
   "settings": {
     "title": "Settings",
@@ -132,12 +136,12 @@
     "notifications": {
       "title": "Notification Preferences",
       "description": "Control how and when you receive notifications.",
-      "comingSoon": "Notification settings coming soon"
+      "comingSoon": "Not available"
     },
     "privacySection": {
       "title": "Privacy & Data",
       "description": "Manage your data and privacy preferences.",
-      "comingSoon": "Privacy settings coming soon"
+      "comingSoon": "Not available"
     }
   },
   "onboarding": {
@@ -199,13 +203,13 @@
     }
   },
   "plagiarism": {
-    "title": "Plagiarism Checker",
-    "description": "Check your work for potential plagiarism and get suggestions for improvement.",
-    "inputLabel": "Paste your text or upload a file",
-    "inputPlaceholder": "Paste your essay, assignment, or any text you want to check for plagiarism...",
+    "title": "AI Writing Check",
+    "description": "Check your writing for indicators of AI-generated content.",
+    "inputLabel": "Paste your text",
+    "inputPlaceholder": "Paste your essay, assignment, or any text you want to check...",
     "uploadFile": "Upload File",
     "supportedFormats": "Supported: .txt, .docx, .pdf",
-    "checkButton": "Check for Plagiarism",
+    "checkButton": "Check Writing",
     "checking": "Analysing...",
     "results": {
       "title": "Results",
@@ -222,7 +226,7 @@
     },
     "recentChecks": {
       "title": "Recent Checks",
-      "noChecks": "No recent plagiarism checks",
+      "noChecks": "No recent checks",
       "similarity": "similarity"
     }
   },
@@ -324,7 +328,7 @@
   "blog": {
     "title": "StudentlyAI Blog",
     "subtitle": "Discover tips for smarter studying, product updates, and insights into AI-powered learning.",
-    "noPosts": "No blog posts found. Check back soon!",
+    "noPosts": "No blog posts found.",
     "readMore": "Read more"
   },
   "auth": {
@@ -365,5 +369,29 @@
   },
   "locale": {
     "changeLanguage": "Change language"
+  },
+  "agents": {
+    "title": "AI Agents",
+    "description": "Specialised AI assistants for different academic tasks.",
+    "unavailableTitle": "AI Agents Unavailable",
+    "unavailableDescription": "AI Agents are not available on your current plan. Upgrade to access specialised academic assistants.",
+    "clickToChat": "Click to start chatting",
+    "store": {
+      "title": "Agent Store",
+      "description": "Browse and use pre-built AI agents for your academic work.",
+      "preBuiltAgent": "Pre-built Agent"
+    },
+    "myAgents": "My Agents"
+  },
+  "sidebar": {
+    "newChat": "New chat",
+    "newProjectChat": "New project chat",
+    "projects": "Projects",
+    "newProject": "New project",
+    "projectCreationUnavailable": "Project creation is not available",
+    "projectSettings": "Project settings",
+    "recentChats": "Recent chats",
+    "showMore": "Show more...",
+    "showLess": "Show less"
   }
 }

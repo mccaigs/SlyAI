@@ -25,20 +25,8 @@ export function LocaleSwitcher({ currentLocale }: LocaleSwitcherProps) {
     setIsOpen(false);
 
     startTransition(async () => {
-      // Set cookie
+      // Set cookie for locale persistence
       document.cookie = `NEXT_LOCALE=${locale};path=/;max-age=${60 * 60 * 24 * 365};samesite=lax`;
-
-      // Save to database if logged in
-      try {
-        await fetch("/api/settings/locale", {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ locale }),
-        });
-      } catch {
-        // Silently fail for non-authenticated users
-        console.debug("Locale not saved to DB (user may not be authenticated)");
-      }
 
       // Reload to apply new locale
       window.location.reload();

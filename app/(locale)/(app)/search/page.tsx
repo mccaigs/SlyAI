@@ -84,8 +84,8 @@ export default function SearchPage() {
                   },
                   {
                     icon: History,
-                    title: "Persistent Results",
-                    description: "Your research runs are saved for future reference and re-runs.",
+                    title: "Structured Output",
+                    description: "Results include a summary, detailed analysis, and formatted citations.",
                   },
                 ].map((feature) => (
                   <div

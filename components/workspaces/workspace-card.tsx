@@ -18,7 +18,7 @@ export function WorkspaceCard({ workspace, onClick }: WorkspaceCardProps) {
     if (diffDays === 0) return "Today";
     if (diffDays === 1) return "Yesterday";
     if (diffDays < 7) return `${diffDays} days ago`;
-    return date.toLocaleDateString();
+    return date.toLocaleDateString("en-GB");
   };
 
   return (

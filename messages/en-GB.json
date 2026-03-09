@@ -1,4 +1,4 @@
-﻿{
+{
     "common":  {
                    "appName":  "StudentlyAI",
                    "loading":  "Loading...",
@@ -31,7 +31,10 @@
                 "workspaces":  "Workspaces",
                 "academic":  "Academic",
                 "study":  "Study",
-                "plagiarism":  "Plagiarism Check",
+                "writer":  "Writer",
+                "sheets":  "Sheets",
+                "presentations":  "Presentations",
+                "plagiarism":  "AI Writing Check",
                 "settings":  "Settings",
                 "help":  "Help",
                 "pricing":  "Pricing",
@@ -75,7 +78,7 @@
              },
     "tools":  {
                   "title":  "Tools",
-                  "plagiarismCheck":  "Plagiarism Check"
+                  "plagiarismCheck":  "AI Writing Check"
               },
     "settings":  {
                      "title":  "Settings",
@@ -132,12 +135,12 @@
                      "notifications":  {
                                            "title":  "Notification Preferences",
                                            "description":  "Control how and when you receive notifications.",
-                                           "comingSoon":  "Notification settings coming soon"
+                                           "comingSoon": "Not available"
                                        },
                      "privacySection":  {
                                             "title":  "Privacy \u0026 Data",
                                             "description":  "Manage your data and privacy preferences.",
-                                            "comingSoon":  "Privacy settings coming soon"
+                                            "comingSoon": "Not available"
                                         }
                  },
     "onboarding":  {
@@ -173,7 +176,7 @@
                                         "subtitle":  "Help us understand your preferences so we can adapt our responses.",
                                         "learningStyle":  "What\u0027s your preferred learning style?",
                                         "goals":  "What are your main learning goals?",
-                                        "goalsPlaceholder":  "e.g. Pass my exams, understand concepts better, improve grades",
+                                        "goalsPlaceholder":  "e.g. Pass my exams, understand concepts better, improve marks",
                                         "challenges":  "What topics do you find challenging?",
                                         "challengesPlaceholder":  "e.g. Essay writing, statistics, programming",
                                         "frequency":  "How often do you study?"
@@ -193,19 +196,19 @@
                                        "modelImprovementNote":  "This is completely optional and you can change this at any time in settings."
                                    },
                        "complete":  {
-                                        "title":  "You\u0027re all set!",
+                                        "title":  "You\u0027re ready to go!",
                                         "subtitle":  "Your personalised learning experience is ready.",
                                         "startLearning":  "Start Learning"
                                     }
                    },
     "plagiarism":  {
-                       "title":  "Plagiarism Checker",
-                       "description":  "Check your work for potential plagiarism and get suggestions for improvement.",
-                       "inputLabel":  "Paste your text or upload a file",
-                       "inputPlaceholder":  "Paste your essay, assignment, or any text you want to check for plagiarism...",
+                       "title":  "AI Writing Check",
+                       "description":  "Check your writing for indicators of AI-generated content.",
+                       "inputLabel":  "Paste your text",
+                       "inputPlaceholder":  "Paste your essay, assignment, or any text you want to check...",
                        "uploadFile":  "Upload File",
                        "supportedFormats":  "Supported: .txt, .docx, .pdf",
-                       "checkButton":  "Check for Plagiarism",
+                       "checkButton":  "Check Writing",
                        "checking":  "Analysing...",
                        "results":  {
                                        "title":  "Results",
@@ -222,7 +225,7 @@
                                       },
                        "recentChecks":  {
                                             "title":  "Recent Checks",
-                                            "noChecks":  "No recent plagiarism checks",
+                                            "noChecks":  "No recent checks",
                                             "similarity":  "similarity"
                                         }
                    },
@@ -266,7 +269,7 @@
                     "plans":  {
                                   "basic":  {
                                                 "name":  "Basic",
-                                                "price":  "Â£9.99",
+                                                "price":  "£9.99",
                                                 "description":  "For light weekly coursework and revision.",
                                                 "features":  [
                                                                  "50 DeepSearches per month",
@@ -276,7 +279,7 @@
                                             },
                                   "pro":  {
                                               "name":  "Pro",
-                                              "price":  "Â£19.99",
+                                              "price":  "£19.99",
                                               "highlight":  "Most popular",
                                               "description":  "Best for active students across multiple modules.",
                                               "features":  [
@@ -287,7 +290,7 @@
                                           },
                                   "elite":  {
                                                 "name":  "Elite",
-                                                "price":  "Â£29.99",
+                                                "price":  "£29.99",
                                                 "description":  "Heavy research, projects and dissertations.",
                                                 "features":  [
                                                                  "500 DeepSearches per month",
@@ -297,7 +300,7 @@
                                             },
                                   "vip":  {
                                               "name":  "VIP",
-                                              "price":  "Â£39.99",
+                                              "price":  "£39.99",
                                               "description":  "For power users and student creators.",
                                               "features":  [
                                                                "1,000 DeepSearches per month",
@@ -307,7 +310,7 @@
                                           },
                                   "max":  {
                                               "name":  "MAX",
-                                              "price":  "Â£49.99",
+                                              "price":  "£49.99",
                                               "description":  "Maximum headroom for intensive academic use.",
                                               "features":  [
                                                                "Unlimited DeepSearches (fair use)",
@@ -324,7 +327,7 @@
     "blog":  {
                  "title":  "StudentlyAI Blog",
                  "subtitle":  "Discover tips for smarter studying, product updates, and insights into AI-powered learning.",
-                 "noPosts":  "No blog posts found. Check back soon!",
+                 "noPosts": "No blog posts found.",
                  "readMore":  "Read more"
              },
     "auth":  {
@@ -357,12 +360,36 @@
                    "termsOfService":  "Terms of Service",
                    "cookiePolicy":  "Cookie Policy",
                    "contact":  "Contact",
-                   "copyright":  "Â© 2026 McCaigs Group Ltd. All rights reserved.",
-                   "companyInfo":  "McCaigs Group Ltd â€¢ 93 George Street â€¢ Edinburgh â€¢ EH2 3ES â€¢ United Kingdom"
+                   "copyright":  "© 2026 McCaigs Group Ltd. All rights reserved.",
+                   "companyInfo":  "McCaigs Group Ltd • 93 George Street • Edinburgh • EH2 3ES • United Kingdom"
                },
     "theme":  {
                   "toggleLabel":  "Toggle theme"
               },
+    "agents":  {
+                   "title":  "AI Agents",
+                   "description":  "Specialised AI assistants for different academic tasks.",
+                   "unavailableTitle":  "AI Agents Unavailable",
+                   "unavailableDescription":  "AI Agents are not available on your current plan. Upgrade to access specialised academic assistants.",
+                   "clickToChat":  "Click to start chatting",
+                   "store":  {
+                                  "title":  "Agent Store",
+                                  "description":  "Browse and use pre-built AI agents for your academic work.",
+                                  "preBuiltAgent":  "Pre-built Agent"
+                              },
+                   "myAgents":  "My Agents"
+               },
+    "sidebar":  {
+                    "newChat":  "New chat",
+                    "newProjectChat":  "New project chat",
+                    "projects":  "Projects",
+                    "newProject":  "New project",
+                    "projectCreationUnavailable":  "Project creation is not available",
+                    "projectSettings":  "Project settings",
+                    "recentChats": "Recent chats",
+                    "showMore": "Show more...",
+                    "showLess": "Show less"
+                },
     "locale":  {
                    "changeLanguage":  "Change language"
                }

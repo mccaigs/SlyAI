@@ -7,6 +7,8 @@
 
 export type Environment = "development" | "staging" | "production";
 
+const ENCRYPTION_ENV_KEY = "ENCRYPTION_KEY";
+
 /**
  * Get current environment with validation
  */
@@ -40,6 +42,26 @@ export function isStaging(): boolean {
 }
 
 /**
+ * Get encryption key for secret encryption/decryption operations.
+ * Throws a clear runtime error if the key is missing.
+ */
+export function getEncryptionKey(): string {
+  const key = process.env[ENCRYPTION_ENV_KEY];
+  if (!key) {
+    throw new Error(`${ENCRYPTION_ENV_KEY} is required for encryption/decryption operations`);
+  }
+  return key;
+}
+
+function isValidBase64Key(value: string): boolean {
+  try {
+    return Buffer.from(value, "base64").length === 32;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Validate production environment configuration
  * Throws if production environment is misconfigured
  */
@@ -55,8 +77,8 @@ export function validateProductionConfig(): void {
     errors.push("DATABASE_URL is required in production");
   }
 
-  if (!process.env.ENCRYPTION_MASTER_KEY) {
-    errors.push("ENCRYPTION_MASTER_KEY is required in production");
+  if (!process.env[ENCRYPTION_ENV_KEY]) {
+    errors.push(`${ENCRYPTION_ENV_KEY} is required in production`);
   }
 
   // Check for dangerous development settings
@@ -65,8 +87,8 @@ export function validateProductionConfig(): void {
   }
 
   // Check encryption key length
-  if (process.env.ENCRYPTION_MASTER_KEY && process.env.ENCRYPTION_MASTER_KEY.length !== 64) {
-    errors.push("ENCRYPTION_MASTER_KEY must be 32 bytes (64 hex characters) in production");
+  if (process.env[ENCRYPTION_ENV_KEY] && !isValidBase64Key(process.env[ENCRYPTION_ENV_KEY]!)) {
+    errors.push(`${ENCRYPTION_ENV_KEY} must be a base64-encoded 32-byte key in production`);
   }
 
   // Ensure no debug flags
@@ -132,8 +154,12 @@ if (isProduction()) {
   try {
     validateProductionConfig();
   } catch (error) {
-    console.error("FATAL: Production configuration validation failed");
-    console.error(error);
+    console.error(JSON.stringify({
+      timestamp: new Date().toISOString(),
+      level: "FATAL",
+      event: "production_config_validation_failed",
+      error: error instanceof Error ? { name: error.name, message: error.message } : { type: typeof error },
+    }));
     process.exit(1);
   }
 }

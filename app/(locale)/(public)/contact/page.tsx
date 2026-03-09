@@ -22,8 +22,8 @@ export default function ContactPage() {
         <p>📧 info@mccaigs.ai</p>
         <p>You can also manage your data directly from your account settings:</p>
         <ul>
-          <li><Link href="/dashboard" className="text-orange-600 hover:underline">Export Your Data</Link></li>
-          <li><Link href="/dashboard" className="text-orange-600 hover:underline">Delete Your Account</Link></li>
+          <li><Link href="/settings" className="text-orange-600 hover:underline">Export Your Data</Link></li>
+          <li><Link href="/settings" className="text-orange-600 hover:underline">Delete Your Account</Link></li>
         </ul>
 
         <h2>Billing & Subscriptions</h2>

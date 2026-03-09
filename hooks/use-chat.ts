@@ -1,18 +1,23 @@
 /**
  * useChat Hook
  * 
- * Handles sending messages and streaming responses from the AI.
+ * Handles sending messages via Convex action.
+ * Non-streaming for now - messages appear after AI completes.
  */
 
 "use client";
 
 import { useCallback } from "react";
-import { useChatStore, generateMessageId, type ChatMessage, type ChatStatus } from "@/stores/chat-store";
+import { useAction, useMutation } from "convex/react";
+import { api } from "@/convex/_generated/api";
+import { Id } from "@/convex/_generated/dataModel";
+import { useChatStore, generateMessageId, type ChatMessage } from "@/stores/chat-store";
 
 interface UseChatOptions {
   sessionId?: string;
   onError?: (error: Error) => void;
   onFinish?: (message: ChatMessage) => void;
+  onSessionCreated?: (sessionId: string) => void;
 }
 
 export function useChat(options: UseChatOptions = {}) {
@@ -21,23 +26,54 @@ export function useChat(options: UseChatOptions = {}) {
     status,
     error,
     selectedModelId,
-    mode,
+    selectedMultiplier,
+    selectedTierModels,
+    selectedTool,
+    agentSlug,
     addMessage,
     updateMessage,
-    appendToMessage,
     setStatus,
     setError,
   } = useChatStore();
+
+  const sendMessageAction = useAction(api.chatAction.sendMessage);
+  const createSession = useMutation(api.chat.createChatSession);
+
+  const getSafeErrorMessage = (error: Error): string => {
+    const raw = error.message || "";
+    const message = raw.toLowerCase();
+
+    if (message.includes("this agent was not found")) {
+      return "This agent was not found. Continue in standard chat or choose another agent.";
+    }
+    if (message.includes("this agent is currently disabled")) {
+      return "This agent is currently disabled. Continue in standard chat or choose another agent.";
+    }
+    if (message.includes("agent access is currently unavailable")) {
+      return "Agent access is currently unavailable. Continue in standard chat or try again later.";
+    }
+
+    // Never surface backend stack traces, request IDs, or internal transport errors.
+    if (
+      message.includes("uncaught error") ||
+      message.includes("server error") ||
+      message.includes("request id") ||
+      message.includes("[convex")
+    ) {
+      return "Sorry, something went wrong. Please try again.";
+    }
+
+    return raw || "Sorry, something went wrong. Please try again.";
+  };
 
   const sendMessage = useCallback(
     async (content: string) => {
       if (!content.trim() || status !== 'idle') return;
 
       setError(null);
-      // Immediately set thinking state before any async work
       setStatus('thinking');
 
-      // Add user message
+      // Add user message to UI immediately
       const userMessage: ChatMessage = {
         id: generateMessageId(),
         role: "user",
@@ -58,84 +94,46 @@ export function useChat(options: UseChatOptions = {}) {
       addMessage(assistantMessage);
 
       try {
-        // Build messages array for API
-        const apiMessages = [...messages, userMessage].map((msg) => ({
-          role: msg.role,
-          content: msg.content,
-        }));
+        let sessionId = options.sessionId;
 
-        const response = await fetch("/api/chat", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            messages: apiMessages,
-            sessionId: options.sessionId,
-            modelId: selectedModelId,
-            mode,
-          }),
+        // If no session, create one first
+        if (!sessionId) {
+          const title = content.slice(0, 50) + (content.length > 50 ? "..." : "");
+          sessionId = await createSession({
+            title,
+            client: "web",
+            appKey: "studentlyai",
+          });
+          options.onSessionCreated?.(sessionId);
+        }
+
+        // Send message via Convex action
+        const result = await sendMessageAction({
+          sessionId: sessionId as Id<"chatSessions">,
+          content: content.trim(),
+          model: selectedModelId || undefined,
+          tierModels: selectedTierModels.length > 0 ? selectedTierModels : undefined,
+          multiplier: selectedMultiplier,
+          tool: selectedTool || "chat",
+          ...(agentSlug ? { agentSlug } : {}),
         });
 
-        if (!response.ok) {
-          const errorData = await response.json().catch(() => ({}));
-          throw new Error(errorData.error || `HTTP ${response.status}`);
-        }
-
-        if (!response.body) {
-          throw new Error("No response body");
-        }
-
-        // Stream the response
-        const reader = response.body.getReader();
-        const decoder = new TextDecoder();
-        let fullContent = "";
-        let hasReceivedFirstChunk = false;
-
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-
-          const chunk = decoder.decode(value, { stream: true });
-          
-          // Parse SSE data format from Vercel AI SDK
-          const lines = chunk.split("\n");
-          for (const line of lines) {
-            if (line.startsWith("0:")) {
-              // Text delta - extract the JSON string content
-              try {
-                const jsonStr = line.slice(2);
-                const text = JSON.parse(jsonStr);
-                if (typeof text === "string") {
-                  // Transition to streaming on first actual content
-                  if (!hasReceivedFirstChunk) {
-                    hasReceivedFirstChunk = true;
-                    setStatus('streaming');
-                  }
-                  fullContent += text;
-                  appendToMessage(assistantMessageId, text);
-                }
-              } catch {
-                // Not valid JSON, might be partial
-              }
-            }
-          }
-        }
-
-        // Mark message as complete
+        // Update assistant message with response
         updateMessage(assistantMessageId, {
-          content: fullContent,
+          content: result.response,
           isStreaming: false,
         });
 
         const finalMessage = {
           ...assistantMessage,
-          content: fullContent,
+          content: result.response,
           isStreaming: false,
         };
 
         options.onFinish?.(finalMessage);
       } catch (err) {
         const error = err instanceof Error ? err : new Error("Unknown error");
-        setError(error.message);
+        setError(getSafeErrorMessage(error));
         updateMessage(assistantMessageId, {
           content: "Sorry, something went wrong. Please try again.",
           isStreaming: false,
@@ -146,16 +144,19 @@ export function useChat(options: UseChatOptions = {}) {
       }
     },
     [
-      messages,
       status,
       selectedModelId,
-      mode,
+      selectedMultiplier,
+      selectedTierModels,
+      selectedTool,
+      agentSlug,
       options,
       addMessage,
       updateMessage,
-      appendToMessage,
       setStatus,
       setError,
+      sendMessageAction,
+      createSession,
     ]
   );
 

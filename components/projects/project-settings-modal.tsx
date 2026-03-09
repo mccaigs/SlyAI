@@ -236,22 +236,6 @@ export function ProjectSettingsModal({
             />
           </div>
 
-          {/* Knowledge Base (placeholder for future) */}
-          <div>
-            <label className="text-sm font-medium">Knowledge Base</label>
-            <p className="mt-0.5 text-xs text-muted-foreground">
-              Upload files for the AI to reference in this project.
-            </p>
-            <div className="mt-2 rounded-lg border-2 border-dashed border-border p-6 text-center">
-              <Upload className="mx-auto h-8 w-8 text-muted-foreground" />
-              <p className="mt-2 text-sm text-muted-foreground">
-                Drag and drop files here, or click to browse
-              </p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                Coming soon - PDF, DOCX, TXT supported
-              </p>
-            </div>
-          </div>
 
           {/* Error */}
           {error && (

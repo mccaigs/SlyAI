@@ -2,10 +2,13 @@
 
 import { useEffect, useRef, useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowUp, Loader2, Sparkles } from "lucide-react";
+import { ArrowUp, Loader2, Sparkles, PenLine } from "lucide-react";
 import { useChatStore, generateMessageId, type ChatMessage } from "@/stores/chat-store";
 import { cn } from "@/lib/utils";
 import { ChatMessageContent } from "@/components/chat/chat-message-content";
+import { ModelSelector } from "@/components/chat/model-selector";
+import { ToolsMenu } from "@/components/chat/tools-menu";
+import { AttachmentMenu } from "@/components/chat/attachment-menu";
 
 interface ChatSessionClientProps {
   sessionId: string;
@@ -33,6 +36,7 @@ export function ChatSessionClient({
     error,
     mode,
     selectedModelId,
+    selectedTool,
     setMessages,
     addMessage,
     updateMessage,
@@ -90,6 +94,7 @@ export function ChatSessionClient({
             messages: messagesToSend,
             sessionId,
             modelId: selectedModelId,
+            tool: selectedTool || "chat",
             mode,
           }),
         });
@@ -159,7 +164,7 @@ export function ChatSessionClient({
         setStatus('idle');
       }
     },
-    [sessionId, selectedModelId, mode, addMessage, updateMessage, appendToMessage, setStatus, setError]
+    [sessionId, selectedModelId, selectedTool, mode, addMessage, updateMessage, appendToMessage, setStatus, setError]
   );
 
   // Auto-send first message if needed
@@ -241,7 +246,7 @@ export function ChatSessionClient({
                   />
                 </div>
                 {message.role === "user" && (
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground border border-border">
                     <span className="text-xs font-medium">You</span>
                   </div>
                 )}
@@ -265,40 +270,82 @@ export function ChatSessionClient({
       </div>
 
       {/* Input area */}
-      <div className="border-t border-border bg-background/80 px-4 py-4 backdrop-blur-sm">
-        <form onSubmit={handleSubmit} className="mx-auto max-w-3xl">
-          <div className="relative flex items-end gap-2 rounded-2xl border border-border bg-background p-2 shadow-sm transition-shadow focus-within:shadow-md">
-            <textarea
-              ref={textareaRef}
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={handleKeyDown}
-              placeholder="Message StudentlyAI..."
-              rows={1}
-              disabled={isLoading}
-              className="max-h-[200px] min-h-[44px] flex-1 resize-none bg-transparent px-3 py-2 text-sm placeholder:text-muted-foreground focus:outline-none disabled:opacity-50"
-            />
-            <button
-              type="submit"
-              disabled={!input.trim() || isLoading}
-              className={cn(
-                "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors",
-                input.trim() && !isLoading
-                  ? "bg-primary text-primary-foreground hover:bg-primary/90"
-                  : "bg-muted text-muted-foreground"
-              )}
-            >
-              {isLoading ? (
-                <Loader2 className="h-5 w-5 animate-spin" />
-              ) : (
-                <ArrowUp className="h-5 w-5" />
-              )}
-            </button>
+      <div className="mx-auto w-full max-w-screen-md px-4 pb-4 sm:px-6 lg:px-8 flex-none">
+        <form onSubmit={handleSubmit}>
+          <div className="rounded-2xl border border-border bg-card shadow-sm transition-shadow focus-within:shadow-md focus-within:ring-1 focus-within:ring-ring">
+            {/* ROW 1 — Textarea */}
+            <div className="px-4 pt-3 pb-1">
+              <textarea
+                ref={textareaRef}
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={handleKeyDown}
+                placeholder="Ask me anything, write an essay, analyse data..."
+                rows={1}
+                className="w-full max-h-[200px] min-h-[44px] resize-none bg-transparent text-base outline-none placeholder:text-muted-foreground"
+              />
+            </div>
+
+            {/* ROW 2 — Controls bar */}
+            <div className="flex items-center gap-2 px-2 pb-2">
+              {/* Left: Attachment + Tools */}
+              <div className="flex items-center gap-1">
+                <AttachmentMenu
+                  disabled={isLoading}
+                  onFileSelect={(files) => console.log("Files selected:", files)}
+                  onGoogleDriveSelect={() => console.log("Google Drive selected")}
+                />
+                <ToolsMenu disabled={isLoading} />
+              </div>
+
+              {/* Spacer */}
+              <div className="flex-1" />
+
+              {/* Right: My Style + ModelSelector + Send */}
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    useChatStore.getState().setSelectedTool(selectedTool === "my_style" ? null : "my_style")
+                  }
+                  disabled={isLoading}
+                  className={cn(
+                    "flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-all",
+                    "focus:outline-none focus:ring-2 focus:ring-orange-400/30",
+                    isLoading && "cursor-not-allowed opacity-50",
+                    selectedTool === "my_style"
+                      ? "border-orange-400 bg-orange-50 text-orange-700 shadow-[0_0_8px_rgba(251,146,60,0.35)] dark:border-orange-500 dark:bg-orange-950/40 dark:text-orange-300 dark:shadow-[0_0_8px_rgba(251,146,60,0.25)]"
+                      : "border-border/60 bg-background text-muted-foreground hover:bg-muted/50"
+                  )}
+                  title="Use your writing style and tone"
+                >
+                  <PenLine className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">My Style</span>
+                </button>
+                <ModelSelector disabled={isLoading} />
+                <button
+                  type="submit"
+                  disabled={!input.trim() || isLoading}
+                  className={cn(
+                    "flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-all",
+                    input.trim() && !isLoading
+                      ? "bg-primary text-primary-foreground hover:bg-primary/90 scale-100"
+                      : "bg-muted text-muted-foreground scale-95"
+                  )}
+                >
+                  {isLoading ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <ArrowUp className="h-4 w-4" />
+                  )}
+                </button>
+              </div>
+            </div>
           </div>
-          <p className="mt-2 text-center text-xs text-muted-foreground">
-            StudentlyAI can make mistakes. Verify important information.
-          </p>
         </form>
+        <p className="mt-2 text-center text-xs text-muted-foreground">
+          StudentlyAI can make mistakes. Verify important information.
+        </p>
       </div>
     </div>
   );

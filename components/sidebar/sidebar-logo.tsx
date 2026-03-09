@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import { PanelLeftClose } from "lucide-react";
 
 interface SidebarLogoProps {
   collapsed?: boolean;
@@ -14,11 +15,11 @@ export function SidebarLogo({ collapsed = false, onToggle }: SidebarLogoProps) {
 
   useEffect(() => {
     setMounted(true);
-    
+
     const getTheme = () => {
       return document.documentElement.classList.contains("light") ? "light" : "dark";
     };
-    
+
     setTheme(getTheme());
 
     const observer = new MutationObserver(() => {
@@ -33,51 +34,39 @@ export function SidebarLogo({ collapsed = false, onToggle }: SidebarLogoProps) {
     return () => observer.disconnect();
   }, []);
 
-  const fullLogoSrc = theme === "dark" 
-    ? "/full-studentlyai-logo-dark.svg" 
-    : "/full-studentlyai-logo-light.svg";
+  const fullLogoSrc =
+    theme === "dark"
+      ? "/full-studentlyai-logo-dark.svg"
+      : "/full-studentlyai-logo-light.svg";
 
-  return (
-    <button
-      type="button"
-      onClick={onToggle}
-      aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-      className={`
-        relative flex items-center justify-center rounded-xl
-        transition-colors duration-150 ease-out
-        hover:bg-muted
-        motion-reduce:transition-none
-        ${collapsed ? "h-11 w-11" : "h-11 px-2"}
-      `}
-    >
-      {/* Cap icon - visible when collapsed */}
-      <div
-        className={`
-          absolute inset-0 flex items-center justify-center
-          transition-[opacity,transform] duration-150 ease-out
-          motion-reduce:transition-none
-          ${collapsed ? "opacity-100 scale-100" : "opacity-0 scale-90 pointer-events-none"}
-        `}
-      >
-        <Image
-          src="/cap-icon.svg"
-          alt=""
-          width={24}
-          height={24}
-          priority
-          className="h-6 w-6"
-        />
+  /* ── Collapsed state: centred cap icon that re-expands the sidebar ── */
+  if (collapsed) {
+    return (
+      <div className="h-14 w-full">
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-label="Expand sidebar"
+          className="flex items-center justify-center h-11 w-11 mx-auto rounded-xl transition-colors text-muted-foreground hover:bg-muted hover:text-foreground"
+        >
+          <Image
+            src="/cap-icon.svg"
+            alt=""
+            width={20}
+            height={20}
+            priority
+            className="h-5 w-5"
+          />
+        </button>
       </div>
+    );
+  }
 
-      {/* Full logo - visible when expanded */}
-      <div
-        className={`
-          flex items-center
-          transition-[opacity,transform] duration-150 ease-out
-          motion-reduce:transition-none
-          ${collapsed ? "opacity-0 scale-95 pointer-events-none" : "opacity-100 scale-100"}
-        `}
-      >
+  /* ── Expanded state: full logo left + collapse button right ── */
+  return (
+    <div className="flex h-14 w-full items-center justify-between px-3">
+      {/* Full logo — not a button, just branding */}
+      <div className="flex min-w-0 items-center">
         {mounted ? (
           <Image
             src={fullLogoSrc}
@@ -88,9 +77,21 @@ export function SidebarLogo({ collapsed = false, onToggle }: SidebarLogoProps) {
             className="h-7 w-auto"
           />
         ) : (
-          <span className="text-sm font-semibold text-foreground">StudentlyAI</span>
+          <span className="text-sm font-semibold text-foreground">
+            StudentlyAI
+          </span>
         )}
       </div>
-    </button>
+
+      {/* Collapse button — subtle, like ChatGPT's sidebar toggle */}
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-label="Collapse sidebar"
+        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground"
+      >
+        <PanelLeftClose className="h-[18px] w-[18px]" />
+      </button>
+    </div>
   );
 }

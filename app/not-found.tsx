@@ -1,18 +1,12 @@
 import Link from "next/link";
-import { auth } from "@/lib/convex-auth-server";
+import { auth } from "@clerk/nextjs/server";
 import { StudentlyLogo } from "@/components/icons/studently-logo";
 
 export const dynamic = "force-dynamic";
 
 export default async function NotFound() {
-    let session = null;
-    try {
-        session = await auth();
-    } catch (error) {
-        console.error("[Not Found] Auth error:", error);
-        session = null;
-    }
-    const isLoggedIn = !!session?.user;
+    const { userId } = await auth();
+    const isLoggedIn = !!userId;
 
     return (
         <div className="flex min-h-screen w-full flex-col items-center justify-center bg-gradient-to-br from-slate-50 via-white to-orange-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-800 px-4">
@@ -52,13 +46,13 @@ export default async function NotFound() {
                 <div className="flex flex-col items-center gap-3 sm:flex-row sm:gap-4">
                     {isLoggedIn && (
                         <Link
-                            href="/dashboard"
+                            href="/chat"
                             className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-br from-orange-500 to-orange-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-orange-500/25 transition-all hover:scale-[1.02] hover:shadow-orange-500/40 active:scale-[0.98]"
                         >
                             <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
                             </svg>
-                            Open Dashboard
+                            Open App
                         </Link>
                     )}
                     <Link

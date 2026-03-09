@@ -1,4 +1,4 @@
-﻿{
+{
     "common":  {
                    "appName":  "StudentlyAI",
                    "loading":  "Loading...",
@@ -31,7 +31,11 @@
                 "workspaces":  "Workspaces",
                 "academic":  "Academic",
                 "study":  "Study",
-                "plagiarism":  "Plagiarism Check",
+                "writer":  "Writer",
+
+                "sheets":  "Sheets",
+                "presentations":  "Presentations",
+                "plagiarism":  "AI Writing Check",
                 "settings":  "Settings",
                 "help":  "Help",
                 "pricing":  "Pricing",
@@ -42,7 +46,7 @@
             },
     "home":  {
                  "welcomeMessage":  "What would you like to know?",
-                 "cta":  "Î£Îµ Ï„Î¹ Î¸Î± Î¸Î­Î»Î±Ï„Îµ Î½Î± ÎµÏÎ³Î±ÏƒÏ„ÎµÎ¯Ï„Îµ ÏƒÎ®Î¼ÎµÏÎ±;",
+                 "cta":  "Σε τι θα θέλατε να εργαστείτε σήμερα;",
                  "greeting":  {
                                   "morning":  "Good morning",
                                   "afternoon":  "Good afternoon",
@@ -75,7 +79,7 @@
              },
     "tools":  {
                   "title":  "Tools",
-                  "plagiarismCheck":  "Plagiarism Check"
+                  "plagiarismCheck":  "AI Writing Check"
               },
     "settings":  {
                      "title":  "Settings",
@@ -132,12 +136,12 @@
                      "notifications":  {
                                            "title":  "Notification Preferences",
                                            "description":  "Control how and when you receive notifications.",
-                                           "comingSoon":  "Notification settings coming soon"
+                                           "comingSoon": "Not available"
                                        },
                      "privacySection":  {
                                             "title":  "Privacy \u0026 Data",
                                             "description":  "Manage your data and privacy preferences.",
-                                            "comingSoon":  "Privacy settings coming soon"
+                                            "comingSoon": "Not available"
                                         }
                  },
     "onboarding":  {
@@ -199,13 +203,13 @@
                                     }
                    },
     "plagiarism":  {
-                       "title":  "Plagiarism Checker",
-                       "description":  "Check your work for potential plagiarism and get suggestions for improvement.",
-                       "inputLabel":  "Paste your text or upload a file",
-                       "inputPlaceholder":  "Paste your essay, assignment, or any text you want to check for plagiarism...",
+                       "title":  "AI Writing Check",
+                       "description":  "Check your writing for indicators of AI-generated content.",
+                       "inputLabel":  "Paste your text",
+                       "inputPlaceholder":  "Paste your essay, assignment, or any text you want to check...",
                        "uploadFile":  "Upload File",
                        "supportedFormats":  "Supported: .txt, .docx, .pdf",
-                       "checkButton":  "Check for Plagiarism",
+                       "checkButton":  "Check Writing",
                        "checking":  "Analysing...",
                        "results":  {
                                        "title":  "Results",
@@ -222,7 +226,7 @@
                                       },
                        "recentChecks":  {
                                             "title":  "Recent Checks",
-                                            "noChecks":  "No recent plagiarism checks",
+                                            "noChecks":  "No recent checks",
                                             "similarity":  "similarity"
                                         }
                    },
@@ -266,7 +270,7 @@
                     "plans":  {
                                   "basic":  {
                                                 "name":  "Basic",
-                                                "price":  "Â£9.99",
+                                                "price":  "£9.99",
                                                 "description":  "For light weekly coursework and revision.",
                                                 "features":  [
                                                                  "50 DeepSearches per month",
@@ -276,7 +280,7 @@
                                             },
                                   "pro":  {
                                               "name":  "Pro",
-                                              "price":  "Â£19.99",
+                                              "price":  "£19.99",
                                               "highlight":  "Most popular",
                                               "description":  "Best for active students across multiple modules.",
                                               "features":  [
@@ -287,7 +291,7 @@
                                           },
                                   "elite":  {
                                                 "name":  "Elite",
-                                                "price":  "Â£29.99",
+                                                "price":  "£29.99",
                                                 "description":  "Heavy research, projects and dissertations.",
                                                 "features":  [
                                                                  "500 DeepSearches per month",
@@ -297,7 +301,7 @@
                                             },
                                   "vip":  {
                                               "name":  "VIP",
-                                              "price":  "Â£39.99",
+                                              "price":  "£39.99",
                                               "description":  "For power users and student creators.",
                                               "features":  [
                                                                "1,000 DeepSearches per month",
@@ -307,7 +311,7 @@
                                           },
                                   "max":  {
                                               "name":  "MAX",
-                                              "price":  "Â£49.99",
+                                              "price":  "£49.99",
                                               "description":  "Maximum headroom for intensive academic use.",
                                               "features":  [
                                                                "Unlimited DeepSearches (fair use)",
@@ -324,7 +328,7 @@
     "blog":  {
                  "title":  "StudentlyAI Blog",
                  "subtitle":  "Discover tips for smarter studying, product updates, and insights into AI-powered learning.",
-                 "noPosts":  "No blog posts found. Check back soon!",
+                 "noPosts": "No blog posts found.",
                  "readMore":  "Read more"
              },
     "auth":  {
@@ -357,8 +361,8 @@
                    "termsOfService":  "Terms of Service",
                    "cookiePolicy":  "Cookie Policy",
                    "contact":  "Contact",
-                   "copyright":  "Â© 2026 McCaigs Group Ltd. All rights reserved.",
-                   "companyInfo":  "McCaigs Group Ltd â€¢ 93 George Street â€¢ Edinburgh â€¢ EH2 3ES â€¢ United Kingdom"
+                   "copyright":  "© 2026 McCaigs Group Ltd. All rights reserved.",
+                   "companyInfo":  "McCaigs Group Ltd • 93 George Street • Edinburgh • EH2 3ES • United Kingdom"
                },
     "theme":  {
                   "toggleLabel":  "Toggle theme"

@@ -5,7 +5,8 @@
  */
 
 import { create } from "zustand";
-import type { ChatMode } from "@/lib/ai/router";
+
+export type ChatMode = "default" | "deep_research" | "think" | "deepSearch" | "study";
 
 export type ChatStatus = 'idle' | 'thinking' | 'streaming';
 
@@ -30,9 +31,15 @@ interface ChatState {
   status: ChatStatus;
   error: string | null;
   
-  // Model selection
+  // Model and tool selection
   selectedModelId: string | null;
+  selectedMultiplier: number;
+  selectedTierModels: string[]; // all model IDs in the selected tier for fallback
+  selectedTool: string | null;
   mode: ChatMode;
+  
+  // Agent selection (opt-in, null = no agent = default chat)
+  agentSlug: string | null;
   
   // Actions
   setProjectId: (id: string | null) => void;
@@ -45,7 +52,10 @@ interface ChatState {
   setStatus: (status: ChatStatus) => void;
   setError: (error: string | null) => void;
   setSelectedModelId: (modelId: string | null) => void;
+  setSelectedTier: (modelId: string | null, multiplier: number, tierModels: string[]) => void;
+  setSelectedTool: (tool: string | null) => void;
   setMode: (mode: ChatMode) => void;
+  setAgentSlug: (slug: string | null) => void;
   reset: () => void;
 }
 
@@ -56,7 +66,11 @@ const initialState = {
   status: 'idle' as ChatStatus,
   error: null,
   selectedModelId: null,
+  selectedMultiplier: 1,
+  selectedTierModels: [] as string[],
+  selectedTool: null,
   mode: "default" as ChatMode,
+  agentSlug: null as string | null,
 };
 
 export const useChatStore = create<ChatState>((set) => ({
@@ -73,6 +87,9 @@ export const useChatStore = create<ChatState>((set) => ({
         status: 'idle', 
         error: null,
         selectedModelId: null, // Reset to Auto on context switch
+        selectedMultiplier: 1,
+        selectedTierModels: [],
+        selectedTool: null, // Reset to neutral on context switch
       };
     }
     return { projectId: id };
@@ -81,7 +98,7 @@ export const useChatStore = create<ChatState>((set) => ({
   setSessionId: (id) => set((state) => {
     // Reset model to Auto when starting a new session (id becomes null)
     if (id === null && state.sessionId !== null) {
-      return { sessionId: id, selectedModelId: null };
+      return { sessionId: id, selectedModelId: null, selectedMultiplier: 1, selectedTierModels: [], selectedTool: null };
     }
     return { sessionId: id };
   }),
@@ -112,8 +129,18 @@ export const useChatStore = create<ChatState>((set) => ({
   setError: (error) => set({ error }),
   
   setSelectedModelId: (modelId) => set({ selectedModelId: modelId }),
+
+  setSelectedTier: (modelId, multiplier, tierModels) => set({
+    selectedModelId: modelId,
+    selectedMultiplier: multiplier,
+    selectedTierModels: tierModels,
+  }),
+
+  setSelectedTool: (tool) => set({ selectedTool: tool }),
   
   setMode: (mode) => set({ mode }),
+
+  setAgentSlug: (slug) => set({ agentSlug: slug }),
   
   reset: () => set(initialState),
 }));

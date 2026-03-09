@@ -1,88 +1,103 @@
-import { auth } from '@/lib/convex-auth-server';
-import { prisma } from '@/lib/prisma';
-import { generateId } from '@/lib/id-utils';
-import { NextResponse } from 'next/server';
+import { auth } from "@clerk/nextjs/server";
+import { fetchMutation, fetchQuery } from "convex/nextjs";
+import { api } from "@/convex/_generated/api";
+import { ApiErrors } from "@/lib/api-error";
+import { NextResponse } from "next/server";
 
-// GET /api/projects - List all projects for the user
+// GET /api/projects — List user's projects
 export async function GET() {
   const session = await auth();
-  if (!session?.user?.id) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const { userId } = session;
+  if (!userId) return ApiErrors.unauthorized();
+
+  const token = await session.getToken({ template: "convex" });
+  if (!token) return ApiErrors.internal("Convex token not available");
+
+  try {
+    const workspaces = await fetchQuery(
+      api.workspaces.listMyWorkspaces,
+      {},
+      { token }
+    );
+
+    // Transform workspaces to projects format with id field
+    const projects = workspaces.map((ws) => ({
+      id: ws._id,
+      name: ws.name,
+      icon: ws.icon || null,
+      color: ws.color || null,
+      memoryScope: ws.memoryScope || "PROJECT_ONLY",
+      isDefault: false,
+      systemPrompt: null,
+      instructions: null,
+    }));
+
+    return NextResponse.json(projects);
+  } catch (error) {
+    console.error("Failed to list projects:", error);
+    return ApiErrors.internal("Failed to list projects");
   }
-
-  const projects = await prisma.folder.findMany({
-    where: { userId: session.user.id },
-    include: {
-      _count: {
-        select: { ChatSession: true },
-      },
-    },
-    orderBy: [
-      { isDefault: 'desc' },
-      { updatedAt: 'desc' },
-    ],
-  });
-
-  // Ensure user has a default project
-  if (!projects.some(p => p.isDefault)) {
-    const defaultProject = await prisma.folder.create({
-      data: {
-        id: generateId(),
-        userId: session.user.id,
-        name: 'General',
-        icon: '💬',
-        isDefault: true,
-        updatedAt: new Date(),
-      },
-      include: {
-        _count: {
-          select: { ChatSession: true },
-        },
-      },
-    });
-    projects.unshift(defaultProject);
-  }
-
-  return NextResponse.json(projects);
 }
 
-// POST /api/projects - Create a new project
-export async function POST(req: Request) {
+// POST /api/projects — Create a new project
+export async function POST(request: Request) {
   const session = await auth();
-  if (!session?.user?.id) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  }
+  const { userId } = session;
+  if (!userId) return ApiErrors.unauthorized();
 
-  const body = await req.json();
-  const { name, icon, color, systemPrompt, instructions, memoryScope } = body;
+  const token = await session.getToken({ template: "convex" });
+  if (!token) return ApiErrors.internal("Convex token not available");
 
-  if (!name || typeof name !== 'string' || name.trim().length === 0) {
-    return NextResponse.json({ error: 'Name is required' }, { status: 400 });
-  }
+  try {
+    const body = await request.json();
+    const { name, icon, color, memoryScope } = body;
 
-  // Validate memoryScope - must be one of the allowed values
-  const validMemoryScopes = ['PROJECT_ONLY', 'GLOBAL'];
-  const scope = validMemoryScopes.includes(memoryScope) ? memoryScope : 'PROJECT_ONLY';
+    console.log("Creating project with:", { name, icon, color, memoryScope });
 
-  const project = await prisma.folder.create({
-    data: {
-      id: generateId(),
-      userId: session.user.id,
-      name: name.trim(),
-      icon: icon || null,
-      color: color || null,
-      systemPrompt: systemPrompt || null,
-      instructions: instructions || null,
-      memoryScope: scope,
-      isDefault: false,
-      updatedAt: new Date(),
-    },
-    include: {
-      _count: {
-        select: { ChatSession: true },
+    if (!name || typeof name !== "string") {
+      return ApiErrors.badRequest("Name is required");
+    }
+
+    if (memoryScope && !["PROJECT_ONLY", "GLOBAL"].includes(memoryScope)) {
+      return ApiErrors.badRequest("memoryScope must be PROJECT_ONLY or GLOBAL");
+    }
+
+    const workspaceId = await fetchMutation(
+      api.workspaces.createWorkspace,
+      {
+        name,
+        icon,
+        color,
+        memoryScope: memoryScope || "PROJECT_ONLY",
       },
-    },
-  });
+      { token }
+    );
 
-  return NextResponse.json(project, { status: 201 });
+    console.log("Created workspace with ID:", workspaceId);
+
+    // Fetch the created workspace to return full details
+    const workspace = await fetchQuery(
+      api.workspaces.getWorkspace,
+      { workspaceId },
+      { token }
+    );
+
+    if (!workspace) {
+      console.error("Failed to retrieve workspace after creation:", workspaceId);
+      return ApiErrors.internal("Failed to retrieve created project");
+    }
+
+    console.log("Successfully created project:", workspace);
+
+    return NextResponse.json({
+      id: workspace._id,
+      name: workspace.name,
+      icon: workspace.icon,
+      color: workspace.color,
+      memoryScope: workspace.memoryScope,
+    });
+  } catch (error) {
+    console.error("Failed to create project:", error);
+    return ApiErrors.internal("Failed to create project.");
+  }
 }

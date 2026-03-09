@@ -1,35 +1,48 @@
+import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
-import type { NextRequest } from "next/server";
-import { generateRequestId } from "@/lib/observability/request-context";
+import { generateCorrelationId } from "@/lib/error-tracking";
 
-/**
- * =============================================================================
- * MINIMAL MIDDLEWARE - REQUEST ID ONLY
- * =============================================================================
- *
- * Authentication and authorization are now handled entirely by:
- * - Convex Auth for authentication state
- * - app/admin/layout.tsx for page-level role checks (Convex Auth)
- * - Individual API routes for API-level auth checks (Convex Auth)
- *
- * This middleware only adds request IDs for observability.
- *
- * =============================================================================
- */
+const isPublicRoute = createRouteMatcher([
+  "/",
+  "/login(.*)",
+  "/sign-in(.*)",
+  "/sign-up(.*)",
+  "/register(.*)",
+  "/pricing(.*)",
+  "/docs(.*)",
+  "/changelog(.*)",
+  "/terms(.*)",
+  "/privacy(.*)",
+  "/cookies(.*)",
+  "/contact(.*)",
+  "/api/webhooks(.*)",
+  "/api/stripe/webhook(.*)",
+  "/api/plans(.*)",
+  "/api/currency(.*)",
+  "/api/email(.*)",
+]);
 
-export async function middleware(request: NextRequest) {
-  const requestId = request.headers.get("x-request-id") || generateRequestId();
-  const requestHeaders = new Headers(request.headers);
-  requestHeaders.set("x-request-id", requestId);
+export default clerkMiddleware(async (auth, req) => {
+  // Protect non-public routes — redirects unauthenticated users to sign-in
+  if (!isPublicRoute(req)) {
+    await auth.protect();
+  }
 
-  const response = NextResponse.next({ request: { headers: requestHeaders } });
-  response.headers.set("x-request-id", requestId);
+  // Add correlation ID for observability
+  const correlationId = generateCorrelationId();
+  
+  const response = NextResponse.next({
+    request: req,
+  });
+  
+  response.headers.set("X-Request-ID", correlationId);
+  
   return response;
-}
+});
 
 export const config = {
   matcher: [
-    "/admin/:path*",
-    "/api/admin/:path*",
+    "/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
+    "/(api|trpc)(.*)",
   ],
 };

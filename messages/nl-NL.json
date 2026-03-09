@@ -1,4 +1,4 @@
-﻿{
+{
     "common":  {
                    "appName":  "StudentlyAI",
                    "loading":  "Laden...",
@@ -31,6 +31,9 @@
                 "workspaces":  "Werkruimtes",
                 "academic":  "Academisch",
                 "study":  "Studeren",
+                "writer": "Writer",
+                "sheets": "Sheets",
+                "presentations": "Presentations",
                 "plagiarism":  "Plagiaatcontrole",
                 "settings":  "Instellingen",
                 "help":  "Help",
@@ -132,12 +135,12 @@
                      "notifications":  {
                                            "title":  "Meldingsvoorkeuren",
                                            "description":  "Bepaal hoe en wanneer u meldingen ontvangt.",
-                                           "comingSoon":  "Meldingsinstellingen binnenkort beschikbaar"
+                                           "comingSoon": "Not available"
                                        },
                      "privacySection":  {
                                             "title":  "Privacy en gegevens",
                                             "description":  "Beheer uw gegevens en privacyvoorkeuren.",
-                                            "comingSoon":  "Privacy-instellingen binnenkort beschikbaar"
+                                            "comingSoon": "Not available"
                                         }
                  },
     "onboarding":  {
@@ -164,7 +167,7 @@
                                     },
                        "support":  {
                                        "title":  "Heeft u leerondersteuningsbehoeften?",
-                                       "subtitle":  "We passen de ervaring aan om beter voor u te werken. Alle informatie blijft privÃ©.",
+                                       "subtitle":  "We passen de ervaring aan om beter voor u te werken. Alle informatie blijft privé.",
                                        "learningNeeds":  "Welke van deze zijn op u van toepassing? (Selecteer alles wat van toepassing is)",
                                        "supportTools":  "Welke ondersteuningsmiddelen gebruikt u momenteel?"
                                    },
@@ -266,7 +269,7 @@
                     "plans":  {
                                   "basic":  {
                                                 "name":  "Basic",
-                                                "price":  "â‚¬ 9,99",
+                                                "price":  "€ 9,99",
                                                 "description":  "Voor lichte wekelijkse opdrachten en herhaling.",
                                                 "features":  [
                                                                  "50 diepe zoekopdrachten per maand",
@@ -276,7 +279,7 @@
                                             },
                                   "pro":  {
                                               "name":  "Pro",
-                                              "price":  "â‚¬ 19,99",
+                                              "price":  "€ 19,99",
                                               "highlight":  "Meest populair",
                                               "description":  "Best voor actieve studenten in meerdere modules.",
                                               "features":  [
@@ -287,7 +290,7 @@
                                           },
                                   "elite":  {
                                                 "name":  "Elite",
-                                                "price":  "â‚¬ 29,99",
+                                                "price":  "€ 29,99",
                                                 "description":  "Zwaar onderzoek, projecten en scripties.",
                                                 "features":  [
                                                                  "500 diepe zoekopdrachten per maand",
@@ -297,7 +300,7 @@
                                             },
                                   "vip":  {
                                               "name":  "VIP",
-                                              "price":  "â‚¬ 39,99",
+                                              "price":  "€ 39,99",
                                               "description":  "Voor power-gebruikers en student-creators.",
                                               "features":  [
                                                                "1.000 diepe zoekopdrachten per maand",
@@ -307,7 +310,7 @@
                                           },
                                   "max":  {
                                               "name":  "MAX",
-                                              "price":  "â‚¬ 49,99",
+                                              "price":  "€ 49,99",
                                               "description":  "Maximale ruimte voor intensief academisch gebruik.",
                                               "features":  [
                                                                "Onbeperkte diepe zoekopdrachten (redelijk gebruik)",
@@ -324,7 +327,7 @@
     "blog":  {
                  "title":  "StudentlyAI Blog",
                  "subtitle":  "Ontdek tips voor slimmer studeren, productupdates en inzichten in AI-aangedreven leren.",
-                 "noPosts":  "Geen blogberichten gevonden. Kom snel terug!",
+                 "noPosts": "No blog posts found.",
                  "readMore":  "Meer lezen"
              },
     "auth":  {
@@ -357,8 +360,8 @@
                    "termsOfService":  "Terms of Service",
                    "cookiePolicy":  "Cookie Policy",
                    "contact":  "Contact",
-                   "copyright":  "Â© 2026 McCaigs Group Ltd. All rights reserved.",
-                   "companyInfo":  "McCaigs Group Ltd â€¢ 93 George Street â€¢ Edinburgh â€¢ EH2 3ES â€¢ United Kingdom"
+                   "copyright":  "© 2026 McCaigs Group Ltd. All rights reserved.",
+                   "companyInfo":  "McCaigs Group Ltd • 93 George Street • Edinburgh • EH2 3ES • United Kingdom"
                },
     "theme":  {
                   "toggleLabel":  "Toggle theme"

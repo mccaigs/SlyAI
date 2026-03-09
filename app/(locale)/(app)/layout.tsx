@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
-import { auth } from "@/lib/convex-auth-server";
-import { prisma } from "@/lib/prisma";
+import { auth } from "@clerk/nextjs/server";
+import { fetchQuery } from "convex/nextjs";
+import { api } from "@/convex/_generated/api";
 import { AppShell } from "@/components/shell/app-shell";
 import { getLocale } from "next-intl/server";
 
@@ -9,40 +10,56 @@ export const dynamic = "force-dynamic";
 
 export default async function AppShellLayout({ children }: { children: ReactNode }) {
   const session = await auth();
+  const userId = session.userId;
 
-    if (!session?.user) {
-      redirect("/login");
-    }
-
-    // Check if user has completed onboarding
-    const user = await prisma.user.findUnique({
-      where: { email: session.user.email! },
-      select: {
-        onboardingCompleted: true,
-        userProfile: {
-          select: { locale: true }
-        }
-      },
-    });
-
-  // If onboarding not completed, pass through to child layout
-  // The /onboarding route has its own layout with NextIntlClientProvider
-  if (!user?.onboardingCompleted) {
-    return <>{children}</>;
+  if (!userId) {
+    redirect("/login");
   }
 
-  // Get locale from user profile or detect from request
-  const locale = user?.userProfile?.locale || await getLocale();
+  // Get locale from request
+  const locale = await getLocale();
 
-  // NextIntlClientProvider is inherited from (locale)/layout.tsx
+  // Fetch user data including onboarding state (server-side, authoritative)
+  let onboardingCompleted = true; // Default: don't show banner if fetch fails
+  let userName: string | null = null;
+  let userEmail = "";
+  let userImage: string | null = null;
+  let userPlan: string | null = null;
+
+  try {
+    const token = await session.getToken({ template: "convex" });
+    if (token) {
+      const userData = await fetchQuery(api.users.getMe, {}, { token });
+
+      if (userData) {
+        // Phase 8.5: ADMIN/SUPERADMIN never see onboarding prompts (server-derived, fail-open)
+        const isAdmin = userData.role === "ADMIN" || userData.role === "SUPERADMIN";
+        onboardingCompleted = isAdmin ? true : (userData.onboardingCompleted ?? false);
+        userName = userData.name ?? null;
+        userEmail = userData.email ?? "";
+        userImage = userData.imageUrl ?? null;
+
+        // Format plan name for display
+        if (userData.plan) {
+          // Capitalize first letter: "ultimate" -> "Ultimate", "pro" -> "Pro"
+          userPlan = userData.plan.charAt(0).toUpperCase() + userData.plan.slice(1);
+        }
+      }
+    }
+  } catch {
+    // Fail open — don't show banner if we can't check
+  }
+
   return (
     <AppShell
       user={{
-        name: (session.user as { name?: string | null }).name ?? null,
-        email: session.user.email,
-        image: (session.user as { image?: string | null }).image ?? null,
+        name: userName,
+        email: userEmail,
+        image: userImage,
+        planName: userPlan,
       }}
       locale={locale}
+      onboardingCompleted={onboardingCompleted}
     >
       {children}
     </AppShell>

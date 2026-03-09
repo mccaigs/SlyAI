@@ -1,20 +1,26 @@
-import { auth } from "@/lib/convex-auth-server";
-import { prisma } from "@/lib/prisma";
+import { auth, currentUser } from "@clerk/nextjs/server";
 import { SimpleChatInterface } from "@/components/chat/simple-chat-interface";
 import { ProjectView } from "@/components/projects/project-view";
 
 export const dynamic = "force-dynamic";
 
 interface ChatPageProps {
-  searchParams: Promise<{ projectId?: string; sessionId?: string; new?: string }>;
+  searchParams: Promise<{ projectId?: string; sessionId?: string; new?: string; agent?: string; tool?: string; prompt?: string }>;
 }
 
 export default async function ChatPage({ searchParams }: ChatPageProps) {
-  const session = await auth();
-  const { projectId, sessionId, new: isNewChat } = await searchParams;
+  const { userId } = await auth();
+  const {
+    projectId,
+    sessionId,
+    new: isNewChat,
+    agent: agentSlug,
+    tool: initialTool,
+    prompt: initialPrompt,
+  } = await searchParams;
 
   // Safety check - should be caught by layout, but be defensive
-  if (!session?.user?.email) {
+  if (!userId) {
     return (
       <div className="flex min-w-0 flex-1 flex-col items-center justify-center h-full">
         <p className="text-muted-foreground">Please log in to continue.</p>
@@ -22,12 +28,9 @@ export default async function ChatPage({ searchParams }: ChatPageProps) {
     );
   }
 
-  // Fetch user profile for personalisation
-  const user = await prisma.user.findUnique({
-    where: { email: session.user.email },
-  });
-
-  const userName = user?.name || session.user.email.split("@")[0] || null;
+  const clerkUser = await currentUser();
+  const userName = clerkUser?.firstName ?? null;
+  
   // If we have a projectId but no sessionId and not explicitly requesting new chat,
   // show the project view (like ChatGPT's project workspace)
   if (projectId && !sessionId && !isNewChat) {
@@ -42,6 +45,9 @@ export default async function ChatPage({ searchParams }: ChatPageProps) {
       userName={userName}
       projectId={projectId || null}
       sessionId={sessionId}
+      agentSlug={agentSlug}
+      initialTool={initialTool}
+      initialPrompt={initialPrompt}
     />
   );
 }

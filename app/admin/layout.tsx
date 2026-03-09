@@ -1,63 +1,65 @@
+import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 import { fetchQuery } from "convex/nextjs";
-import { convexAuthNextjsToken } from "@convex-dev/auth/nextjs/server";
 import { api } from "@/convex/_generated/api";
-import { AdminSidebar } from "./components/admin-sidebar";
+import { AdminSidebar } from "@/components/admin/AdminSidebar";
+import { AdminHeader } from "@/components/admin/AdminHeader";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminLayout({
-    children,
+/**
+ * Admin Layout - Server-side protection for all admin routes
+ * 
+ * This layout enforces:
+ * 1. Authentication required - redirects to /login if not signed in
+ * 2. Admin-only access - checks Convex user role (ADMIN or SUPERADMIN)
+ */
+ export default async function AdminLayout({
+  children,
 }: {
-    children: React.ReactNode;
+  children: React.ReactNode;
 }) {
-    // ❌ DEV-TIME GUARD: Fail loudly if localization leaks into admin
-    if (process.env.NODE_ENV !== "production") {
-        const intlState = globalThis as typeof globalThis & { __NEXT_INTL_ACTIVE__?: boolean };
-        if (intlState.__NEXT_INTL_ACTIVE__) {
-            throw new Error("❌ Localization must never be used in /admin");
-        }
-    }
+  const session = await auth();
+  const userId = session.userId;
+  const getToken = session.getToken;
 
-    // ==========================================================================
-    // SERVER-SIDE AUTH CHECK (Convex Auth)
-    // ==========================================================================
-    const token = await convexAuthNextjsToken();
+  // Require authentication
+  if (!userId) {
+    redirect("/login");
+  }
 
+  try {
+    // Get the JWT token for Convex authentication
+    const token = await getToken({ template: "convex" });
+    
     if (!token) {
-        redirect("/login?callbackUrl=/admin");
+      redirect("/chat");
     }
 
-    const currentUser = await fetchQuery(
-        api.users.getCurrentUser,
-        {},
-        { token }
+    // Fetch user role from Convex
+    const userData = await fetchQuery(
+      api.users.getMe,
+      {},
+      { token }
     );
 
-    if (!currentUser) {
-        redirect("/login?callbackUrl=/admin");
-    }
+    // Check if user has admin role
+    const isAdmin = userData?.role === "ADMIN" || userData?.role === "SUPERADMIN";
 
-    const role = currentUser.role?.toUpperCase();
-    if (role !== "ADMIN" && role !== "SUPERADMIN") {
-        redirect("/403");
+    if (!isAdmin) {
+      redirect("/chat");
     }
-
-    const displayUser = {
-        name: currentUser.email.split("@")[0],
-        email: currentUser.email,
-        role: currentUser.role || "ADMIN",
-    };
 
     return (
-        <div className="flex min-h-screen bg-background">
-            {/* Sidebar - natural height */}
-            <AdminSidebar user={{ name: displayUser.name, email: displayUser.email, role: displayUser.role }} />
-
-            {/* Main content - follows document scroll */}
-            <main className="flex-1">
-                {children}
-            </main>
+      <div className="flex h-screen overflow-hidden">
+        <AdminSidebar />
+        <div className="flex flex-1 flex-col overflow-hidden">
+          <AdminHeader />
+          <main className="flex-1 overflow-auto">{children}</main>
         </div>
+      </div>
     );
+  } catch {
+    redirect("/chat");
+  }
 }

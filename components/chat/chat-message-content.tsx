@@ -33,8 +33,8 @@ export function ChatMessageContent({
 
   if (role === "user") {
     return (
-      <div className="ml-auto max-w-[80%] md:max-w-[70%] rounded-2xl bg-primary px-4 py-3 text-sm leading-[1.7] text-primary-foreground overflow-hidden">
-        <div className="prose-studently text-primary-foreground break-words overflow-wrap-anywhere">
+      <div className="ml-auto w-fit max-w-[80%] md:max-w-[70%] rounded-2xl bg-secondary px-4 py-3 text-sm leading-[1.7] text-secondary-foreground overflow-hidden">
+        <div className="prose-studently text-secondary-foreground break-words overflow-wrap-anywhere">
           {content}
         </div>
       </div>

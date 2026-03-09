@@ -137,12 +137,12 @@ export function MobileNav({ currentLocale, isLoggedIn }: MobileNavProps) {
                     {t("pricing")}
                   </Link>
                   <Link
-                    href="/blog"
+                    href="/docs"
                     onClick={close}
                     className="flex items-center gap-2 rounded-lg p-2 text-sm font-medium text-foreground hover:bg-muted"
                   >
                     <BookOpen className="h-4 w-4" />
-                    {t("blog")}
+                    Docs
                   </Link>
 
                   <div className="my-2 border-t border-border" />
@@ -166,7 +166,7 @@ export function MobileNav({ currentLocale, isLoggedIn }: MobileNavProps) {
                   {isLoggedIn ? (
                     <>
                       <Link
-                        href="/dashboard"
+                        href="/chat"
                         onClick={close}
                         className="flex w-full items-center justify-center rounded-lg bg-gradient-to-br from-orange-500 to-orange-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-transform hover:scale-[1.02]"
                       >

@@ -63,6 +63,7 @@ export default getRequestConfig(async () => {
     return {
       locale: localeCookie,
       messages,
+      timeZone: "UTC",
     };
   }
 
@@ -73,5 +74,6 @@ export default getRequestConfig(async () => {
   return {
     locale: defaultLocale,
     messages,
+    timeZone: "UTC",
   };
 });

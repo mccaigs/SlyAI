@@ -8,16 +8,17 @@ import { AnimatePresence } from "framer-motion";
 import {
   BookMarked,
   BookOpen,
-  Cog,
-  CreditCard,
   FolderOpen,
   GraduationCap,
   Layers,
   MessageCirclePlus,
   MessageSquare,
+  PenLine,
+  Presentation,
   Search,
   Sparkles,
   Store,
+  Table2,
   Users2,
   FileCheck,
   ChevronDown,
@@ -28,6 +29,9 @@ import {
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
+import { useQuery } from "convex/react";
+import { api } from "@/convex/_generated/api";
+import { SidebarTooltip } from "@/components/sidebar/sidebar-tooltip";
 import { NewProjectModal } from "@/components/projects/new-project-modal";
 import { ProjectSettingsModal } from "@/components/projects/project-settings-modal";
 
@@ -54,16 +58,13 @@ interface Project {
   _count?: { ChatSession: number };
 }
 
-interface StandaloneChat {
-  id: string;
-  title: string | null;
-  updatedAt: Date;
-}
-
 const mainTools: ToolLink[] = [
   { labelKey: "chat", href: "/chat", icon: MessageCirclePlus },
   { labelKey: "search", href: "/search", icon: Search },
   { labelKey: "notes", href: "/notes", icon: BookMarked },
+  { labelKey: "writer", href: "/writer", icon: PenLine },
+  { labelKey: "sheets", href: "/sheets", icon: Table2 },
+  { labelKey: "presentations", href: "/presentations", icon: Presentation },
   { 
     labelKey: "agents", 
     href: "/agents", 
@@ -72,24 +73,28 @@ const mainTools: ToolLink[] = [
       { labelKey: "agentStore", href: "/agents/store", icon: Store },
     ],
   },
-  { labelKey: "files", href: "/files", icon: FolderOpen },
-  { labelKey: "groups", href: "/groups", icon: Users2 },
-  { labelKey: "workspaces", href: "/workspaces", icon: Layers },
-  { labelKey: "study", href: "/study", icon: BookOpen },
+  {
+    labelKey: "study",
+    href: "/study",
+    icon: BookOpen,
+    children: [
+      { labelKey: "groups", href: "/groups", icon: Users2 },
+    ],
+  },
   { labelKey: "academic", href: "/academic", icon: GraduationCap },
   { labelKey: "plagiarism", href: "/plagiarism", icon: FileCheck },
+  { labelKey: "files", href: "/files", icon: FolderOpen },
+  { labelKey: "workspaces", href: "/workspaces", icon: Layers },
 ];
 
-const bottomTools: ToolLink[] = [
-  { labelKey: "pricing", href: "/pricing", icon: CreditCard },
-  { labelKey: "settings", href: "/settings", icon: Cog },
-];
 
 export function PrimarySidebar({ collapsed = false }: PrimarySidebarProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const t = useTranslations("nav");
+  const tAgents = useTranslations("agents");
+  const tSidebar = useTranslations("sidebar");
 
   const [projects, setProjects] = useState<Project[]>([]);
   const [projectsExpanded, setProjectsExpanded] = useState(true);
@@ -98,15 +103,19 @@ export function PrimarySidebar({ collapsed = false }: PrimarySidebarProps) {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [_contextMenuProject, _setContextMenuProject] = useState<string | null>(null);
   
-  const [standaloneChats, setStandaloneChats] = useState<StandaloneChat[]>([]);
-  
   // Collapsed sidebar chat menu state
   const [collapsedMenuOpen, setCollapsedMenuOpen] = useState(false);
   const collapsedMenuRef = useRef<HTMLDivElement>(null);
   const collapsedMenuButtonRef = useRef<HTMLButtonElement>(null);
 
-  // Agents expansion state
+  // Agents and Study expansion state
   const [agentsExpanded, setAgentsExpanded] = useState(false);
+  const [studyExpanded, setStudyExpanded] = useState(false);
+
+  // Chat history from Convex
+  const chatSessions = useQuery(api.chat.listChatSessions, { limit: 20 });
+  const [showAllChats, setShowAllChats] = useState(false);
+  const MAX_VISIBLE_CHATS = 5;
 
   // Get current projectId and sessionId from URL
   const currentProjectId = searchParams.get("projectId");
@@ -125,28 +134,9 @@ export function PrimarySidebar({ collapsed = false }: PrimarySidebarProps) {
     }
   }, []);
 
-  // Fetch standalone chat sessions (not linked to any project)
-  const fetchStandaloneChats = useCallback(async () => {
-    try {
-      const res = await fetch("/api/chat/sessions?standalone=true&limit=10");
-      if (res.ok) {
-        const data = await res.json();
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        setStandaloneChats(data.sessions.map((s: any) => ({
-          id: s.id,
-          title: s.title,
-          updatedAt: new Date(s.updatedAt),
-        })));
-      }
-    } catch (error) {
-      console.error("Failed to fetch standalone chats:", error);
-    }
-  }, []);
-
   useEffect(() => {
     fetchProjects();
-    fetchStandaloneChats();
-  }, [fetchProjects, fetchStandaloneChats]);
+  }, [fetchProjects]);
 
   // Listen for project updates
   useEffect(() => {
@@ -154,13 +144,6 @@ export function PrimarySidebar({ collapsed = false }: PrimarySidebarProps) {
     window.addEventListener("projects-updated", handleUpdate);
     return () => window.removeEventListener("projects-updated", handleUpdate);
   }, [fetchProjects]);
-
-  // Listen for chat updates
-  useEffect(() => {
-    const handleUpdate = () => fetchStandaloneChats();
-    window.addEventListener("chats-updated", handleUpdate);
-    return () => window.removeEventListener("chats-updated", handleUpdate);
-  }, [fetchStandaloneChats]);
 
   // Handle click outside and Escape key for collapsed menu
   useEffect(() => {
@@ -224,10 +207,6 @@ export function PrimarySidebar({ collapsed = false }: PrimarySidebarProps) {
     router.push("/chat");
   };
 
-  const handleStandaloneChatClick = (sessionId: string) => {
-    router.push(`/chat?sessionId=${sessionId}`);
-  };
-
   const renderLink = (link: ToolLink) => {
     // Special handling for chat - don't show as active if on chat route (projects handle that)
     const isChat = link.href === "/chat";
@@ -236,7 +215,7 @@ export function PrimarySidebar({ collapsed = false }: PrimarySidebarProps) {
     const isActive = isChat
       ? false // Projects section handles chat active state
       : pathname === link.href ||
-        (link.href !== "/agents" && pathname.startsWith(`${link.href}/`)) ||
+        (link.href !== "/agents" && link.href !== "/study" && pathname.startsWith(`${link.href}/`)) ||
         (link.href === "/agents" && pathname === "/agents");
 
     // Collapsed mode: fixed 44x44 centered icons
@@ -283,8 +262,72 @@ export function PrimarySidebar({ collapsed = false }: PrimarySidebarProps) {
                     : "text-muted-foreground hover:bg-muted hover:text-foreground"
                 )}
               >
-                <span>My Agents</span>
+                <span>{tAgents("myAgents")}</span>
               </Link>
+              <Link
+                href="/agents/store"
+                className={cn(
+                  "flex items-center gap-2 rounded-md px-2 py-1.5 text-sm transition",
+                  pathname === "/agents/store"
+                    ? "bg-primary/10 text-primary"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                )}
+              >
+                <Store className="h-3.5 w-3.5 shrink-0 text-current" />
+                <span>{tAgents("store.title")}</span>
+              </Link>
+            </div>
+          )}
+        </li>
+      );
+    }
+
+    // Agents collapsed mode - just show icon
+    if (isAgents) {
+      return (
+        <li key={link.href}>
+          <SidebarTooltip label={t(link.labelKey)} enabled={collapsed}>
+            <Link
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+              href={link.href as any}
+              aria-label={t(link.labelKey)}
+              aria-current={isAgentsRoute ? "page" : undefined}
+              className={cn(
+                collapsedClasses,
+                isAgentsRoute ? collapsedActiveClasses : collapsedInactiveClasses
+              )}
+            >
+              <link.icon className="h-5 w-5 shrink-0 text-current" />
+              <span className="sr-only">{t(link.labelKey)}</span>
+            </Link>
+          </SidebarTooltip>
+        </li>
+      );
+    }
+
+    // Special handling for Study with children
+    const isStudy = link.href === "/study";
+    const isStudyRoute = pathname.startsWith("/study") || pathname.startsWith("/groups");
+    if (isStudy && link.children && !collapsed) {
+      return (
+        <li key={link.href}>
+          <button
+            onClick={() => setStudyExpanded(!studyExpanded)}
+            className={cn(
+              expandedClasses,
+              isStudyRoute ? expandedActiveClasses : expandedInactiveClasses
+            )}
+          >
+            <link.icon className="h-5 w-5 shrink-0 text-current" />
+            <span className="flex-1 truncate text-left text-sm">{t(link.labelKey)}</span>
+            {studyExpanded ? (
+              <ChevronDown className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+            ) : (
+              <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+            )}
+          </button>
+          {studyExpanded && (
+            <div className="mt-1 ml-3 space-y-1 border-l border-border pl-3">
               {link.children.map((child) => (
                 <Link
                   key={child.href}
@@ -292,7 +335,7 @@ export function PrimarySidebar({ collapsed = false }: PrimarySidebarProps) {
                   href={child.href as any}
                   className={cn(
                     "flex items-center gap-2 rounded-md px-2 py-1.5 text-sm transition",
-                    pathname === child.href
+                    pathname === child.href || pathname.startsWith(`${child.href}/`)
                       ? "bg-primary/10 text-primary"
                       : "text-muted-foreground hover:bg-muted hover:text-foreground"
                   )}
@@ -307,22 +350,48 @@ export function PrimarySidebar({ collapsed = false }: PrimarySidebarProps) {
       );
     }
 
+    // Study collapsed mode - just show icon
+    if (isStudy) {
+      return (
+        <li key={link.href}>
+          <SidebarTooltip label={t(link.labelKey)} enabled={collapsed}>
+            <Link
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+              href={link.href as any}
+              aria-label={t(link.labelKey)}
+              aria-current={isStudyRoute ? "page" : undefined}
+              className={cn(
+                collapsedClasses,
+                isStudyRoute ? collapsedActiveClasses : collapsedInactiveClasses
+              )}
+            >
+              <link.icon className="h-5 w-5 shrink-0 text-current" />
+              <span className="sr-only">{t(link.labelKey)}</span>
+            </Link>
+          </SidebarTooltip>
+        </li>
+      );
+    }
+
     // Collapsed sidebar - all items use centered 44x44 layout
     if (collapsed) {
       return (
         <li key={link.href}>
-          <Link
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            href={link.href as any}
-            aria-current={isActive ? "page" : undefined}
-            className={cn(
-              collapsedClasses,
-              isActive ? collapsedActiveClasses : collapsedInactiveClasses
-            )}
-          >
-            <link.icon className="h-5 w-5 shrink-0 text-current" />
-            <span className="sr-only">{t(link.labelKey)}</span>
-          </Link>
+          <SidebarTooltip label={t(link.labelKey)} enabled={collapsed}>
+            <Link
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+              href={link.href as any}
+              aria-label={t(link.labelKey)}
+              aria-current={isActive ? "page" : undefined}
+              className={cn(
+                collapsedClasses,
+                isActive ? collapsedActiveClasses : collapsedInactiveClasses
+              )}
+            >
+              <link.icon className="h-5 w-5 shrink-0 text-current" />
+              <span className="sr-only">{t(link.labelKey)}</span>
+            </Link>
+          </SidebarTooltip>
         </li>
       );
     }
@@ -346,7 +415,6 @@ export function PrimarySidebar({ collapsed = false }: PrimarySidebarProps) {
   };
 
   const isChatRoute = pathname.startsWith("/chat");
-  const isStandaloneChat = isChatRoute && !currentProjectId && currentSessionId;
   const isNewStandaloneChat = isChatRoute && !currentProjectId && !currentSessionId;
 
   return (
@@ -358,20 +426,23 @@ export function PrimarySidebar({ collapsed = false }: PrimarySidebarProps) {
             {/* Chat Header - different behavior for collapsed vs expanded */}
             {collapsed ? (
               <>
-                <button
-                  ref={collapsedMenuButtonRef}
-                  onClick={() => setCollapsedMenuOpen(!collapsedMenuOpen)}
-                  aria-expanded={collapsedMenuOpen}
-                  aria-haspopup="true"
-                  className={cn(
-                    "flex items-center justify-center h-11 w-11 mx-auto rounded-xl transition-colors",
-                    isChatRoute || collapsedMenuOpen
-                      ? "bg-muted text-foreground"
-                      : "text-muted-foreground hover:text-foreground hover:bg-muted"
-                  )}
-                >
-                  <MessageCirclePlus className="h-5 w-5 shrink-0 text-current" />
-                </button>
+                <SidebarTooltip label={t("chat")} enabled={collapsed && !collapsedMenuOpen}>
+                  <button
+                    ref={collapsedMenuButtonRef}
+                    onClick={() => setCollapsedMenuOpen(!collapsedMenuOpen)}
+                    aria-expanded={collapsedMenuOpen}
+                    aria-haspopup="true"
+                    aria-label={t("chat")}
+                    className={cn(
+                      "flex items-center justify-center h-11 w-11 mx-auto rounded-xl transition-colors",
+                      isChatRoute || collapsedMenuOpen
+                        ? "bg-muted text-foreground"
+                        : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                    )}
+                  >
+                    <MessageCirclePlus className="h-5 w-5 shrink-0 text-current" />
+                  </button>
+                </SidebarTooltip>
 
                 {/* Collapsed Sidebar Pop-out Menu */}
                 {collapsedMenuOpen && (
@@ -389,7 +460,7 @@ export function PrimarySidebar({ collapsed = false }: PrimarySidebarProps) {
                       className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm text-foreground hover:bg-muted transition"
                     >
                       <MessageSquare className="h-4 w-4 shrink-0 text-current" />
-                      <span>New chat</span>
+                      <span>{tSidebar("newChat")}</span>
                     </button>
                     <button
                       role="menuitem"
@@ -400,7 +471,7 @@ export function PrimarySidebar({ collapsed = false }: PrimarySidebarProps) {
                       className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm text-foreground hover:bg-muted transition"
                     >
                       <FolderPlus className="h-4 w-4 shrink-0 text-current" />
-                      <span>New project chat</span>
+                      <span>{tSidebar("newProjectChat")}</span>
                     </button>
                   </div>
                 )}
@@ -427,7 +498,7 @@ export function PrimarySidebar({ collapsed = false }: PrimarySidebarProps) {
 
             {!collapsed && projectsExpanded && (
               <div className="mt-1 ml-3 space-y-1 border-l border-border pl-3">
-                {/* New Chat Button - Clean, simple entry */}
+                {/* New Chat Button */}
                 <button
                   onClick={handleNewStandaloneChat}
                   className={cn(
@@ -438,35 +509,46 @@ export function PrimarySidebar({ collapsed = false }: PrimarySidebarProps) {
                   )}
                 >
                   <Plus className="h-3.5 w-3.5 shrink-0 text-current" />
-                  <span>New chat</span>
+                  <span>{tSidebar("newChat")}</span>
                 </button>
 
-                {/* Standalone Chat Sessions - directly beneath New chat, no header */}
-                {standaloneChats.map((chat) => (
-                  <button
-                    key={chat.id}
-                    onClick={() => handleStandaloneChatClick(chat.id)}
-                    className={cn(
-                      "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm transition",
-                      currentSessionId === chat.id && isStandaloneChat
-                        ? "bg-primary/10 text-primary"
-                        : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                {/* Recent Chats Section */}
+                {chatSessions && chatSessions.length > 0 && (
+                  <>
+                    <div className="px-2 py-1 text-xs font-medium text-muted-foreground">
+                      {tSidebar("recentChats")}
+                    </div>
+                    {(showAllChats ? chatSessions : chatSessions.slice(0, MAX_VISIBLE_CHATS)).map((session) => (
+                      <Link
+                        key={session._id}
+                        href={`/chat/${session._id}`}
+                        className={cn(
+                          "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm transition",
+                          pathname === `/chat/${session._id}`
+                            ? "bg-primary/10 text-primary"
+                            : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                        )}
+                      >
+                        <MessageSquare className="h-3.5 w-3.5 shrink-0 text-current" />
+                        <span className="flex-1 truncate text-left">
+                          {session.title || "Untitled chat"}
+                        </span>
+                      </Link>
+                    ))}
+                    {chatSessions.length > MAX_VISIBLE_CHATS && (
+                      <button
+                        onClick={() => setShowAllChats(!showAllChats)}
+                        className="flex w-full items-center gap-2 rounded-md px-2 py-1 text-xs text-muted-foreground hover:text-foreground transition"
+                      >
+                        <span>{showAllChats ? tSidebar("showLess") : tSidebar("showMore")}</span>
+                      </button>
                     )}
-                  >
-                    <span className="flex-1 truncate text-left">
-                      {chat.title || "Untitled Chat"}
-                    </span>
-                  </button>
-                ))}
-
-                {/* Divider between standalone chats and projects */}
-                {standaloneChats.length > 0 && projects.length > 0 && (
-                  <div className="my-2 border-t border-border/50" />
+                  </>
                 )}
 
                 {/* Projects Section */}
-                <div className="px-2 py-1 text-xs font-medium text-muted-foreground">
-                  Projects
+                <div className="px-2 py-1 mt-2 text-xs font-medium text-muted-foreground">
+                  {tSidebar("projects")}
                 </div>
                 {projects.map((project) => (
                   <div key={project.id} className="group relative">
@@ -496,7 +578,7 @@ export function PrimarySidebar({ collapsed = false }: PrimarySidebarProps) {
                           setEditingProject(project);
                         }}
                         className="absolute right-1 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 p-1 rounded hover:bg-muted"
-                        title="Project settings"
+                        title={tSidebar("projectSettings")}
                       >
                         <MoreHorizontal className="h-3.5 w-3.5 text-muted-foreground" />
                       </button>
@@ -510,7 +592,7 @@ export function PrimarySidebar({ collapsed = false }: PrimarySidebarProps) {
                   className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm text-muted-foreground hover:bg-muted hover:text-foreground transition"
                 >
                   <Plus className="h-3.5 w-3.5 shrink-0 text-current" />
-                  <span>New project</span>
+                  <span>{tSidebar("newProject")}</span>
                 </button>
               </div>
             )}
@@ -520,9 +602,6 @@ export function PrimarySidebar({ collapsed = false }: PrimarySidebarProps) {
           {mainTools.map((link) => renderLink(link))}
         </ul>
 
-        <ul className="mt-2 min-w-0 shrink-0 space-y-0.5 pt-2">
-          {bottomTools.map((link) => renderLink(link))}
-        </ul>
       </nav>
 
       {/* Modals */}

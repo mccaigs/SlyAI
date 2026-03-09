@@ -4,6 +4,7 @@ import "@/styles/globals.css";
 
 import { Providers } from "@/providers/app-providers";
 import { ThemeScript } from "@/components/theme/theme-script";
+import { UserBootstrap } from "@/components/auth/UserBootstrap";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -25,7 +26,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ThemeScript />
       </head>
       <body className={`${inter.variable} w-full min-w-0 overflow-x-hidden font-sans antialiased`}>
-        <Providers>{children}</Providers>
+        <Providers>
+          <UserBootstrap />
+          {children}
+        </Providers>
       </body>
     </html>
   );

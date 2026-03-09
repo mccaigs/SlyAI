@@ -7,7 +7,7 @@ export default function HelpPage() {
           Get help with StudentlyAI, browse FAQs, and contact support.
         </p>
         <div className="mt-6 flex min-h-[300px] items-center justify-center rounded-2xl border border-border/40 bg-muted/20 sm:mt-8 sm:min-h-[400px]">
-          <p className="px-4 text-center text-sm text-muted-foreground sm:text-base">Help center will appear here</p>
+          <p className="px-4 text-center text-sm text-muted-foreground sm:text-base">The help center is not yet available. For support, use the Chat feature or contact us directly.</p>
         </div>
       </div>
     </div>

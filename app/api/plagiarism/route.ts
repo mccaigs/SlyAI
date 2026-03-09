@@ -1,170 +1,593 @@
+// app/api/plagiarism/route.ts
+// Plagiarism / AI content detection endpoint
+// Vertical slice: text-only, AI heuristic analysis, structured JSON output
+import { auth } from "@clerk/nextjs/server";
+import { fetchMutation, fetchQuery } from "convex/nextjs";
+import { api } from "@/convex/_generated/api";
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/convex-auth-server";
-import { prisma } from "@/lib/prisma";
-import { canUse, incrementUsage, formatEntitlementError } from "@/lib/entitlements";
-import { generateId } from "@/lib/id-utils";
-import crypto from "crypto";
+import OpenAI from "openai";
+import { apiError, ApiErrors } from "@/lib/api-error";
+import {
+  generateCorrelationId,
+  logError,
+} from "@/lib/error-tracking";
+import {
+  executeAIWithGuardrails,
+} from "@/lib/ai-reliability";
+import { estimateProviderCostUsd } from "@/lib/execution/usage-logger";
+import { checkRequestRateLimit, getRequestIpAddress } from "@/lib/request-rate-limit";
 
-// Helper to create a hash of the text for caching/deduplication
-function hashText(text: string): string {
-  return crypto.createHash("sha256").update(text).digest("hex");
+// --- Constants ---
+const MIN_TEXT_LENGTH = 50;
+const MAX_TEXT_LENGTH = 50_000;
+const ANALYSIS_MODEL = "anthropic/claude-3.5-sonnet";
+const ANALYSIS_TIMEOUT_MS = 45_000; // 45s — analysis is heavier than chat
+const DEDUP_WINDOW_MS = 24 * 60 * 60 * 1000; // 24 hours
+const PLAGIARISM_RATE_LIMIT = { maxRequests: 3, windowMs: 60_000 };
+
+// --- Types ---
+export interface PlagiarismFlag {
+  text: string;
+  reason: string;
+  severity: "low" | "medium" | "high";
 }
 
-// Simulated plagiarism detection - in production, integrate with a real service
-// like Copyscape, Turnitin API, or use AI-based similarity detection
-async function detectPlagiarism(text: string) {
-  // This is a placeholder implementation
-  // In production, you would:
-  // 1. Send text to a plagiarism detection API
-  // 2. Or use embeddings to compare against a database of known content
-  // 3. Or use web search to find similar content
-
-  // Simulate some processing time
-  await new Promise((resolve) => setTimeout(resolve, 2000));
-
-  // Generate mock results based on text length and content
-  const wordCount = text.split(/\s+/).filter(Boolean).length;
-
-  // Simple heuristic for demo purposes
-  const hasCommonPhrases = /the quick brown fox|lorem ipsum|to be or not to be/i.test(text);
-  const hasQuotes = /"[^"]{50,}"/.test(text);
-
-  let similarityScore = Math.floor(Math.random() * 15); // Base 0-15%
-
-  if (hasCommonPhrases) similarityScore += 25;
-  if (hasQuotes) similarityScore += 15;
-  if (wordCount < 50) similarityScore = Math.min(similarityScore, 5);
-
-  similarityScore = Math.min(similarityScore, 100);
-
-  // Determine risk level
-  let riskLevel: "low" | "medium" | "high";
-  if (similarityScore < 15) {
-    riskLevel = "low";
-  } else if (similarityScore < 40) {
-    riskLevel = "medium";
-  } else {
-    riskLevel = "high";
-  }
-
-  // Generate mock sources if similarity is detected
-  const sources = [];
-  if (similarityScore > 10) {
-    sources.push({
-      url: "https://example.com/academic-paper",
-      title: "Academic Research Paper - Example University",
-      matchPercentage: Math.floor(similarityScore * 0.6),
-      matchedText: text.slice(0, 100) + "...",
-    });
-  }
-  if (similarityScore > 25) {
-    sources.push({
-      url: "https://wikipedia.org/wiki/example",
-      title: "Wikipedia - Related Topic",
-      matchPercentage: Math.floor(similarityScore * 0.3),
-      matchedText: text.slice(50, 150) + "...",
-    });
-  }
-  if (similarityScore > 40) {
-    sources.push({
-      url: "https://example-journal.com/article",
-      title: "Journal of Academic Studies",
-      matchPercentage: Math.floor(similarityScore * 0.2),
-      matchedText: text.slice(100, 200) + "...",
-    });
-  }
-
-  return {
-    similarityScore,
-    riskLevel,
-    sources,
-    highlightedText: text, // In production, highlight matched portions
-  };
+export interface PlagiarismResult {
+  submissionId: string;
+  overallScore: number;
+  verdict: "likely_human" | "mixed" | "likely_ai";
+  confidence: "low" | "medium" | "high";
+  flags: PlagiarismFlag[];
+  summary: string;
+  wordCount: number;
+  analyzedAt: string;
 }
 
-export async function POST(request: Request) {
+// --- Helpers ---
+
+function countWords(text: string): number {
+  return text.trim().split(/\s+/).filter(Boolean).length;
+}
+
+async function computeHash(text: string): Promise<string> {
+  const encoder = new TextEncoder();
+  const data = encoder.encode(text);
+  const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  return hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function buildAnalysisPrompt(text: string, wordCount: number): string {
+  return `You are an AI content detection analyst. Your task is to analyze the following text and determine how likely it is to have been generated by an AI language model.
+
+Analyze the text for these indicators:
+1. Uniformity of sentence structure and paragraph length
+2. Hedging language ("It is important to note that...", "In conclusion...")
+3. Lack of personal voice, anecdotes, or idiosyncratic phrasing
+4. Predictable topic-sentence-then-elaboration structure
+5. Vocabulary that is consistently formal without natural variation
+6. Absence of minor grammatical irregularities typical of human writing
+7. Overly balanced "on one hand / on the other hand" reasoning
+
+You MUST respond with ONLY valid JSON matching this exact schema — no markdown, no code fences, no explanation outside the JSON:
+
+{
+  "overallScore": <number 0-100, where 0 = certainly human-written, 100 = certainly AI-generated>,
+  "verdict": "<one of: likely_human, mixed, likely_ai>",
+  "confidence": "<one of: low, medium, high>",
+  "flags": [
+    {
+      "text": "<exact excerpt from the input text, max 200 chars>",
+      "reason": "<brief explanation of why this passage was flagged>",
+      "severity": "<one of: low, medium, high>"
+    }
+  ],
+  "summary": "<2-4 sentence plain-English explanation of the overall assessment>"
+}
+
+Rules:
+- overallScore 0-30 → verdict must be "likely_human"
+- overallScore 31-69 → verdict must be "mixed"
+- overallScore 70-100 → verdict must be "likely_ai"
+- flags array may be empty if no specific passages stand out
+- Maximum 5 flags
+- Be honest and calibrated — do not over-flag or under-flag
+
+Text to analyze (${wordCount} words):
+---
+${text}
+---`;
+}
+
+function parseAnalysisResponse(raw: string): {
+  overallScore: number;
+  verdict: "likely_human" | "mixed" | "likely_ai";
+  confidence: "low" | "medium" | "high";
+  flags: PlagiarismFlag[];
+  summary: string;
+} {
+  // Strip markdown code fences if present
+  let cleaned = raw.trim();
+  if (cleaned.startsWith("```")) {
+    cleaned = cleaned.replace(/^```(?:json)?\s*/, "").replace(/\s*```$/, "");
+  }
+
+  const parsed = JSON.parse(cleaned);
+
+  // Validate and clamp overallScore
+  const score = Math.max(0, Math.min(100, Math.round(Number(parsed.overallScore) || 0)));
+
+  // Derive verdict from score (authoritative, ignore LLM verdict if inconsistent)
+  let verdict: "likely_human" | "mixed" | "likely_ai";
+  if (score <= 30) verdict = "likely_human";
+  else if (score <= 69) verdict = "mixed";
+  else verdict = "likely_ai";
+
+  // Validate confidence
+  const validConfidences = ["low", "medium", "high"] as const;
+  const confidence = validConfidences.includes(parsed.confidence)
+    ? (parsed.confidence as "low" | "medium" | "high")
+    : "medium";
+
+  // Validate flags
+  const validSeverities = ["low", "medium", "high"] as const;
+  const flags: PlagiarismFlag[] = Array.isArray(parsed.flags)
+    ? parsed.flags
+        .slice(0, 5)
+        .filter(
+          (f: any) =>
+            typeof f.text === "string" &&
+            typeof f.reason === "string" &&
+            f.text.length > 0
+        )
+        .map((f: any) => ({
+          text: f.text.slice(0, 200),
+          reason: String(f.reason).slice(0, 300),
+          severity: validSeverities.includes(f.severity) ? f.severity : "medium",
+        }))
+    : [];
+
+  // Validate summary
+  const summary =
+    typeof parsed.summary === "string" && parsed.summary.length > 0
+      ? parsed.summary.slice(0, 1000)
+      : "Analysis complete. See the score and flags for details.";
+
+  return { overallScore: score, verdict, confidence, flags, summary };
+}
+
+// --- Access control (mirrors chat route pattern) ---
+
+interface EnforcementCheck {
+  allowed: boolean;
+  reason?: string;
+  message?: string;
+}
+
+async function enforceAccessControl(usageEstimate: {
+  estimatedTokens: number;
+  estimatedCostUsd: number;
+}): Promise<EnforcementCheck> {
+  // 1. Kill switch — reuse chat feature flag (plagiarism uses AI)
   try {
-    const session = await auth();
-
-    if (!session?.user?.email) {
-      return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
-    }
-
-    const { text } = await request.json();
-
-    if (!text || typeof text !== "string") {
-      return NextResponse.json({ error: "Text is required" }, { status: 400 });
-    }
-
-    if (text.length < 50) {
-      return NextResponse.json(
-        { error: "Text must be at least 50 characters" },
-        { status: 400 }
-      );
-    }
-
-    if (text.length > 50000) {
-      return NextResponse.json(
-        { error: "Text must be less than 50,000 characters" },
-        { status: 400 }
-      );
-    }
-
-    // Find the user
-    const user = await prisma.user.findUnique({
-      where: { email: session.user.email },
+    const aiAccess = await fetchQuery(api.featureFlags.checkAIAccess, {
+      feature: "chat",
     });
-
-    if (!user) {
-      return NextResponse.json({ error: "User not found" }, { status: 404 });
+    if (!aiAccess.allowed) {
+      return {
+        allowed: false,
+        reason: aiAccess.reason,
+        message: aiAccess.message || "AI features are currently disabled.",
+      };
     }
-
-    // Guard: Check entitlement via canUse()
-    const entitlement = await canUse(user.id, "plagiarism_check");
-    if (!entitlement.allowed) {
-      const errorMessage = formatEntitlementError(entitlement, "Plagiarism Check");
-      return NextResponse.json(
-        { 
-          error: errorMessage, 
-          code: entitlement.reason === "no_subscription" ? "SUBSCRIPTION_REQUIRED" : "LIMIT_REACHED",
-          remaining: entitlement.remaining,
-          limit: entitlement.limit,
-          used: entitlement.used,
-        },
-        { status: 402 }
-      );
-    }
-
-    // Check for plagiarism
-    const result = await detectPlagiarism(text);
-
-    // Store the report
-    const textHash = hashText(text);
-
-    await prisma.plagiarismReport.create({
-      data: {
-        id: generateId(),
-        userId: user.id,
-        textHash,
-        originalText: text,
-        similarityScore: result.similarityScore,
-        sources: result.sources,
-        riskLevel: result.riskLevel,
-      },
-    });
-
-    // Increment usage after successful check
-    await incrementUsage(user.id, "plagiarism_check");
-
-    return NextResponse.json({
-      ...result,
-      remaining: entitlement.remaining - 1,
-    });
   } catch (error) {
-    console.error("Plagiarism check error:", error);
+    console.error(JSON.stringify({
+      timestamp: new Date().toISOString(),
+      level: "ERROR",
+      event: "enforcement_check_failed",
+      check: "kill_switch",
+      route: "/api/plagiarism",
+      error: error instanceof Error ? { name: error.name, message: error.message } : { type: typeof error },
+    }));
+    return {
+      allowed: false,
+      reason: "enforcement_error",
+      message: "Unable to verify access. Please try again.",
+    };
+  }
+
+  // 2. Subscription check
+  try {
+    const subscriptionAccess = await fetchQuery(
+      api.subscriptions.checkSubscriptionAccess,
+      {}
+    );
+    if (!subscriptionAccess.allowed) {
+      return {
+        allowed: false,
+        reason: subscriptionAccess.reason,
+        message:
+          subscriptionAccess.message || "An active subscription is required.",
+      };
+    }
+  } catch (error) {
+    console.error(JSON.stringify({
+      timestamp: new Date().toISOString(),
+      level: "ERROR",
+      event: "enforcement_check_failed",
+      check: "subscription",
+      route: "/api/plagiarism",
+      error: error instanceof Error ? { name: error.name, message: error.message } : { type: typeof error },
+    }));
+    return {
+      allowed: false,
+      reason: "enforcement_error",
+      message: "Unable to verify subscription. Please try again.",
+    };
+  }
+
+  // 3. Usage limits
+  try {
+    const usageAccess = await fetchQuery(
+      api.usageEnforcement.checkUsageLimits,
+      {
+        modelId: ANALYSIS_MODEL,
+        modelType: "text",
+        estimatedTokens: usageEstimate.estimatedTokens,
+        estimatedCostUsd: usageEstimate.estimatedCostUsd,
+      }
+    );
+    if (!usageAccess.allowed) {
+      return {
+        allowed: false,
+        reason: usageAccess.reason,
+        message: usageAccess.message || "Usage limit reached.",
+      };
+    }
+  } catch (error) {
+    console.error(JSON.stringify({
+      timestamp: new Date().toISOString(),
+      level: "ERROR",
+      event: "enforcement_check_failed",
+      check: "usage_limits",
+      route: "/api/plagiarism",
+      error: error instanceof Error ? { name: error.name, message: error.message } : { type: typeof error },
+    }));
+    return {
+      allowed: false,
+      reason: "enforcement_error",
+      message: "Unable to verify usage limits. Please try again.",
+    };
+  }
+
+  return { allowed: true };
+}
+
+// --- Main handler ---
+
+export async function POST(req: Request) {
+  const correlationId = generateCorrelationId();
+  const startTime = Date.now();
+
+  // 1. Auth
+  const { userId } = await auth();
+  if (!userId) {
+    return ApiErrors.unauthorized();
+  }
+
+  const rateLimit = checkRequestRateLimit({
+    bucket: "api_plagiarism",
+    maxRequests: PLAGIARISM_RATE_LIMIT.maxRequests,
+    windowMs: PLAGIARISM_RATE_LIMIT.windowMs,
+    userId,
+    ipAddress: getRequestIpAddress(req),
+  });
+
+  if (!rateLimit.allowed) {
     return NextResponse.json(
-      { error: "Failed to check plagiarism" },
-      { status: 500 }
+      {
+        error: "Too Many Requests",
+        reason: "rate_limited",
+        message: "You're sending requests too quickly. Please wait a moment and try again.",
+      },
+      {
+        status: 429,
+        headers: {
+          "Retry-After": String(rateLimit.retryAfterSeconds),
+        },
+      }
     );
   }
+
+  // 2. Parse & validate input
+  let text: string;
+  try {
+    const body = await req.json();
+    text = body.text;
+  } catch {
+    return ApiErrors.badRequest("Invalid JSON body.");
+  }
+
+  if (typeof text !== "string" || text.trim().length === 0) {
+    return ApiErrors.badRequest("Text is required.");
+  }
+
+  text = text.trim();
+
+  if (text.length < MIN_TEXT_LENGTH) {
+    return ApiErrors.badRequest(
+      `Text must be at least ${MIN_TEXT_LENGTH} characters (currently ${text.length}).`
+    );
+  }
+
+  if (text.length > MAX_TEXT_LENGTH) {
+    return ApiErrors.badRequest(
+      `Text must not exceed ${MAX_TEXT_LENGTH.toLocaleString()} characters (currently ${text.length.toLocaleString()}).`
+    );
+  }
+
+  // 3. Access control
+  const estimatedInputTokens = Math.ceil(text.length / 4);
+  const estimatedOutputTokens = 1024;
+  const estimatedTokens = estimatedInputTokens + estimatedOutputTokens;
+  const estimatedCostUsd = estimateProviderCostUsd(ANALYSIS_MODEL, estimatedTokens);
+
+  const accessCheck = await enforceAccessControl({
+    estimatedTokens,
+    estimatedCostUsd,
+  });
+  if (!accessCheck.allowed) {
+    console.warn(JSON.stringify({
+      timestamp: new Date().toISOString(),
+      level: "WARN",
+      event: "access_denied",
+      route: "/api/plagiarism",
+      reason: accessCheck.reason,
+      userId: userId ? `${userId.substring(0, 8)}...` : undefined,
+    }));
+    return NextResponse.json(
+      {
+        error: {
+          code: "ACCESS_DENIED",
+          message: accessCheck.message,
+          status: 403,
+        },
+      },
+      { status: 403 }
+    );
+  }
+
+  // 4. Compute hash & word count
+  const contentHash = await computeHash(text);
+  const wordCount = countWords(text);
+
+  // 5. Check for recent duplicate (same user, same hash, last 24h)
+  try {
+    const existing = await fetchQuery(api.assignments.listMySubmissions, {
+      limit: 20,
+    });
+    const cutoff = Date.now() - DEDUP_WINDOW_MS;
+    const duplicate = existing.find(
+      (s: any) => s.contentHash === contentHash && s.createdAt > cutoff && s.plagiarismScore != null
+    );
+    if (duplicate) {
+      // Return cached result
+      const report = duplicate as any;
+      const reportJson = report.reportJson || {};
+      return NextResponse.json({
+        submissionId: report._id,
+        overallScore: report.aiLikelihoodScore ?? 0,
+        verdict: reportJson.verdict ?? "mixed",
+        confidence: reportJson.confidence ?? "medium",
+        flags: reportJson.flags ?? [],
+        summary: reportJson.summary ?? "Previously analyzed — returning cached result.",
+        wordCount: report.wordCount ?? wordCount,
+        analyzedAt: new Date(report.updatedAt ?? report.createdAt).toISOString(),
+        cached: true,
+      });
+    }
+  } catch (error) {
+    // Non-fatal — proceed with fresh analysis
+    console.warn(JSON.stringify({
+      timestamp: new Date().toISOString(),
+      level: "WARN",
+      event: "dedup_check_failed",
+      route: "/api/plagiarism",
+      correlationId,
+      error: error instanceof Error ? { name: error.name, message: error.message } : { type: typeof error },
+    }));
+  }
+
+  // 6. Create submission record (pending)
+  let submissionId: string;
+  try {
+    submissionId = await fetchMutation(
+      api.assignments.createAssignmentSubmission,
+      {
+        contentText: text,
+        contentHash,
+        wordCount,
+        appKey: "studentlyai",
+      }
+    );
+  } catch (error) {
+    logError("Failed to create plagiarism submission", error, {
+      correlationId,
+      userId,
+      action: "create_submission",
+      provider: "convex",
+    });
+    return ApiErrors.internal("Failed to save submission. Please try again.");
+  }
+
+  // 7. Call AI for analysis
+  const openrouterApiKey = process.env.OPENROUTER_API_KEY;
+  if (!openrouterApiKey) {
+    return ApiErrors.serviceUnavailable(
+      "AI analysis service is temporarily unavailable."
+    );
+  }
+
+  const openai = new OpenAI({
+    apiKey: openrouterApiKey,
+    baseURL: "https://openrouter.ai/api/v1",
+    defaultHeaders: {
+      "HTTP-Referer":
+        process.env.NEXT_PUBLIC_APP_URL || "https://studentlyai.com",
+      "X-Title": "StudentlyAI",
+    },
+    timeout: 40_000,
+    maxRetries: 0,
+  });
+
+  const prompt = buildAnalysisPrompt(text, wordCount);
+
+  const aiResult = await executeAIWithGuardrails(
+    "openrouter-plagiarism",
+    async () => {
+      return await openai.chat.completions.create({
+        model: ANALYSIS_MODEL,
+        messages: [{ role: "user", content: prompt }],
+        temperature: 0,
+        max_tokens: 2048,
+        stream: false,
+      });
+    },
+    {
+      correlationId,
+      userId,
+      path: "/api/plagiarism",
+      action: "plagiarism_analysis",
+      provider: "openrouter",
+      model: ANALYSIS_MODEL,
+    },
+    {
+      timeoutMs: ANALYSIS_TIMEOUT_MS,
+      maxRetries: 1,
+      retryDelayMs: 2000,
+    }
+  );
+
+  if (!aiResult.success) {
+    logError("Plagiarism analysis AI call failed", new Error(aiResult.errorType), {
+      correlationId,
+      userId,
+      path: "/api/plagiarism",
+      action: "plagiarism_analysis",
+      provider: "openrouter",
+      model: ANALYSIS_MODEL,
+      durationMs: Date.now() - startTime,
+      errorType: aiResult.errorType,
+    });
+    return ApiErrors.serviceUnavailable(
+      "AI analysis is temporarily unavailable. Please try again."
+    );
+  }
+
+  // 8. Parse structured response
+  const rawContent =
+    aiResult.data.choices?.[0]?.message?.content ?? "";
+
+  let analysisResult;
+  try {
+    analysisResult = parseAnalysisResponse(rawContent);
+  } catch (error) {
+    logError("Failed to parse plagiarism analysis response", error, {
+      correlationId,
+      userId,
+      action: "parse_analysis",
+      provider: "openrouter",
+    });
+    return ApiErrors.internal(
+      "Analysis completed but the result could not be processed. Please try again."
+    );
+  }
+
+  // 9. Update submission with results
+  try {
+    await fetchMutation(api.assignments.updateAssignmentResults, {
+      submissionId: submissionId as any,
+      aiLikelihoodScore: analysisResult.overallScore,
+      plagiarismScore: analysisResult.overallScore, // Same score for both fields
+      reportJson: {
+        verdict: analysisResult.verdict,
+        confidence: analysisResult.confidence,
+        flags: analysisResult.flags,
+        summary: analysisResult.summary,
+      },
+    });
+  } catch (error) {
+    logError("Failed to save plagiarism results", error, {
+      correlationId,
+      userId,
+      action: "save_results",
+      provider: "convex",
+    });
+    // Non-fatal — still return the result to the user
+  }
+
+  // 10. Log usage
+  const inputTokens =
+    aiResult.data.usage?.prompt_tokens ??
+    Math.ceil(prompt.length / 4);
+  const outputTokens =
+    aiResult.data.usage?.completion_tokens ??
+    Math.ceil(rawContent.length / 4);
+  const totalTokens = inputTokens + outputTokens;
+  const providerCostUsd = estimateProviderCostUsd(ANALYSIS_MODEL, totalTokens);
+  const costCents = Math.ceil(providerCostUsd * 100);
+
+  try {
+    await fetchMutation(api.usageEnforcement.logUsage, {
+      type: "plagiarism",
+      modelId: ANALYSIS_MODEL,
+      inputTokens,
+      outputTokens,
+      costCents,
+      costUsd: providerCostUsd.toFixed(6),
+      providerCostUsd,
+      modelType: "text",
+      tokenCostUsd: providerCostUsd,
+      imageCostUsd: 0,
+      toolCostUsd: 0,
+      executionCostUsd: 0,
+    });
+  } catch (error) {
+    logError("Failed to log plagiarism usage", error, {
+      correlationId,
+      userId,
+      action: "log_usage",
+      provider: "convex",
+    });
+  }
+
+  // 11. Return result
+  const result: PlagiarismResult = {
+    submissionId: String(submissionId),
+    overallScore: analysisResult.overallScore,
+    verdict: analysisResult.verdict,
+    confidence: analysisResult.confidence,
+    flags: analysisResult.flags,
+    summary: analysisResult.summary,
+    wordCount,
+    analyzedAt: new Date().toISOString(),
+  };
+
+  console.log(
+    JSON.stringify({
+      timestamp: new Date().toISOString(),
+      level: "INFO",
+      event: "plagiarism_analysis_complete",
+      correlationId,
+      userId: userId.substring(0, 8) + "...",
+      wordCount,
+      score: analysisResult.overallScore,
+      verdict: analysisResult.verdict,
+      durationMs: Date.now() - startTime,
+    })
+  );
+
+  return NextResponse.json(result, {
+    headers: { "X-Request-ID": correlationId },
+  });
 }

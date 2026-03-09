@@ -74,7 +74,7 @@ export function NewProjectModal({ onClose, onCreated }: NewProjectModalProps) {
 
       if (!res.ok) {
         const data = await res.json();
-        throw new Error(data.error || "Failed to create project");
+        throw new Error(data.error?.message || data.error || "Failed to create project");
       }
 
       const project = await res.json();

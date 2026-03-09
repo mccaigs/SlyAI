@@ -1,250 +1,123 @@
 "use client";
 
-import { useChat } from 'ai/react';
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-    Search,
-    Lightbulb,
     ArrowUp,
     Loader2,
     Sparkles,
-    BookOpen,
-    BarChart3,
-    ImageIcon,
-    Code2,
-    AlertCircle,
-    Zap,
-    Plus,
+    PenLine,
+    X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useTranslations } from "next-intl";
-import { FileUploadButton } from "@/components/chat/file-upload-button";
+import { useRouter } from "next/navigation";
+import { useQuery } from "convex/react";
 import { ChatMessageContent } from "@/components/chat/chat-message-content";
 import { ThinkingIndicator } from "@/components/chat/thinking-indicator";
 import { ModelSelector } from "@/components/chat/model-selector";
+import { ToolsMenu } from "@/components/chat/tools-menu";
+import { AttachmentMenu } from "@/components/chat/attachment-menu";
+import { CHAT_TOOLS, isChatToolId } from "@/components/chat/chat-tools";
+import { useChat } from "@/hooks/use-chat";
 import { useChatStore } from "@/stores/chat-store";
-import { useIsTablet } from "@/hooks/use-media-query";
-
-const quickActions = [
-    { id: "research", label: "Research", icon: Search, prompt: "Research this topic and summarise the key findings: ", mode: "deepSearch" },
-    { id: "brainstorm", label: "Brainstorm", icon: Lightbulb, prompt: "Brainstorm ideas, approaches, or solutions for: ", mode: "think" },
-    { id: "analyseData", label: "Analyse Data", icon: BarChart3, prompt: "Help me analyse this data or concept: ", mode: "default" },
-    { id: "createImages", label: "Create images", icon: ImageIcon, prompt: "Create an image based on the following description: ", mode: "default" },
-    { id: "code", label: "Code", icon: Code2, prompt: "Write code to help with the following task: ", mode: "default" },
-];
-
-interface MobileMenuItemProps {
-    icon: React.ElementType;
-    label: string;
-    active: boolean;
-    onClick: () => void;
-    subtitle?: string;
-}
-
-const MobileMenuItem = ({ icon: Icon, label, active, onClick, subtitle }: MobileMenuItemProps) => (
-    <button
-        type="button"
-        onClick={onClick}
-        className={cn(
-            "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
-            active
-                ? "bg-primary/10 text-primary"
-                : "text-muted-foreground hover:bg-muted hover:text-foreground"
-        )}
-    >
-        <Icon className={cn("h-4 w-4 shrink-0", active && "text-primary")} />
-        <div className="flex-1 text-left">
-            <div>{label}</div>
-            {subtitle && <div className="text-xs text-muted-foreground font-normal">{subtitle}</div>}
-        </div>
-        {active && <div className="ml-auto h-1.5 w-1.5 rounded-full bg-primary shrink-0" />}
-    </button>
-);
-
-interface MobileModelSelectorProps {
-    onClose: () => void;
-}
-
-interface AllowedModel {
-    id: string;
-    name: string;
-    description?: string | null;
-    capabilities?: {
-        reasoning?: boolean;
-        vision?: boolean;
-        tools?: boolean;
-    };
-}
-
-function MobileModelSelector({ onClose }: MobileModelSelectorProps) {
-    const [allowedModels, setAllowedModels] = useState<AllowedModel[]>([]);
-    const [defaultAutoModelId, setDefaultAutoModelId] = useState<string | null>(null);
-    const [loading, setLoading] = useState(true);
-    const { selectedModelId, setSelectedModelId } = useChatStore();
-
-    useEffect(() => {
-        async function fetchModels() {
-            try {
-                const response = await fetch("/api/user/models");
-                if (response.ok) {
-                    const data = await response.json();
-                    setAllowedModels(data.allowedModels || []);
-                    setDefaultAutoModelId(data.defaultAutoModelId);
-                }
-            } catch (err) {
-                console.error("Failed to fetch models:", err);
-            } finally {
-                setLoading(false);
-            }
-        }
-        fetchModels();
-    }, []);
-
-    const handleSelect = (modelId: string | null) => {
-        setSelectedModelId(modelId);
-        onClose();
-    };
-
-    const getDisplayName = (modelId: string | null) => {
-        if (!modelId || modelId === "auto") {
-            return "Auto";
-        }
-        const model = allowedModels.find(m => m.id === modelId);
-        return model?.name || "Auto";
-    };
-
-    if (loading) {
-        return (
-            <div className="px-3 py-2 space-y-2">
-                <div className="flex items-center gap-3">
-                    <div className="h-4 w-4 rounded bg-muted animate-pulse" />
-                    <div className="h-4 w-20 rounded bg-muted animate-pulse" />
-                </div>
-                <div className="flex items-center gap-3">
-                    <div className="h-4 w-4 rounded bg-muted animate-pulse" />
-                    <div className="h-4 w-24 rounded bg-muted animate-pulse" />
-                </div>
-            </div>
-        );
-    }
-
-    if (allowedModels.length === 0 && !defaultAutoModelId) {
-        return null;
-    }
-
-    return (
-        <div className="space-y-0.5">
-            {defaultAutoModelId && (
-                <MobileMenuItem
-                    icon={Sparkles}
-                    label="Auto"
-                    subtitle="Uses your plan's default model"
-                    active={!selectedModelId || selectedModelId === "auto"}
-                    onClick={() => handleSelect(null)}
-                />
-            )}
-            {allowedModels.map(model => (
-                <MobileMenuItem
-                    key={model.id}
-                    icon={Sparkles}
-                    label={model.name}
-                    subtitle={model.capabilities?.reasoning ? "Reasoning" : undefined}
-                    active={selectedModelId === model.id}
-                    onClick={() => handleSelect(model.id)}
-                />
-            ))}
-            <div className="px-3 py-1.5 text-xs text-muted-foreground">
-                Current: {getDisplayName(selectedModelId)}
-            </div>
-        </div>
-    );
-}
-
-interface EntitlementError {
-    error: string;
-    allowed: boolean;
-    remaining: number;
-    used: number;
-    limit: number;
-    reason: string;
-    upgradeRequired: boolean;
-}
+import { api } from "@/convex/_generated/api";
 
 interface SimpleChatInterfaceProps {
     userName?: string | null;
     projectId?: string | null;
     sessionId?: string | null;
+    agentSlug?: string | null;
+    initialPrompt?: string | null;
+    initialTool?: string | null;
 }
 
 export function SimpleChatInterface({
     userName,
     projectId,
     sessionId,
+    agentSlug,
+    initialPrompt,
+    initialTool,
 }: SimpleChatInterfaceProps) {
-    const [selectedMode, setSelectedMode] = useState("default");
-    const [selectedAction, setSelectedAction] = useState<string | null>(null);
-    const [activePreset, setActivePreset] = useState<string>("");
-    const [entitlementError, setEntitlementError] = useState<EntitlementError | null>(null);
-    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-    
-    // Thinking state - shown immediately on submit before streaming starts
-    const [isThinking, setIsThinking] = useState(false);
-    
-    // Viewport detection for conditional rendering (not CSS hiding)
-    // isTablet = true for viewports ≥768px (tablet and desktop)
-    const isTablet = useIsTablet();
-    
-    // Project state isolation and model selection
-    const { setProjectId, projectId: storeProjectId, selectedModelId } = useChatStore();
-    
+    const [input, setInput] = useState(initialPrompt || "");
+    const [showStyleHelper, setShowStyleHelper] = useState(false);
+    const styleHelperSessionKey = "studentlyai-style-helper-seen";
+    const router = useRouter();
+    const styleProfile = useQuery(api.styleProfiles.getMyStyleProfile, {});
+
+    // Project state isolation
+    const storeProjectId = useChatStore(s => s.projectId);
+    const setProjectId = useChatStore(s => s.setProjectId);
+    const setSessionId = useChatStore(s => s.setSessionId);
+    const selectedTool = useChatStore((s) => s.selectedTool);
+    const setSelectedTool = useChatStore((s) => s.setSelectedTool);
+    const clearMessages = useChatStore(s => s.clearMessages);
+
+    // Agent selection sync (opt-in: null = no agent = default chat)
+    const setAgentSlug = useChatStore(s => s.setAgentSlug);
+    useEffect(() => {
+        setAgentSlug(agentSlug || null);
+        return () => { setAgentSlug(null); };
+    }, [agentSlug, setAgentSlug]);
+
     // Sync project state and clear messages when project changes
     useEffect(() => {
-        if (projectId !== storeProjectId) {
-            setProjectId(projectId || null);
+        const normalizedPropId = projectId || null;
+        if (normalizedPropId !== storeProjectId) {
+            setProjectId(normalizedPropId);
         }
     }, [projectId, storeProjectId, setProjectId]);
-    
-    const handleError = useCallback((error: Error) => {
-        // Check if this is an entitlement error (HTTP 402)
-        // The error message from useChat contains the response body for non-ok responses
-        try {
-            const parsed = JSON.parse(error.message);
-            if (parsed.upgradeRequired !== undefined) {
-                setEntitlementError(parsed as EntitlementError);
-                return;
+
+    // Clear stale messages on mount when starting a fresh chat (no sessionId).
+    // This covers the case where the user clicks "New Chat" while already on /chat.
+    const mountedRef = useRef(false);
+    useEffect(() => {
+        if (!mountedRef.current) {
+            mountedRef.current = true;
+            if (!sessionId) {
+                setSessionId(null);
+                clearMessages();
+            } else {
+                setSessionId(sessionId);
             }
-        } catch {
-            // Not a JSON error, handle normally
         }
-        console.error('Chat error:', error);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
-    // Build unique chat ID for state isolation: projectId + sessionId
-    const chatId = sessionId 
-        ? `chat-${projectId || 'default'}-${sessionId}` 
-        : projectId 
-            ? `chat-${projectId}-new` 
-            : 'chat-default';
+    // Sync session ID — when navigating to "New Chat" (sessionId prop becomes null),
+    // clear messages and reset model selection so the previous conversation disappears.
+    // Only react to the *prop* changing, not to store changes (onSessionCreated updates
+    // the store directly and we must not overwrite it).
+    const prevSessionIdProp = useRef(sessionId);
+    useEffect(() => {
+        if (sessionId === prevSessionIdProp.current) return;
+        prevSessionIdProp.current = sessionId;
 
-    const { messages, input, setInput, handleInputChange, handleSubmit, isLoading, setMessages } = useChat({
-        api: '/api/chat',
-        id: chatId,
-        body: {
-            mode: selectedMode,
-            actionType: selectedAction,
-            projectId,
-            sessionId,
-            modelId: selectedModelId,
-        },
-        onError: (err) => {
-            setIsThinking(false);
-            handleError(err);
-        },
-        onResponse: () => {
-            // First chunk received - transition from thinking to streaming
-            setIsThinking(false);
-            setEntitlementError(null);
+        const normalizedSessionId = sessionId || null;
+        setSessionId(normalizedSessionId);
+        if (!normalizedSessionId) {
+            clearMessages();
+        }
+    }, [sessionId, setSessionId, clearMessages]);
+
+    // Optional tool preselection from query param.
+    useEffect(() => {
+        if (!initialTool) return;
+        if (isChatToolId(initialTool)) {
+            setSelectedTool(initialTool);
+        }
+    }, [initialTool, setSelectedTool]);
+
+    // Use our new chat hook
+    const { messages, isLoading, sendMessage } = useChat({
+        sessionId: sessionId || undefined,
+        onSessionCreated: (newSessionId) => {
+            // Update the store so the sidebar can react to the new session
+            setSessionId(newSessionId);
+            // Update the URL without triggering a page navigation (the AI response
+            // is still in flight, so we must not unmount this component).
+            window.history.replaceState(null, "", `/chat/${newSessionId}`);
         },
     });
     
@@ -260,21 +133,15 @@ export function SimpleChatInterface({
                             role: m.role,
                             content: m.content,
                         }));
+                        // Use store to set messages
+                        const { setMessages } = useChatStore.getState();
                         setMessages(loadedMessages);
                     }
                 })
                 .catch(console.error);
         }
-    }, [sessionId, setMessages]);
+    }, [sessionId]);
     
-    // Clear messages when project changes
-    const prevProjectIdRef = useRef(projectId);
-    useEffect(() => {
-        if (prevProjectIdRef.current !== projectId) {
-            setMessages([]);
-            prevProjectIdRef.current = projectId;
-        }
-    }, [projectId, setMessages]);
 
     const textareaRef = useRef<HTMLTextAreaElement>(null);
     const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -284,7 +151,7 @@ export function SimpleChatInterface({
     const hour = new Date().getHours();
     const greetingKey = hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening";
     const greeting = t(`home.greeting.${greetingKey}`);
-    const displayName = userName || "there";
+    const displayName = userName || null;
 
     // Auto-scroll to bottom
     useEffect(() => {
@@ -300,74 +167,68 @@ export function SimpleChatInterface({
         }
     }, [input]);
 
-    const handleActionClick = (action: typeof quickActions[0]) => {
-        const isAlreadySelected = selectedAction === action.id;
-
-        // Strip out the existing preset if it's currently at the start of the input
-        let userContent = input;
-        if (activePreset && input.startsWith(activePreset)) {
-            userContent = input.slice(activePreset.length);
+    // My Style helper: show at most once per browser session when profile is missing.
+    useEffect(() => {
+        if (selectedTool !== "my_style") {
+            setShowStyleHelper(false);
+            return;
         }
 
-        if (isAlreadySelected) {
-            setSelectedAction(null);
-            setActivePreset("");
-            setInput(userContent.trimStart());
-        } else {
-            setSelectedAction(action.id);
-            setSelectedMode(action.mode);
-            const newPrompt = action.prompt;
-            setActivePreset(newPrompt);
-            setInput(`${newPrompt}${userContent.trimStart()}`);
+        if (typeof window === "undefined") return;
+
+        const seen = sessionStorage.getItem(styleHelperSessionKey);
+        if (seen) return;
+
+        if (styleProfile === undefined) {
+            // Covers transient fetch failures/timeouts without blocking chat.
+            const timer = window.setTimeout(() => {
+                if (!sessionStorage.getItem(styleHelperSessionKey)) {
+                    sessionStorage.setItem(styleHelperSessionKey, "1");
+                    setShowStyleHelper(true);
+                }
+            }, 1500);
+            return () => window.clearTimeout(timer);
         }
 
-        setTimeout(() => {
-            if (textareaRef.current) {
-                textareaRef.current.focus();
-                const length = textareaRef.current.value.length;
-                textareaRef.current.setSelectionRange(length, length);
-            }
-        }, 0);
+        const hasProfile =
+            !!styleProfile &&
+            !!styleProfile.writingTone &&
+            !!styleProfile.academicVoice &&
+            !!styleProfile.sentenceLengthBias &&
+            !!styleProfile.vocabularyComplexity;
+
+        if (hasProfile) {
+            setShowStyleHelper(false);
+            return;
+        }
+
+        sessionStorage.setItem(styleHelperSessionKey, "1");
+        setShowStyleHelper(true);
+    }, [selectedTool, styleProfile]);
+
+    const handleFileSelect = (files: FileList) => {
+        console.log("Files selected:", files);
+        // TODO: Implement file upload logic
     };
 
-    const onFormSubmit = (e?: React.FormEvent<HTMLFormElement>) => {
+    const handleGoogleDriveSelect = () => {
+        console.log("Google Drive selected");
+        // TODO: Implement Google Drive picker
+    };
+
+    const onFormSubmit = async (e?: React.FormEvent<HTMLFormElement>) => {
         if (e) {
             e.preventDefault();
         }
         if (!input.trim()) return;
         
-        // Immediately set thinking state BEFORE network request
-        setIsThinking(true);
+        const message = input;
+        setInput(""); // Clear input immediately
         
-        if (e) {
-            handleSubmit(e);
-        } else {
-            handleSubmit();
-        }
-        setSelectedAction(null);
-        setActivePreset("");
-    };
-
-    // Handle mode pill switching - clears input and resets state
-    const handleModeSwitch = (mode: string) => {
-        const newMode = selectedMode === mode ? "default" : mode;
-        setSelectedMode(newMode);
-        setSelectedAction(null);
-        setActivePreset("");
-        setInput(""); // Clear input on mode change
-    };
-
-    // Get placeholder text based on selected mode
-    const getPlaceholder = () => {
-        switch (selectedMode) {
-            case "deepSearch":
-                return "What would you like me to research?";
-            case "think":
-                return "What problem should I think through?";
-            case "study":
-                return "What topic would you like to study?";
-            default:
-                return "What would you like to know?";
+        try {
+            await sendMessage(message);
+        } catch (error) {
+            console.error('Chat error:', error);
         }
     };
 
@@ -376,8 +237,8 @@ export function SimpleChatInterface({
     return (
         <div className="flex flex-1 flex-col h-full overflow-hidden">
             <div className={cn(
-                "flex-1 overflow-y-auto px-4 py-8 sm:px-6 lg:px-8",
-                !hasMessages && "flex items-center justify-center pb-12 pt-8 sm:pb-20"
+                "px-4 sm:px-6 lg:px-8",
+                hasMessages ? "flex-1 overflow-y-auto py-8" : "flex-none w-full max-w-screen-md mx-auto mt-[8vh]"
             )}>
                 <div className={cn(
                     "mx-auto w-full max-w-screen-md min-w-0",
@@ -390,8 +251,8 @@ export function SimpleChatInterface({
                             transition={{ duration: 0.5 }}
                         >
                             <h1 className="text-3xl font-semibold sm:text-4xl md:text-5xl">
-                                <span className="hero-text-shimmer">{greeting},</span>{" "}
-                                <span className="hero-accent">{displayName}</span>.
+                                <span className="hero-text-shimmer">{greeting}{displayName ? ',' : '.'}</span>
+                                {displayName && <>{" "}<span className="hero-accent">{displayName}</span>.</>}
                             </h1>
                             <p className="mt-3 text-base text-muted-foreground sm:text-lg">
                                 How can I help you today?
@@ -431,9 +292,9 @@ export function SimpleChatInterface({
                         </AnimatePresence>
                     )}
                     
-                    {/* Thinking bubble - shown immediately on submit before streaming starts */}
+                    {/* Thinking bubble - shown while loading */}
                     <AnimatePresence>
-                        {isThinking && (
+                        {isLoading && (
                             <motion.div
                                 key="thinking-bubble"
                                 initial={{ opacity: 0, y: 10 }}
@@ -458,168 +319,71 @@ export function SimpleChatInterface({
                 </div>
             </div>
 
-            {/* Entitlement Error Banner */}
-            <AnimatePresence>
-                {entitlementError && (
-                    <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: 20 }}
-                        className="mx-auto w-full max-w-screen-md px-4 pb-2"
-                    >
-                        <div className="flex items-center gap-3 rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm">
-                            <AlertCircle className="h-5 w-5 shrink-0 text-amber-500" />
-                            <div className="flex-1">
-                                <p className="font-medium text-amber-600 dark:text-amber-400">
-                                    {entitlementError.reason}
-                                </p>
-                                <p className="text-muted-foreground">
-                                    Used {entitlementError.used} of {entitlementError.limit} messages today.
-                                </p>
-                            </div>
-                            {entitlementError.upgradeRequired && (
-                                <a
-                                    href="/pricing"
-                                    className="flex items-center gap-1.5 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 px-4 py-1.5 text-sm font-medium text-white shadow-sm transition-transform hover:scale-105"
-                                >
-                                    <Zap className="h-4 w-4" />
-                                    Upgrade
-                                </a>
-                            )}
-                        </div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
 
             {/* Input Area */}
-            <div className="mx-auto w-full max-w-screen-md px-4 pb-4 sm:px-6 lg:px-8">
+            <div className={cn("mx-auto w-full max-w-screen-md px-4 pb-4 sm:px-6 lg:px-8 flex-none", !hasMessages && "mt-16")}>
                 <form onSubmit={onFormSubmit}>
-                    <div className="relative overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-shadow focus-within:shadow-md focus-within:ring-1 focus-within:ring-ring">
-                        <textarea
-                            ref={textareaRef}
-                            value={input}
-                            onChange={handleInputChange}
-                            onKeyDown={(e) => {
-                                if (e.key === "Enter" && !e.shiftKey) {
-                                    e.preventDefault();
-                                    onFormSubmit();
-                                }
-                            }}
-                            placeholder={getPlaceholder()}
-                            rows={1}
-                            className="max-h-[200px] min-h-[56px] w-full resize-none bg-transparent px-4 py-4 text-base outline-none placeholder:text-muted-foreground"
-                        />
-                        <div className="flex flex-row items-center justify-between border-t border-border/50 px-3 py-2.5 sm:px-4">
-                            <div className="flex flex-row items-center gap-3 sm:gap-2">
-                                <FileUploadButton />
+                    <div className="rounded-2xl border border-border bg-card shadow-sm transition-shadow focus-within:shadow-md focus-within:ring-1 focus-within:ring-ring">
+                        {/* ROW 1 — Textarea (full width, no buttons) */}
+                        <div className="px-4 pt-3 pb-1">
+                            <textarea
+                                ref={textareaRef}
+                                value={input}
+                                onChange={(e) => setInput(e.target.value)}
+                                onKeyDown={(e) => {
+                                    if (e.key === "Enter" && !e.shiftKey) {
+                                        e.preventDefault();
+                                        onFormSubmit();
+                                    }
+                                }}
+                                placeholder="Ask me anything, write an essay, analyse data..."
+                                rows={1}
+                                className="w-full max-h-[200px] min-h-[44px] resize-none bg-transparent text-base outline-none placeholder:text-muted-foreground"
+                            />
+                        </div>
 
-                                {/* Mobile Plus Menu - only rendered on mobile <768px (not just CSS hidden) */}
-                                {!isTablet && (
-                                <div className="relative">
-                                    <button
-                                        type="button"
-                                        onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                                        aria-label="More options"
-                                        aria-expanded={mobileMenuOpen}
-                                        className={cn(
-                                            "flex h-10 w-10 items-center justify-center rounded-full border border-border bg-background transition-colors hover:bg-muted active:bg-muted/80",
-                                            (mobileMenuOpen || ["deepSearch", "think", "study"].includes(selectedMode)) && "border-primary text-primary bg-primary/5"
-                                        )}
-                                    >
-                                        <Plus className={cn("h-4 w-4 transition-transform", mobileMenuOpen && "rotate-45")} />
-                                    </button>
-
-                                    <AnimatePresence>
-                                        {mobileMenuOpen && (
-                                            <>
-                                                <div
-                                                    className="fixed inset-0 z-40"
-                                                    onClick={() => setMobileMenuOpen(false)}
-                                                    aria-hidden="true"
-                                                />
-                                                <motion.div
-                                                    initial={{ opacity: 0, scale: 0.95, y: 10 }}
-                                                    animate={{ opacity: 1, scale: 1, y: 0 }}
-                                                    exit={{ opacity: 0, scale: 0.95, y: 10 }}
-                                                    className="fixed left-4 right-4 bottom-[calc(env(safe-area-inset-bottom,0px)+120px)] z-50 overflow-hidden rounded-xl border border-border bg-card p-1 shadow-xl"
-                                                    style={{ maxWidth: '280px' }}
-                                                >
-                                                    <div className="px-3 py-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Mode</div>
-                                                    <MobileMenuItem
-                                                        icon={Search}
-                                                        label="DeepSearch"
-                                                        active={selectedMode === "deepSearch"}
-                                                        onClick={() => {
-                                                            handleModeSwitch("deepSearch");
-                                                            setMobileMenuOpen(false);
-                                                        }}
-                                                    />
-                                                    <MobileMenuItem
-                                                        icon={Lightbulb}
-                                                        label="Think"
-                                                        active={selectedMode === "think"}
-                                                        onClick={() => {
-                                                            handleModeSwitch("think");
-                                                            setMobileMenuOpen(false);
-                                                        }}
-                                                    />
-                                                    <MobileMenuItem
-                                                        icon={BookOpen}
-                                                        label="Study"
-                                                        active={selectedMode === "study"}
-                                                        onClick={() => {
-                                                            handleModeSwitch("study");
-                                                            setMobileMenuOpen(false);
-                                                        }}
-                                                    />
-                                                    <div className="my-1 border-t border-border/60" />
-                                                    <div className="px-3 py-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Model</div>
-                                                    <MobileModelSelector onClose={() => setMobileMenuOpen(false)} />
-                                                </motion.div>
-                                            </>
-                                        )}
-                                    </AnimatePresence>
-                                </div>
-                                )}
-
-                                {/* Mode Pills - rendered on tablet and desktop (≥768px) */}
-                                {isTablet && (
-                                <div className="flex items-center gap-2">
-                                    <button
-                                        type="button"
-                                        onClick={() => handleModeSwitch("deepSearch")}
-                                        className={cn("pill", selectedMode === "deepSearch" && "pill-active")}
-                                    >
-                                        <Search className="h-4 w-4" />
-                                        <span className="hidden xs:inline">DeepSearch</span>
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => handleModeSwitch("think")}
-                                        className={cn("pill", selectedMode === "think" && "pill-active")}
-                                    >
-                                        <Lightbulb className="h-4 w-4" />
-                                        <span className="hidden sm:inline">Think</span>
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => handleModeSwitch("study")}
-                                        className={cn("pill", selectedMode === "study" && "pill-active")}
-                                    >
-                                        <BookOpen className="h-4 w-4" />
-                                        <span className="hidden sm:inline">Study</span>
-                                    </button>
-                                </div>
-                                )}
+                        {/* ROW 2 — Controls bar */}
+                        <div className="flex items-center gap-2 px-2 pb-2">
+                            {/* Left: Attachment + Tools */}
+                            <div className="flex items-center gap-1">
+                                <AttachmentMenu
+                                    disabled={isLoading}
+                                    onFileSelect={handleFileSelect}
+                                    onGoogleDriveSelect={handleGoogleDriveSelect}
+                                />
+                                <ToolsMenu disabled={isLoading} />
                             </div>
+
+                            {/* Spacer */}
+                            <div className="flex-1" />
+
+                            {/* Right: My Style + ModelSelector + Send */}
                             <div className="flex items-center gap-2">
-                                {/* Model Selector - rendered on tablet and desktop (≥768px) */}
-                                {isTablet && <ModelSelector disabled={isLoading} />}
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        setSelectedTool(selectedTool === "my_style" ? null : "my_style")
+                                    }
+                                    disabled={isLoading}
+                                    className={cn(
+                                        "flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-all",
+                                        "focus:outline-none focus:ring-2 focus:ring-orange-400/30",
+                                        isLoading && "cursor-not-allowed opacity-50",
+                                        selectedTool === "my_style"
+                                            ? "border-orange-400 bg-orange-50 text-orange-700 shadow-[0_0_8px_rgba(251,146,60,0.35)] dark:border-orange-500 dark:bg-orange-950/40 dark:text-orange-300 dark:shadow-[0_0_8px_rgba(251,146,60,0.25)]"
+                                            : "border-border/60 bg-background text-muted-foreground hover:bg-muted/50"
+                                    )}
+                                    title="Use your writing style and tone"
+                                >
+                                    <PenLine className="h-3.5 w-3.5" />
+                                    <span className="hidden sm:inline">My Style</span>
+                                </button>
+                                <ModelSelector disabled={isLoading} />
                                 <button
                                     type="submit"
                                     disabled={!input.trim() || isLoading}
                                     className={cn(
-                                        "flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-all",
+                                        "flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-all",
                                         input.trim() && !isLoading
                                             ? "bg-primary text-primary-foreground hover:bg-primary/90 scale-100"
                                             : "bg-muted text-muted-foreground scale-95"
@@ -635,22 +399,62 @@ export function SimpleChatInterface({
                         </div>
                     </div>
                 </form>
-                {!hasMessages && (
-                    <div className="mt-6 flex flex-wrap items-center justify-center gap-2 sm:mt-8 sm:gap-3">
-                        {quickActions.map((action) => (
+
+                {showStyleHelper && selectedTool === "my_style" && (
+                    <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+                        <p className="text-xs sm:text-sm">
+                            You don&apos;t have a style profile yet. Analyse your writing to enable this.
+                        </p>
+                        <div className="flex items-center gap-2">
                             <button
-                                key={action.id}
-                                onClick={() => handleActionClick(action)}
-                                className={cn("pill text-sm", selectedAction === action.id && "pill-active")}
+                                type="button"
+                                onClick={() => {
+                                    setShowStyleHelper(false);
+                                    router.push("/settings#writing-style");
+                                }}
+                                className="rounded-md bg-amber-900 px-2.5 py-1 text-xs font-medium text-white hover:bg-amber-800"
                             >
-                                <action.icon className="h-4 w-4" />
-                                {action.label}
+                                Analyse my writing
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setShowStyleHelper(false)}
+                                className="rounded-md p-1 text-amber-900/80 hover:bg-amber-100"
+                                aria-label="Dismiss style helper"
+                            >
+                                <X className="h-3.5 w-3.5" />
+                            </button>
+                        </div>
+                    </div>
+                )}
+
+                {/* Tool pills - mirrored with Tools menu */}
+                {!hasMessages && (
+                    <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+                        {CHAT_TOOLS.map((tool) => (
+                            <button
+                                key={tool.id}
+                                type="button"
+                                onClick={() =>
+                                    setSelectedTool(selectedTool === tool.id ? null : tool.id)
+                                }
+                                className={cn(
+                                    "flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition-colors",
+                                    selectedTool === tool.id
+                                        ? "border-primary bg-primary/10 text-primary"
+                                        : "border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground"
+                                )}
+                                title={tool.description}
+                            >
+                                <tool.icon className="h-3.5 w-3.5" />
+                                {tool.name}
                             </button>
                         ))}
                     </div>
                 )}
+
                 {!hasMessages && (
-                    <p className="mt-8 text-center text-xs text-muted-foreground sm:mt-10">
+                    <p className="mt-4 text-center text-xs text-muted-foreground">
                         By messaging StudentlyAI, you agree to our{" "}
                         <a href="/terms" className="underline hover:text-foreground">Terms</a> and <a href="/privacy" className="underline hover:text-foreground">Privacy Policy</a>.
                     </p>

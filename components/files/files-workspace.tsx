@@ -38,9 +38,12 @@ export function FilesWorkspace() {
   const fetchFiles = useCallback(async () => {
     try {
       const res = await fetch("/api/files");
-      if (!res.ok) throw new Error("Failed to fetch files");
       const data = await res.json();
-      setFiles(data);
+      if (!res.ok) {
+        const msg = data?.error?.message || "Failed to fetch files";
+        throw new Error(msg);
+      }
+      setFiles(Array.isArray(data) ? data : []);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load files");
     }
@@ -49,8 +52,12 @@ export function FilesWorkspace() {
   const fetchProjects = useCallback(async () => {
     try {
       const res = await fetch("/api/projects");
-      if (!res.ok) throw new Error("Failed to fetch projects");
       const data = await res.json();
+      if (!res.ok) {
+        // Silently handle — projects list is supplementary
+        console.error("Failed to fetch projects:", data?.error?.message);
+        return;
+      }
       const projectData = Array.isArray(data) ? (data as ProjectResponse[]) : [];
       setProjects(projectData.map((p) => ({ id: p.id, name: p.name, icon: p.icon })));
     } catch (err) {

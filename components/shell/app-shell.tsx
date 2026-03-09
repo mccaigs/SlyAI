@@ -2,13 +2,15 @@
 
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { X, ChevronUp, LogOut, CreditCard, HelpCircle, User } from "lucide-react";
+import { X, ChevronUp, LogOut, CreditCard, HelpCircle, User, UserCog } from "lucide-react";
+import Link from "next/link";
 import { PrimarySidebar } from "@/components/sidebar/primary-sidebar";
 import { SidebarLogo } from "@/components/sidebar/sidebar-logo";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { LocaleSwitcher } from "@/components/locale/locale-switcher";
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 import { AppFooter } from "@/components/footer/app-footer";
+import { OnboardingBanner } from "@/components/onboarding/onboarding-banner";
 import { useTranslations } from "next-intl";
 
 interface AppShellProps {
@@ -17,11 +19,13 @@ interface AppShellProps {
     name?: string | null;
     email?: string | null;
     image?: string | null;
+    planName?: string | null;
   };
   locale?: string;
+  onboardingCompleted?: boolean;
 }
 
-export function AppShell({ children, user, locale = "en-GB" }: AppShellProps) {
+export function AppShell({ children, user, locale = "en-GB", onboardingCompleted = true }: AppShellProps) {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
@@ -29,17 +33,19 @@ export function AppShell({ children, user, locale = "en-GB" }: AppShellProps) {
 
   const initials = user?.name
     ? user.name
-        .split(" ")
-        .map((n) => n[0])
-        .join("")
-        .toUpperCase()
-        .slice(0, 2)
+      .split(" ")
+      .map((n) => n[0])
+      .join("")
+      .toUpperCase()
+      .slice(0, 2)
     : user?.email?.slice(0, 2).toUpperCase() ?? "U";
 
   const displayName = user?.name || user?.email?.split("@")[0] || "User";
 
   const AccountBlock = ({ collapsed }: { collapsed?: boolean }) => {
     if (!user) return null;
+
+    const planName = user.planName || "Free";
 
     if (collapsed) {
       return (
@@ -49,7 +55,15 @@ export function AppShell({ children, user, locale = "en-GB" }: AppShellProps) {
           className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
         >
           <div className="flex h-8 w-8 items-center justify-center rounded-full bg-muted text-xs font-medium text-foreground">
-            {initials}
+            {user.image ? (
+              <img
+                src={user.image}
+                alt={displayName}
+                className="h-8 w-8 rounded-full object-cover"
+              />
+            ) : (
+              initials
+            )}
           </div>
         </button>
       );
@@ -77,16 +91,13 @@ export function AppShell({ children, user, locale = "en-GB" }: AppShellProps) {
             <p className="truncate text-sm font-medium text-foreground">
               {displayName}
             </p>
-            {user.email && (
-              <p className="truncate text-xs text-muted-foreground">
-                {user.email}
-              </p>
-            )}
+            <p className="truncate text-xs text-muted-foreground">
+              {planName}
+            </p>
           </div>
           <ChevronUp
-            className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${
-              accountOpen ? "" : "rotate-180"
-            }`}
+            className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${accountOpen ? "" : "rotate-180"
+              }`}
           />
         </button>
 
@@ -104,30 +115,38 @@ export function AppShell({ children, user, locale = "en-GB" }: AppShellProps) {
                 transition={{ duration: 0.15 }}
                 className="absolute bottom-full left-0 right-0 z-50 mb-2 rounded-xl border border-border bg-background p-1 shadow-lg"
               >
-                <a
+                <Link
+                  href={"/settings/profile" as any}
+                  className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-foreground transition hover:bg-muted"
+                  onClick={() => setAccountOpen(false)}
+                >
+                  <UserCog className="h-4 w-4 text-muted-foreground" />
+                  Profile
+                </Link>
+                <Link
                   href="/settings"
                   className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-foreground transition hover:bg-muted"
                   onClick={() => setAccountOpen(false)}
                 >
                   <User className="h-4 w-4 text-muted-foreground" />
                   {t("settings")}
-                </a>
-                <a
+                </Link>
+                <Link
                   href="/pricing"
                   className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-foreground transition hover:bg-muted"
                   onClick={() => setAccountOpen(false)}
                 >
                   <CreditCard className="h-4 w-4 text-muted-foreground" />
                   {t("pricing")}
-                </a>
-                <a
+                </Link>
+                <Link
                   href="/help"
                   className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-foreground transition hover:bg-muted"
                   onClick={() => setAccountOpen(false)}
                 >
                   <HelpCircle className="h-4 w-4 text-muted-foreground" />
                   {t("help")}
-                </a>
+                </Link>
                 <div className="my-1 border-t border-border" />
                 <form action="/api/logout" method="POST">
                   <button
@@ -156,7 +175,7 @@ export function AppShell({ children, user, locale = "en-GB" }: AppShellProps) {
         transition={{ type: "spring", stiffness: 260, damping: 30 }}
         style={{ minWidth: sidebarOpen ? 260 : 72 }}
       >
-        <div className="flex h-14 shrink-0 items-center justify-center px-3">
+        <div className="shrink-0 px-2">
           <SidebarLogo collapsed={!sidebarOpen} onToggle={() => setSidebarOpen((v) => !v)} />
         </div>
         <div className="flex-1 overflow-y-auto overflow-x-hidden px-2 themable-scroll">
@@ -187,12 +206,12 @@ export function AppShell({ children, user, locale = "en-GB" }: AppShellProps) {
               exit={{ x: "-100%" }}
               transition={{ type: "spring", stiffness: 300, damping: 30 }}
             >
-              <div className="flex h-14 shrink-0 items-center justify-between px-3">
+              <div className="flex shrink-0 items-center">
                 <SidebarLogo collapsed={false} onToggle={() => setMobileOpen(false)} />
                 <button
                   type="button"
                   onClick={() => setMobileOpen(false)}
-                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+                  className="mr-3 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
                 >
                   <X className="h-5 w-5 text-current" />
                 </button>
@@ -227,6 +246,7 @@ export function AppShell({ children, user, locale = "en-GB" }: AppShellProps) {
           <ThemeToggle />
         </header>
 
+        <OnboardingBanner onboardingCompleted={onboardingCompleted} />
         <main className="flex-1 overflow-y-auto overflow-x-hidden themable-scroll">{children}</main>
       </div>
     </div>

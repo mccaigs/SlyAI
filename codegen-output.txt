@@ -1,0 +1,371 @@
+﻿node.exe : Finding component definitions...
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Users\User\AppData\Roaming\n ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Finding component definitions...:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Generating server code...
+Bundling component definitions...
+Bundling component schemas and implementations...
+Uploading functions to Convex...
+Generating TypeScript bindings...
+Running TypeScript...
+Ô£û TypeScript typecheck via `tsc` failed.
+To ignore failing typecheck, use `--typecheck=disable`.
+- Collecting TypeScript errors
+
+[96mconvex/adminMutations/modelManagement.ts[0m:[93m30[0m:[93m48[0m - [91merror[0m[90m TS2339: [0mProperty 'adminAuditLog' does not exist on type '{ 
+admin: { getUserRoleBySubject: FunctionReference<"query", "internal", { subject: string; }, { role: "USER" | "ADMIN" | "SUPERADMIN"; userId: Id<"users">; } | 
+null, string | undefined>; checkAdminExists: FunctionReference<...>; }; importPrismaHelpers: { ...; }; }'.
+
+[7m30[0m       await ctx.scheduler.runAfter(0, internal.adminAuditLog.writeAuditLog, {
+[7m  [0m [91m                                               ~~~~~~~~~~~~~[0m
+[96mconvex/adminMutations/modelManagement.ts[0m:[93m52[0m:[93m48[0m - [91merror[0m[90m TS2339: [0mProperty 'adminAuditLog' does not exist on type '{ 
+admin: { getUserRoleBySubject: FunctionReference<"query", "internal", { subject: string; }, { role: "USER" | "ADMIN" | "SUPERADMIN"; userId: Id<"users">; } | 
+null, string | undefined>; checkAdminExists: FunctionReference<...>; }; importPrismaHelpers: { ...; }; }'.
+
+[7m52[0m       await ctx.scheduler.runAfter(0, internal.adminAuditLog.writeAuditLog, {
+[7m  [0m [91m                                               ~~~~~~~~~~~~~[0m
+
+[96mconvex/adminMutations/modelManagement.ts[0m:[93m75[0m:[93m48[0m - [91merror[0m[90m TS2339: [0mProperty 'adminAuditLog' does not exist on type '{ 
+admin: { getUserRoleBySubject: FunctionReference<"query", "internal", { subject: string; }, { role: "USER" | "ADMIN" | "SUPERADMIN"; userId: Id<"users">; } | 
+null, string | undefined>; checkAdminExists: FunctionReference<...>; }; importPrismaHelpers: { ...; }; }'.
+
+[7m75[0m       await ctx.scheduler.runAfter(0, internal.adminAuditLog.writeAuditLog, {
+[7m  [0m [91m                                               ~~~~~~~~~~~~~[0m
+
+[96mconvex/adminMutations/modelManagement.ts[0m:[93m110[0m:[93m50[0m - [91merror[0m[90m TS2339: [0mProperty 'adminAuditLog' does not exist on type '{ 
+admin: { getUserRoleBySubject: FunctionReference<"query", "internal", { subject: string; }, { role: "USER" | "ADMIN" | "SUPERADMIN"; userId: Id<"users">; } | 
+null, string | undefined>; checkAdminExists: FunctionReference<...>; }; importPrismaHelpers: { ...; }; }'.
+
+[7m110[0m         await ctx.scheduler.runAfter(0, internal.adminAuditLog.writeAuditLog, {
+[7m   [0m [91m                                                 ~~~~~~~~~~~~~[0m
+[96mconvex/adminMutations/modelManagement.ts[0m:[93m141[0m:[93m46[0m - [91merror[0m[90m TS2339: [0mProperty 'adminAuditLog' does not exist on type '{ 
+admin: { getUserRoleBySubject: FunctionReference<"query", "internal", { subject: string; }, { role: "USER" | "ADMIN" | "SUPERADMIN"; userId: Id<"users">; } | 
+null, string | undefined>; checkAdminExists: FunctionReference<...>; }; importPrismaHelpers: { ...; }; }'.
+
+[7m141[0m     await ctx.scheduler.runAfter(0, internal.adminAuditLog.writeAuditLog, {
+[7m   [0m [91m                                             ~~~~~~~~~~~~~[0m
+[96mconvex/adminMutations/planConfiguration.ts[0m:[93m27[0m:[93m48[0m - [91merror[0m[90m TS2339: [0mProperty 'adminAuditLog' does not exist on type 
+'{ admin: { getUserRoleBySubject: FunctionReference<"query", "internal", { subject: string; }, { role: "USER" | "ADMIN" | "SUPERADMIN"; userId: Id<"users">; } 
+| null, string | undefined>; checkAdminExists: FunctionReference<...>; }; importPrismaHelpers: { ...; }; }'.
+
+[7m27[0m       await ctx.scheduler.runAfter(0, internal.adminAuditLog.writeAuditLog, {
+[7m  [0m [91m                                               ~~~~~~~~~~~~~[0m
+[96mconvex/adminMutations/planConfiguration.ts[0m:[93m49[0m:[93m48[0m - [91merror[0m[90m TS2339: [0mProperty 'adminAuditLog' does not exist on type 
+'{ admin: { getUserRoleBySubject: FunctionReference<"query", "internal", { subject: string; }, { role: "USER" | "ADMIN" | "SUPERADMIN"; userId: Id<"users">; } 
+| null, string | undefined>; checkAdminExists: FunctionReference<...>; }; importPrismaHelpers: { ...; }; }'.
+
+[7m49[0m       await ctx.scheduler.runAfter(0, internal.adminAuditLog.writeAuditLog, {
+[7m  [0m [91m                                               ~~~~~~~~~~~~~[0m
+[96mconvex/adminMutations/planConfiguration.ts[0m:[93m82[0m:[93m50[0m - [91merror[0m[90m TS2339: [0mProperty 'adminAuditLog' does not exist on type 
+'{ admin: { getUserRoleBySubject: FunctionReference<"query", "internal", { subject: string; }, { role: "USER" | "ADMIN" | "SUPERADMIN"; userId: Id<"users">; } 
+| null, string | undefined>; checkAdminExists: FunctionReference<...>; }; importPrismaHelpers: { ...; }; }'.
+
+[7m82[0m         await ctx.scheduler.runAfter(0, internal.adminAuditLog.writeAuditLog, {
+[7m  [0m [91m                                                 ~~~~~~~~~~~~~[0m
+[96mconvex/adminMutations/planConfiguration.ts[0m:[93m113[0m:[93m46[0m - [91merror[0m[90m TS2339: [0mProperty 'adminAuditLog' does not exist on type 
+'{ admin: { getUserRoleBySubject: FunctionReference<"query", "internal", { subject: string; }, { role: "USER" | "ADMIN" | "SUPERADMIN"; userId: Id<"users">; } 
+| null, string | undefined>; checkAdminExists: FunctionReference<...>; }; importPrismaHelpers: { ...; }; }'.
+
+[7m113[0m     await ctx.scheduler.runAfter(0, internal.adminAuditLog.writeAuditLog, {
+[7m   [0m [91m                                             ~~~~~~~~~~~~~[0m
+[96mconvex/adminMutations/planConfiguration.ts[0m:[93m159[0m:[93m48[0m - [91merror[0m[90m TS2339: [0mProperty 'adminAuditLog' does not exist on type 
+'{ admin: { getUserRoleBySubject: FunctionReference<"query", "internal", { subject: string; }, { role: "USER" | "ADMIN" | "SUPERADMIN"; userId: Id<"users">; } 
+| null, string | undefined>; checkAdminExists: FunctionReference<...>; }; importPrismaHelpers: { ...; }; }'.
+
+[7m159[0m       await ctx.scheduler.runAfter(0, internal.adminAuditLog.writeAuditLog, {
+[7m   [0m [91m                                               ~~~~~~~~~~~~~[0m
+[96mconvex/adminMutations/planConfiguration.ts[0m:[93m181[0m:[93m48[0m - [91merror[0m[90m TS2339: [0mProperty 'adminAuditLog' does not exist on type 
+'{ admin: { getUserRoleBySubject: FunctionReference<"query", "internal", { subject: string; }, { role: "USER" | "ADMIN" | "SUPERADMIN"; userId: Id<"users">; } 
+| null, string | undefined>; checkAdminExists: FunctionReference<...>; }; importPrismaHelpers: { ...; }; }'.
+
+[7m181[0m       await ctx.scheduler.runAfter(0, internal.adminAuditLog.writeAuditLog, {
+[7m   [0m [91m                                               ~~~~~~~~~~~~~[0m
+[96mconvex/adminMutations/planConfiguration.ts[0m:[93m213[0m:[93m50[0m - [91merror[0m[90m TS2339: [0mProperty 'adminAuditLog' does not exist on type 
+'{ admin: { getUserRoleBySubject: FunctionReference<"query", "internal", { subject: string; }, { role: "USER" | "ADMIN" | "SUPERADMIN"; userId: Id<"users">; } 
+| null, string | undefined>; checkAdminExists: FunctionReference<...>; }; importPrismaHelpers: { ...; }; }'.
+
+[7m213[0m         await ctx.scheduler.runAfter(0, internal.adminAuditLog.writeAuditLog, {
+[7m   [0m [91m                                                 ~~~~~~~~~~~~~[0m
+[96mconvex/adminMutations/planConfiguration.ts[0m:[93m247[0m:[93m46[0m - [91merror[0m[90m TS2339: [0mProperty 'adminAuditLog' does not exist on type 
+'{ admin: { getUserRoleBySubject: FunctionReference<"query", "internal", { subject: string; }, { role: "USER" | "ADMIN" | "SUPERADMIN"; userId: Id<"users">; } 
+| null, string | undefined>; checkAdminExists: FunctionReference<...>; }; importPrismaHelpers: { ...; }; }'.
+
+[7m247[0m     await ctx.scheduler.runAfter(0, internal.adminAuditLog.writeAuditLog, {
+[7m   [0m [91m                                             ~~~~~~~~~~~~~[0m
+
+[96mconvex/adminMutations/planConfiguration.ts[0m:[93m293[0m:[93m48[0m - [91merror[0m[90m TS2339: [0mProperty 'adminAuditLog' does not exist on type 
+'{ admin: { getUserRoleBySubject: FunctionReference<"query", "internal", { subject: string; }, { role: "USER" | "ADMIN" | "SUPERADMIN"; userId: Id<"users">; } 
+| null, string | undefined>; checkAdminExists: FunctionReference<...>; }; importPrismaHelpers: { ...; }; }'.
+
+[7m293[0m       await ctx.scheduler.runAfter(0, internal.adminAuditLog.writeAuditLog, {
+[7m   [0m [91m                                               ~~~~~~~~~~~~~[0m
+
+[96mconvex/adminMutations/planConfiguration.ts[0m:[93m315[0m:[93m48[0m - [91merror[0m[90m TS2339: [0mProperty 'adminAuditLog' does not exist on type 
+'{ admin: { getUserRoleBySubject: FunctionReference<"query", "internal", { subject: string; }, { role: "USER" | "ADMIN" | "SUPERADMIN"; userId: Id<"users">; } 
+| null, string | undefined>; checkAdminExists: FunctionReference<...>; }; importPrismaHelpers: { ...; }; }'.
+
+[7m315[0m       await ctx.scheduler.runAfter(0, internal.adminAuditLog.writeAuditLog, {
+[7m   [0m [91m                                               ~~~~~~~~~~~~~[0m
+[96mconvex/adminMutations/planConfiguration.ts[0m:[93m350[0m:[93m46[0m - [91merror[0m[90m TS2339: [0mProperty 'adminAuditLog' does not exist on type 
+'{ admin: { getUserRoleBySubject: FunctionReference<"query", "internal", { subject: string; }, { role: "USER" | "ADMIN" | "SUPERADMIN"; userId: Id<"users">; } 
+| null, string | undefined>; checkAdminExists: FunctionReference<...>; }; importPrismaHelpers: { ...; }; }'.
+
+[7m350[0m     await ctx.scheduler.runAfter(0, internal.adminAuditLog.writeAuditLog, {
+[7m   [0m [91m                                             ~~~~~~~~~~~~~[0m
+[96mconvex/adminMutations/planLimits.ts[0m:[93m31[0m:[93m48[0m - [91merror[0m[90m TS2339: [0mProperty 'adminAuditLog' does not exist on type '{ 
+admin: { getUserRoleBySubject: FunctionReference<"query", "internal", { subject: string; }, { role: "USER" | "ADMIN" | "SUPERADMIN"; userId: Id<"users">; } | 
+null, string | undefined>; checkAdminExists: FunctionReference<...>; }; importPrismaHelpers: { ...; }; }'.
+
+[7m31[0m       await ctx.scheduler.runAfter(0, internal.adminAuditLog.writeAuditLog, {
+[7m  [0m [91m                                               ~~~~~~~~~~~~~[0m
+
+[96mconvex/adminMutations/planLimits.ts[0m:[93m48[0m:[93m48[0m - [91merror[0m[90m TS2339: [0mProperty 'adminAuditLog' does not exist on type '{ 
+admin: { getUserRoleBySubject: FunctionReference<"query", "internal", { subject: string; }, { role: "USER" | "ADMIN" | "SUPERADMIN"; userId: Id<"users">; } | 
+null, string | undefined>; checkAdminExists: FunctionReference<...>; }; importPrismaHelpers: { ...; }; }'.
+
+[7m48[0m       await ctx.scheduler.runAfter(0, internal.adminAuditLog.writeAuditLog, {
+[7m  [0m [91m                                               ~~~~~~~~~~~~~[0m
+[96mconvex/adminMutations/planLimits.ts[0m:[93m64[0m:[93m48[0m - [91merror[0m[90m TS2339: [0mProperty 'adminAuditLog' does not exist on type '{ 
+admin: { getUserRoleBySubject: FunctionReference<"query", "internal", { subject: string; }, { role: "USER" | "ADMIN" | "SUPERADMIN"; userId: Id<"users">; } | 
+null, string | undefined>; checkAdminExists: FunctionReference<...>; }; importPrismaHelpers: { ...; }; }'.
+
+[7m64[0m       await ctx.scheduler.runAfter(0, internal.adminAuditLog.writeAuditLog, {
+[7m  [0m [91m                                               ~~~~~~~~~~~~~[0m
+
+[96mconvex/adminMutations/planLimits.ts[0m:[93m80[0m:[93m48[0m - [91merror[0m[90m TS2339: [0mProperty 'adminAuditLog' does not exist on type '{ 
+admin: { getUserRoleBySubject: FunctionReference<"query", "internal", { subject: string; }, { role: "USER" | "ADMIN" | "SUPERADMIN"; userId: Id<"users">; } | 
+null, string | undefined>; checkAdminExists: FunctionReference<...>; }; importPrismaHelpers: { ...; }; }'.
+
+[7m80[0m       await ctx.scheduler.runAfter(0, internal.adminAuditLog.writeAuditLog, {
+[7m  [0m [91m                                               ~~~~~~~~~~~~~[0m
+
+[96mconvex/adminMutations/planLimits.ts[0m:[93m103[0m:[93m48[0m - [91merror[0m[90m TS2339: [0mProperty 'adminAuditLog' does not exist on type '{ 
+admin: { getUserRoleBySubject: FunctionReference<"query", "internal", { subject: string; }, { role: "USER" | "ADMIN" | "SUPERADMIN"; userId: Id<"users">; } | 
+null, string | undefined>; checkAdminExists: FunctionReference<...>; }; importPrismaHelpers: { ...; }; }'.
+
+[7m103[0m       await ctx.scheduler.runAfter(0, internal.adminAuditLog.writeAuditLog, {
+[7m   [0m [91m                                               ~~~~~~~~~~~~~[0m
+[96mconvex/adminMutations/planLimits.ts[0m:[93m150[0m:[93m11[0m - [91merror[0m[90m TS18048: [0m'args.dailyTokenLimit' is possibly 'undefined'.
+
+[7m150[0m           args.dailyTokenLimit < planModel.dailyTokenLimit) {
+[7m   [0m [91m          ~~~~~~~~~~~~~~~~~~~~[0m
+[96mconvex/adminMutations/planLimits.ts[0m:[93m150[0m:[93m34[0m - [91merror[0m[90m TS18048: [0m'planModel.dailyTokenLimit' is possibly 'undefined'.
+
+[7m150[0m           args.dailyTokenLimit < planModel.dailyTokenLimit) {
+[7m   [0m [91m                                 ~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mconvex/adminMutations/planLimits.ts[0m:[93m162[0m:[93m11[0m - [91merror[0m[90m TS18048: [0m'args.monthlyTokenLimit' is possibly 'undefined'.
+
+[7m162[0m           args.monthlyTokenLimit < planModel.monthlyTokenLimit) {
+[7m   [0m [91m          ~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mconvex/adminMutations/planLimits.ts[0m:[93m162[0m:[93m36[0m - [91merror[0m[90m TS18048: [0m'planModel.monthlyTokenLimit' is possibly 'undefined'.
+
+[7m162[0m           args.monthlyTokenLimit < planModel.monthlyTokenLimit) {
+[7m   [0m [91m                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[96mconvex/adminMutations/planLimits.ts[0m:[93m181[0m:[93m46[0m - [91merror[0m[90m TS2339: [0mProperty 'adminAuditLog' does not exist on type '{ 
+admin: { getUserRoleBySubject: FunctionReference<"query", "internal", { subject: string; }, { role: "USER" | "ADMIN" | "SUPERADMIN"; userId: Id<"users">; } | 
+null, string | undefined>; checkAdminExists: FunctionReference<...>; }; importPrismaHelpers: { ...; }; }'.
+
+[7m181[0m     await ctx.scheduler.runAfter(0, internal.adminAuditLog.writeAuditLog, {
+[7m   [0m [91m                                             ~~~~~~~~~~~~~[0m
+[96mconvex/adminMutations/planLimits.ts[0m:[93m232[0m:[93m48[0m - [91merror[0m[90m TS2339: [0mProperty 'adminAuditLog' does not exist on type '{ 
+admin: { getUserRoleBySubject: FunctionReference<"query", "internal", { subject: string; }, { role: "USER" | "ADMIN" | "SUPERADMIN"; userId: Id<"users">; } | 
+null, string | undefined>; checkAdminExists: FunctionReference<...>; }; importPrismaHelpers: { ...; }; }'.
+
+[7m232[0m       await ctx.scheduler.runAfter(0, internal.adminAuditLog.writeAuditLog, {
+[7m   [0m [91m                                               ~~~~~~~~~~~~~[0m
+[96mconvex/adminMutations/planLimits.ts[0m:[93m249[0m:[93m48[0m - [91merror[0m[90m TS2339: [0mProperty 'adminAuditLog' does not exist on type '{ 
+admin: { getUserRoleBySubject: FunctionReference<"query", "internal", { subject: string; }, { role: "USER" | "ADMIN" | "SUPERADMIN"; userId: Id<"users">; } | 
+null, string | undefined>; checkAdminExists: FunctionReference<...>; }; importPrismaHelpers: { ...; }; }'.
+
+[7m249[0m       await ctx.scheduler.runAfter(0, internal.adminAuditLog.writeAuditLog, {
+[7m   [0m [91m                                               ~~~~~~~~~~~~~[0m
+[96mconvex/adminMutations/planLimits.ts[0m:[93m272[0m:[93m48[0m - [91merror[0m[90m TS2339: [0mProperty 'adminAuditLog' does not exist on type '{ 
+admin: { getUserRoleBySubject: FunctionReference<"query", "internal", { subject: string; }, { role: "USER" | "ADMIN" | "SUPERADMIN"; userId: Id<"users">; } | 
+null, string | undefined>; checkAdminExists: FunctionReference<...>; }; importPrismaHelpers: { ...; }; }'.
+
+[7m272[0m       await ctx.scheduler.runAfter(0, internal.adminAuditLog.writeAuditLog, {
+[7m   [0m [91m                                               ~~~~~~~~~~~~~[0m
+[96mconvex/adminMutations/planLimits.ts[0m:[93m311[0m:[93m7[0m - [91merror[0m[90m TS2322: [0mType 'number | null' is not assignable to type 'number | 
+undefined'.
+  Type 'null' is not assignable to type 'number | undefined'.
+
+[7m311[0m       monthlyCapUsd: args.monthlyCapUsd,
+[7m   [0m [91m      ~~~~~~~~~~~~~[0m
+
+  [96mnode_modules/convex/dist/esm-types/server/database.d.ts[0m:[93m252[0m:[93m22[0m
+    [7m252[0m type PatchValue<T> = {
+    [7m   [0m [96m                     ~[0m
+    [7m253[0m     [P in keyof T]?: undefined extends T[P] ? T[P] | undefined : T[P];
+    [7m   [0m [96m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+    [7m254[0m };
+    [7m   [0m [96m~[0m
+    The expected type comes from property 'monthlyCapUsd' which is declared here on type 'PatchValue<{ _id: Id<"planModels">; _creationTime: number; 
+maxTokens?: number | undefined; monthlyCapUsd?: number | undefined; currentMonthUsd?: number | undefined; lastCapReset?: number | undefined; ... 7 more ...; 
+enabled: boolean; }>'
+[96mconvex/adminMutations/planLimits.ts[0m:[93m334[0m:[93m46[0m - [91merror[0m[90m TS2339: [0mProperty 'adminAuditLog' does not exist on type '{ 
+admin: { getUserRoleBySubject: FunctionReference<"query", "internal", { subject: string; }, { role: "USER" | "ADMIN" | "SUPERADMIN"; userId: Id<"users">; } | 
+null, string | undefined>; checkAdminExists: FunctionReference<...>; }; importPrismaHelpers: { ...; }; }'.
+
+[7m334[0m     await ctx.scheduler.runAfter(0, internal.adminAuditLog.writeAuditLog, {
+[7m   [0m [91m                                             ~~~~~~~~~~~~~[0m
+
+[96mconvex/adminMutations/userRoles.ts[0m:[93m27[0m:[93m48[0m - [91merror[0m[90m TS2339: [0mProperty 'adminAuditLog' does not exist on type '{ admin: 
+{ getUserRoleBySubject: FunctionReference<"query", "internal", { subject: string; }, { role: "USER" | "ADMIN" | "SUPERADMIN"; userId: Id<"users">; } | null, 
+string | undefined>; checkAdminExists: FunctionReference<...>; }; importPrismaHelpers: { ...; }; }'.
+
+[7m27[0m       await ctx.scheduler.runAfter(0, internal.adminAuditLog.writeAuditLog, {
+[7m  [0m [91m                                               ~~~~~~~~~~~~~[0m
+
+[96mconvex/adminMutations/userRoles.ts[0m:[93m44[0m:[93m48[0m - [91merror[0m[90m TS2339: [0mProperty 'adminAuditLog' does not exist on type '{ admin: 
+{ getUserRoleBySubject: FunctionReference<"query", "internal", { subject: string; }, { role: "USER" | "ADMIN" | "SUPERADMIN"; userId: Id<"users">; } | null, 
+string | undefined>; checkAdminExists: FunctionReference<...>; }; importPrismaHelpers: { ...; }; }'.
+
+[7m44[0m       await ctx.scheduler.runAfter(0, internal.adminAuditLog.writeAuditLog, {
+[7m  [0m [91m                                               ~~~~~~~~~~~~~[0m
+[96mconvex/adminMutations/userRoles.ts[0m:[93m63[0m:[93m48[0m - [91merror[0m[90m TS2339: [0mProperty 'adminAuditLog' does not exist on type '{ admin: 
+{ getUserRoleBySubject: FunctionReference<"query", "internal", { subject: string; }, { role: "USER" | "ADMIN" | "SUPERADMIN"; userId: Id<"users">; } | null, 
+string | undefined>; checkAdminExists: FunctionReference<...>; }; importPrismaHelpers: { ...; }; }'.
+
+[7m63[0m       await ctx.scheduler.runAfter(0, internal.adminAuditLog.writeAuditLog, {
+[7m  [0m [91m                                               ~~~~~~~~~~~~~[0m
+[96mconvex/adminMutations/userRoles.ts[0m:[93m89[0m:[93m48[0m - [91merror[0m[90m TS2339: [0mProperty 'adminAuditLog' does not exist on type '{ admin: 
+{ getUserRoleBySubject: FunctionReference<"query", "internal", { subject: string; }, { role: "USER" | "ADMIN" | "SUPERADMIN"; userId: Id<"users">; } | null, 
+string | undefined>; checkAdminExists: FunctionReference<...>; }; importPrismaHelpers: { ...; }; }'.
+
+[7m89[0m       await ctx.scheduler.runAfter(0, internal.adminAuditLog.writeAuditLog, {
+[7m  [0m [91m                                               ~~~~~~~~~~~~~[0m
+[96mconvex/adminMutations/userRoles.ts[0m:[93m117[0m:[93m46[0m - [91merror[0m[90m TS2339: [0mProperty 'adminAuditLog' does not exist on type '{ 
+admin: { getUserRoleBySubject: FunctionReference<"query", "internal", { subject: string; }, { role: "USER" | "ADMIN" | "SUPERADMIN"; userId: Id<"users">; } | 
+null, string | undefined>; checkAdminExists: FunctionReference<...>; }; importPrismaHelpers: { ...; }; }'.
+
+[7m117[0m     await ctx.scheduler.runAfter(0, internal.adminAuditLog.writeAuditLog, {
+[7m   [0m [91m                                             ~~~~~~~~~~~~~[0m
+[96mconvex/adminMutations/userRoles.ts[0m:[93m163[0m:[93m48[0m - [91merror[0m[90m TS2339: [0mProperty 'adminAuditLog' does not exist on type '{ 
+admin: { getUserRoleBySubject: FunctionReference<"query", "internal", { subject: string; }, { role: "USER" | "ADMIN" | "SUPERADMIN"; userId: Id<"users">; } | 
+null, string | undefined>; checkAdminExists: FunctionReference<...>; }; importPrismaHelpers: { ...; }; }'.
+
+[7m163[0m       await ctx.scheduler.runAfter(0, internal.adminAuditLog.writeAuditLog, {
+[7m   [0m [91m                                               ~~~~~~~~~~~~~[0m
+[96mconvex/adminMutations/userRoles.ts[0m:[93m180[0m:[93m48[0m - [91merror[0m[90m TS2339: [0mProperty 'adminAuditLog' does not exist on type '{ 
+admin: { getUserRoleBySubject: FunctionReference<"query", "internal", { subject: string; }, { role: "USER" | "ADMIN" | "SUPERADMIN"; userId: Id<"users">; } | 
+null, string | undefined>; checkAdminExists: FunctionReference<...>; }; importPrismaHelpers: { ...; }; }'.
+
+[7m180[0m       await ctx.scheduler.runAfter(0, internal.adminAuditLog.writeAuditLog, {
+[7m   [0m [91m                                               ~~~~~~~~~~~~~[0m
+
+[96mconvex/adminMutations/userRoles.ts[0m:[93m199[0m:[93m48[0m - [91merror[0m[90m TS2339: [0mProperty 'adminAuditLog' does not exist on type '{ 
+admin: { getUserRoleBySubject: FunctionReference<"query", "internal", { subject: string; }, { role: "USER" | "ADMIN" | "SUPERADMIN"; userId: Id<"users">; } | 
+null, string | undefined>; checkAdminExists: FunctionReference<...>; }; importPrismaHelpers: { ...; }; }'.
+
+[7m199[0m       await ctx.scheduler.runAfter(0, internal.adminAuditLog.writeAuditLog, {
+[7m   [0m [91m                                               ~~~~~~~~~~~~~[0m
+
+[96mconvex/adminMutations/userRoles.ts[0m:[93m225[0m:[93m48[0m - [91merror[0m[90m TS2339: [0mProperty 'adminAuditLog' does not exist on type '{ 
+admin: { getUserRoleBySubject: FunctionReference<"query", "internal", { subject: string; }, { role: "USER" | "ADMIN" | "SUPERADMIN"; userId: Id<"users">; } | 
+null, string | undefined>; checkAdminExists: FunctionReference<...>; }; importPrismaHelpers: { ...; }; }'.
+
+[7m225[0m       await ctx.scheduler.runAfter(0, internal.adminAuditLog.writeAuditLog, {
+[7m   [0m [91m                                               ~~~~~~~~~~~~~[0m
+
+[96mconvex/adminMutations/userRoles.ts[0m:[93m253[0m:[93m46[0m - [91merror[0m[90m TS2339: [0mProperty 'adminAuditLog' does not exist on type '{ 
+admin: { getUserRoleBySubject: FunctionReference<"query", "internal", { subject: string; }, { role: "USER" | "ADMIN" | "SUPERADMIN"; userId: Id<"users">; } | 
+null, string | undefined>; checkAdminExists: FunctionReference<...>; }; importPrismaHelpers: { ...; }; }'.
+
+[7m253[0m     await ctx.scheduler.runAfter(0, internal.adminAuditLog.writeAuditLog, {
+[7m   [0m [91m                                             ~~~~~~~~~~~~~[0m
+
+[96mconvex/adminMutations/userRoles.ts[0m:[93m301[0m:[93m48[0m - [91merror[0m[90m TS2339: [0mProperty 'adminAuditLog' does not exist on type '{ 
+admin: { getUserRoleBySubject: FunctionReference<"query", "internal", { subject: string; }, { role: "USER" | "ADMIN" | "SUPERADMIN"; userId: Id<"users">; } | 
+null, string | undefined>; checkAdminExists: FunctionReference<...>; }; importPrismaHelpers: { ...; }; }'.
+
+[7m301[0m       await ctx.scheduler.runAfter(0, internal.adminAuditLog.writeAuditLog, {
+[7m   [0m [91m                                               ~~~~~~~~~~~~~[0m
+
+[96mconvex/adminMutations/userRoles.ts[0m:[93m318[0m:[93m48[0m - [91merror[0m[90m TS2339: [0mProperty 'adminAuditLog' does not exist on type '{ 
+admin: { getUserRoleBySubject: FunctionReference<"query", "internal", { subject: string; }, { role: "USER" | "ADMIN" | "SUPERADMIN"; userId: Id<"users">; } | 
+null, string | undefined>; checkAdminExists: FunctionReference<...>; }; importPrismaHelpers: { ...; }; }'.
+
+[7m318[0m       await ctx.scheduler.runAfter(0, internal.adminAuditLog.writeAuditLog, {
+[7m   [0m [91m                                               ~~~~~~~~~~~~~[0m
+
+[96mconvex/adminMutations/userRoles.ts[0m:[93m335[0m:[93m48[0m - [91merror[0m[90m TS2339: [0mProperty 'adminAuditLog' does not exist on type '{ 
+admin: { getUserRoleBySubject: FunctionReference<"query", "internal", { subject: string; }, { role: "USER" | "ADMIN" | "SUPERADMIN"; userId: Id<"users">; } | 
+null, string | undefined>; checkAdminExists: FunctionReference<...>; }; importPrismaHelpers: { ...; }; }'.
+
+[7m335[0m       await ctx.scheduler.runAfter(0, internal.adminAuditLog.writeAuditLog, {
+[7m   [0m [91m                                               ~~~~~~~~~~~~~[0m
+
+[96mconvex/adminMutations/userRoles.ts[0m:[93m354[0m:[93m48[0m - [91merror[0m[90m TS2339: [0mProperty 'adminAuditLog' does not exist on type '{ 
+admin: { getUserRoleBySubject: FunctionReference<"query", "internal", { subject: string; }, { role: "USER" | "ADMIN" | "SUPERADMIN"; userId: Id<"users">; } | 
+null, string | undefined>; checkAdminExists: FunctionReference<...>; }; importPrismaHelpers: { ...; }; }'.
+
+[7m354[0m       await ctx.scheduler.runAfter(0, internal.adminAuditLog.writeAuditLog, {
+[7m   [0m [91m                                               ~~~~~~~~~~~~~[0m
+
+[96mconvex/adminMutations/userRoles.ts[0m:[93m380[0m:[93m48[0m - [91merror[0m[90m TS2339: [0mProperty 'adminAuditLog' does not exist on type '{ 
+admin: { getUserRoleBySubject: FunctionReference<"query", "internal", { subject: string; }, { role: "USER" | "ADMIN" | "SUPERADMIN"; userId: Id<"users">; } | 
+null, string | undefined>; checkAdminExists: FunctionReference<...>; }; importPrismaHelpers: { ...; }; }'.
+
+[7m380[0m       await ctx.scheduler.runAfter(0, internal.adminAuditLog.writeAuditLog, {
+[7m   [0m [91m                                               ~~~~~~~~~~~~~[0m
+
+[96mconvex/adminMutations/userRoles.ts[0m:[93m408[0m:[93m46[0m - [91merror[0m[90m TS2339: [0mProperty 'adminAuditLog' does not exist on type '{ 
+admin: { getUserRoleBySubject: FunctionReference<"query", "internal", { subject: string; }, { role: "USER" | "ADMIN" | "SUPERADMIN"; userId: Id<"users">; } | 
+null, string | undefined>; checkAdminExists: FunctionReference<...>; }; importPrismaHelpers: { ...; }; }'.
+
+[7m408[0m     await ctx.scheduler.runAfter(0, internal.adminAuditLog.writeAuditLog, {
+[7m   [0m [91m                                             ~~~~~~~~~~~~~[0m
+
+[96mconvex/adminMutations/userRoles.ts[0m:[93m456[0m:[93m48[0m - [91merror[0m[90m TS2339: [0mProperty 'adminAuditLog' does not exist on type '{ 
+admin: { getUserRoleBySubject: FunctionReference<"query", "internal", { subject: string; }, { role: "USER" | "ADMIN" | "SUPERADMIN"; userId: Id<"users">; } | 
+null, string | undefined>; checkAdminExists: FunctionReference<...>; }; importPrismaHelpers: { ...; }; }'.
+
+[7m456[0m       await ctx.scheduler.runAfter(0, internal.adminAuditLog.writeAuditLog, {
+[7m   [0m [91m                                               ~~~~~~~~~~~~~[0m
+
+[96mconvex/adminMutations/userRoles.ts[0m:[93m473[0m:[93m48[0m - [91merror[0m[90m TS2339: [0mProperty 'adminAuditLog' does not exist on type '{ 
+admin: { getUserRoleBySubject: FunctionReference<"query", "internal", { subject: string; }, { role: "USER" | "ADMIN" | "SUPERADMIN"; userId: Id<"users">; } | 
+null, string | undefined>; checkAdminExists: FunctionReference<...>; }; importPrismaHelpers: { ...; }; }'.
+
+[7m473[0m       await ctx.scheduler.runAfter(0, internal.adminAuditLog.writeAuditLog, {
+[7m   [0m [91m                                               ~~~~~~~~~~~~~[0m
+
+[96mconvex/adminMutations/userRoles.ts[0m:[93m492[0m:[93m48[0m - [91merror[0m[90m TS2339: [0mProperty 'adminAuditLog' does not exist on type '{ 
+admin: { getUserRoleBySubject: FunctionReference<"query", "internal", { subject: string; }, { role: "USER" | "ADMIN" | "SUPERADMIN"; userId: Id<"users">; } | 
+null, string | undefined>; checkAdminExists: FunctionReference<...>; }; importPrismaHelpers: { ...; }; }'.
+
+[7m492[0m       await ctx.scheduler.runAfter(0, internal.adminAuditLog.writeAuditLog, {
+[7m   [0m [91m                                               ~~~~~~~~~~~~~[0m
+
+[96mconvex/adminMutations/userRoles.ts[0m:[93m518[0m:[93m48[0m - [91merror[0m[90m TS2339: [0mProperty 'adminAuditLog' does not exist on type '{ 
+admin: { getUserRoleBySubject: FunctionReference<"query", "internal", { subject: string; }, { role: "USER" | "ADMIN" | "SUPERADMIN"; userId: Id<"users">; } | 
+null, string | undefined>; checkAdminExists: FunctionReference<...>; }; importPrismaHelpers: { ...; }; }'.
+
+[7m518[0m       await ctx.scheduler.runAfter(0, internal.adminAuditLog.writeAuditLog, {
+[7m   [0m [91m                                               ~~~~~~~~~~~~~[0m
+
+[96mconvex/adminMutations/userRoles.ts[0m:[93m544[0m:[93m48[0m - [91merror[0m[90m TS2339: [0mProperty 'adminAuditLog' does not exist on type '{ 
+admin: { getUserRoleBySubject: FunctionReference<"query", "internal", { subject: string; }, { role: "USER" | "ADMIN" | "SUPERADMIN"; userId: Id<"users">; } | 
+null, string | undefined>; checkAdminExists: FunctionReference<...>; }; importPrismaHelpers: { ...; }; }'.
+
+[7m544[0m       await ctx.scheduler.runAfter(0, internal.adminAuditLog.writeAuditLog, {
+[7m   [0m [91m                                               ~~~~~~~~~~~~~[0m
+
+[96mconvex/adminMutations/userRoles.ts[0m:[93m572[0m:[93m46[0m - [91merror[0m[90m TS2339: [0mProperty 'adminAuditLog' does not exist on type '{ 
+admin: { getUserRoleBySubject: FunctionReference<"query", "internal", { subject: string; }, { role: "USER" | "ADMIN" | "SUPERADMIN"; userId: Id<"users">; } | 
+null, string | undefined>; checkAdminExists: FunctionReference<...>; }; importPrismaHelpers: { ...; }; }'.
+
+[7m572[0m     await ctx.scheduler.runAfter(0, internal.adminAuditLog.writeAuditLog, {
+[7m   [0m [91m                                             ~~~~~~~~~~~~~[0m
+
+
+Found 53 errors in 4 files.
+
+Errors  Files
+     5  convex/adminMutations/modelManagement.ts[90m:30[0m
+    11  convex/adminMutations/planConfiguration.ts[90m:27[0m
+    15  convex/adminMutations/planLimits.ts[90m:31[0m
+    22  convex/adminMutations/userRoles.ts[90m:27[0m

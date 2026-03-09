@@ -166,3 +166,227 @@
 - [ ] Weekly recap emails
 - [ ] Referral system
 - [ ] Shareable content
+
+
+StudentlyAI — 2-Week Execution Checklist (Revised: Non-Blocking Onboarding)
+Core Principle (This Replaces “Blocking”)
+
+Onboarding is mandatory in outcome, not in routing.
+
+That means:
+
+❌ No hard redirects that trap users
+
+❌ No “you can’t use the app” walls
+
+✅ Server remains source of truth
+
+✅ App nudges, degrades, and prioritises onboarding instead of blocking
+
+This is how real production systems stay alive.
+
+🔁 How Enforcement Works (High-Level)
+
+Instead of blocking routes:
+
+Users can reach /chat, /agents, etc.
+
+But:
+
+AI responses are context-light
+
+Features soft-disable progressively
+
+UI continuously guides user back to onboarding
+
+Completion unlocks full-quality experience, not access itself
+
+🧭 Onboarding Track — Corrected & Safe
+Phase 0 — Ground Rules (Updated)
+
+ Onboarding is required for full-quality AI, not app access
+
+ No routes are hard-blocked or redirected
+
+ Server-side state remains source of truth
+
+ Client reads onboarding state, never decides it
+
+✅ Outcome: No broken flows, no infinite redirects, no dead ends
+
+🗓️ Week 1 — Foundations Without Breakage
+Day 1 — APIs + Onboarding Strategy Lock
+
+ Implement /api/notes
+
+ Implement /api/projects (or refactor UI calls)
+
+ Remove phantom endpoint references
+
+Onboarding decisions (locked):
+
+ No hard route blocking
+
+ No middleware redirects
+
+ No “must complete before use” walls
+
+✅ Outcome: App cannot lock users out accidentally
+
+Day 2 — Data & Schema (Same as Before, Still Correct)
+
+No change here — your schema design is solid.
+
+ onboardingCompleted: boolean
+
+ onboardingStep: number
+
+ onboardingData sections:
+
+academicContext
+
+supportNeeds
+
+learningStyle
+
+deviceAccess
+
+privacyConsent
+
+All step fields remain exactly as you specified.
+
+✅ Outcome: AI can be contextual even if onboarding is partial
+
+Day 3 — Backend Logic (Non-Blocking Enforcement)
+
+ getOnboardingState(userId)
+
+ saveOnboardingStep(step, partialData)
+
+ advanceOnboardingStep()
+
+ completeOnboarding()
+
+Important changes:
+
+ Partial saves accumulate (never overwrite)
+
+ Missing required fields do not block API usage
+
+ Validation only applies when:
+
+advancing steps
+
+marking onboarding complete
+
+✅ Outcome: Users can abandon, resume, or drip-feed onboarding safely
+
+Day 4 — Routing & Soft Enforcement (Critical Change)
+❌ What we do NOT do
+
+No (app)/layout.tsx redirects
+
+No forced /onboarding
+
+No middleware traps
+
+✅ What we DO instead
+
+ AppShell reads onboarding state
+
+ If !onboardingCompleted:
+
+Show persistent but dismissible onboarding banner
+
+Highlight “Complete setup to improve results”
+
+ Clicking banner → /onboarding
+
+Feature soft-degradation examples:
+
+Chat works, but:
+
+Uses generic system prompt
+
+No subject / level tuning
+
+DeepSearch:
+
+Fewer citations
+
+Generic framing
+
+Agents:
+
+Prebuilt only (already planned)
+
+✅ Outcome: App always works, but onboarding is clearly valuable
+
+🧙 Onboarding UI (Wizard — Still Valid)
+Route & Structure
+
+ /app/(locale)/(app)/onboarding/page.tsx
+
+ Server-load onboarding state
+
+ Render step by onboardingStep
+
+Navigation Rules (Updated)
+
+ “Continue” disabled until step requirements met
+
+ “Back” never erases saved data
+
+ Progress indicator reflects real step
+
+ Users can exit onboarding at any time
+
+Final Step
+
+ Require dataPolicyAccepted
+
+ Set onboardingCompleted = true
+
+ Show confirmation (“You’re all set”)
+
+ Soft redirect to last-used page (not hard /chat)
+
+✅ Outcome: Completion feels like a reward, not a prison release
+
+🧹 Cleanup & Safety (Unchanged, Still Important)
+
+ Remove/refactor unused onboarding types
+
+ Ensure no other route creates implicit user context
+
+ Log onboarding completion event
+
+ Optional dev-only override flag
+
+ README note: Onboarding enhances AI quality
+
+🔁 Backfill & Edge Cases (Adjusted)
+
+ Existing users with incomplete onboarding:
+
+Not blocked
+
+Shown onboarding banner on next login
+
+ Deep links always load
+
+ Refresh never loses progress
+
+ Mobile UX verified end-to-end
+
+✅ Updated Definition of “Done” (Production-Safe)
+
+✅ A user can always use the app
+
+✅ Completing onboarding measurably improves AI
+
+✅ Consent & accessibility data always exist eventually
+
+✅ No client-only flags control enforcement
+
+✅ No route can deadlock a user

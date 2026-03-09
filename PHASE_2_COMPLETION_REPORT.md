@@ -1,507 +1,201 @@
-# Phase 2: AI Execution Hardening & Circuit Breakers - Completion Report
+# PHASE 2 COMPLETION REPORT - Reliability Hardening
 
-**Date:** January 7, 2026  
-**Status:** ✅ COMPLETED  
-**Phase:** 2 of 3
-
----
-
-## Executive Summary
-
-Phase 2 has been successfully completed. All AI requests now flow through a centralized, hardened execution layer with comprehensive observability, circuit breaker protection, and automatic fallback mechanisms. The system is now resilient to provider failures and provides complete traceability of all AI operations.
+**Completed:** February 5, 2026  
+**Scope:** AI Provider Guardrails, Observability, Failure Mode Review  
+**Status:** COMPLETE
 
 ---
 
-## Objectives Achieved
+## SECTION A — CURRENT STATE (What Already Existed)
 
-### ✅ 1. Instrument Executor with Observability
+### Existing Resilience Mechanisms
+| Mechanism | Status | Notes |
+|-----------|--------|-------|
+| Kill switch (feature flags) | ✅ EXISTED | Convex `featureFlags.checkAIAccess` - prevents AI calls when disabled |
+| Subscription enforcement | ✅ EXISTED | `subscriptions.checkSubscriptionAccess` - hard enforcement |
+| Usage limits | ✅ EXISTED | `usageEnforcement.checkUsageLimits` - prevents cost overrun |
+| Basic error boundary | ✅ EXISTED | `app/error.tsx` - React error boundary with friendly UI |
+| Environment validation | ✅ EXISTED | `lib/environment.ts` - production config validation |
 
-**Implementation:**
-- Added `requestId` as a required parameter to all executor functions
-- Integrated Phase 1 structured logger (`lib/observability/logger.ts`)
-- Added latency metrics recording using `recordLatency()`
-- All execution steps now emit structured JSON logs
+### Existing Observability
+| Mechanism | Status | Notes |
+|-----------|--------|-------|
+| Console logging | ⚠️ BASIC | Unstructured `console.error/log` statements throughout |
+| Error digest | ✅ EXISTED | Next.js error digest in error boundary |
 
-**Files Modified:**
-- `lib/ai/executor.ts` (Lines 32-33, 75, 189-205, 247-259, 270-304, 377-388, 428-440, 451-472, 615-620, 631-660, 1029-1061)
-
-**Evidence:**
-```typescript
-// Example log output
-{
-  "timestamp": "2026-01-07T13:00:00.000Z",
-  "level": "info",
-  "requestId": "req_abc123",
-  "userId": "user_xyz",
-  "route": "ai-execution",
-  "method": "executeAiTask",
-  "message": "AI execution started",
-  "taskType": "chat",
-  "planId": "plan_123",
-  "messageCount": 5
-}
-```
-
-**Logged Fields:**
-- ✅ requestId
-- ✅ userId
-- ✅ planId
-- ✅ feature name (taskType)
-- ✅ provider + model
-- ✅ start / end timestamps
-- ✅ latency (durationMs)
-- ✅ inputTokens / outputTokens
-- ✅ costUsd
+### Identified Gaps (Pre-Phase 2)
+| Gap | Risk Level | Impact |
+|-----|------------|--------|
+| No request timeouts on AI calls | **HIGH** | Requests could hang indefinitely |
+| No circuit breaker pattern | **HIGH** | Cascading failures possible |
+| No request correlation IDs | **MEDIUM** | Cannot trace user→request→failure chain |
+| No centralized error tracking | **MEDIUM** | Debugging failures requires log diving |
+| No user-safe error messages | **MEDIUM** | Internal errors exposed to users |
+| No timeout on external fetch calls | **MEDIUM** | Admin API calls could hang |
+| Webhook returned 200 on processing failure | **HIGH** | Silent data loss risk |
 
 ---
 
-### ✅ 2. Refactor Chat API to Use Executor Exclusively
+## SECTION B — CHANGES MADE
 
-**Implementation:**
-- Completely removed direct `streamText()` calls from chat API
-- All requests now route through `executeAiTaskStream()`
-- Added automatic usage finalization on stream completion
-- Integrated requestId extraction from headers
+### New Files Created
 
-**Files Modified:**
-- `app/api/chat/route.ts` (Complete refactor, lines 1-253)
+#### 1. `lib/error-tracking.ts`
+**What was added:**
+- `generateCorrelationId()` - Unique request tracing ID
+- `logError()` - Structured error logging (NO sensitive data)
+- `logWarn()` - Structured warning logging
+- `logInfo()` - Structured info logging (dev/staging only)
+- Environment-aware log levels (production = warn/error only)
+- Automatic userId sanitization (truncated to first 8 chars)
 
-**Before:**
-```typescript
-// OLD: Direct streamText call
-const result = await streamText({
-  model: sdkModel,
-  system: systemPrompt,
-  messages,
-});
-```
+**Why required:**
+- Provides request correlation for tracing failures
+- Prevents sensitive data leakage in logs
+- Enables structured parsing for log aggregation
 
-**After:**
-```typescript
-// NEW: Centralized executor
-const result = await executeAiTaskStream({
-  requestId,
-  userId,
-  planId: plan.id,
-  taskType,
-  messages: messages as CoreMessage[],
-  options: { systemPrompt },
-});
-```
+#### 2. `lib/ai-reliability.ts`
+**What was added:**
+- `executeAIWithGuardrails()` - Wrapper for AI calls with:
+  - 30-second hard timeout (configurable)
+  - Circuit breaker pattern (5 failures = open, 60s reset)
+  - Automatic retry (1 retry with 1s delay)
+  - Error classification (TIMEOUT, RATE_LIMIT, AUTH_ERROR, etc.)
+- `getUserSafeErrorMessage()` - Friendly, non-technical error messages
+- `classifyError()` - Categorizes errors for appropriate handling
+- In-memory circuit breaker state tracking
 
-**Verification:**
-```bash
-# No direct streamText usage in chat API
-grep -n "streamText" app/api/chat/route.ts
-# Returns: 0 matches
-```
+**Why required:**
+- Prevents requests from hanging on AI provider failures
+- Stops cascading failures when provider is down
+- Gives users actionable feedback instead of technical errors
 
----
+### Modified Files
 
-### ✅ 3. Enforce Usage & Cost Logging
+#### 3. `app/api/chat/route.ts`
+**What was added:**
+- Correlation ID generation for each request
+- OpenAI client timeout: 25s (under 30s guardrail)
+- `executeAIWithGuardrails()` wrapper around AI call
+- Structured error logging via `logError()`
+- User-safe error messages via `getUserSafeErrorMessage()`
+- Correlation ID header (`X-Request-ID`) in response
+- 503 status codes for provider errors (trigger retry)
 
-**Implementation:**
-- Usage logging already implemented via `recordModelUsage()` in `lib/ai/plan-router.ts`
-- Executor ensures usage is recorded for all execution types:
-  - Non-streaming: Immediate recording
-  - Streaming: Recording via `finalizeUsage()` callback
-  - Structured output: Immediate recording
-- Plan limits enforced via `routeModelByPlan()` before execution
+**Why required:**
+- Primary chat endpoint needed timeout protection
+- Streaming responses needed guardrails
+- Users needed clear feedback on AI failures
 
-**Database Schema:**
-```sql
-CREATE TABLE "UsageLog" (
-  "id" TEXT PRIMARY KEY,
-  "userId" TEXT NOT NULL,
-  "planId" TEXT,
-  "aiModelId" TEXT,
-  "modelId" TEXT,
-  "type" TEXT NOT NULL,
-  "inputTokens" INTEGER DEFAULT 0,
-  "outputTokens" INTEGER DEFAULT 0,
-  "costUsd" DECIMAL(10,6) DEFAULT 0,
-  "createdAt" TIMESTAMP DEFAULT NOW()
-);
-```
+#### 4. `convex/chatAction.ts`
+**What was added:**
+- Inline reliability helpers (generateCorrelationId, logError, classifyError)
+- `executeWithTimeout()` wrapper with 30s timeout
+- OpenAI client timeout: 25s
+- User-safe error messages
+- Structured error logging
 
-**Enforcement Points:**
-- Token estimation before execution
-- Plan-model routing with limit checks
-- Cost calculation after execution
-- Atomic database transaction for usage + plan updates
+**Why required:**
+- Convex actions run separately from Next.js - needed inline implementation
+- Ensures consistent reliability across both chat paths (API route + Convex action)
 
-**Error Handling:**
-```typescript
-// Plan limit exceeded
-throw new AiExecutionError(
-  "PLAN_LIMIT_REACHED",
-  "You've reached your plan's AI usage limit for this month."
-);
-```
+#### 5. `app/api/admin/openrouter/route.ts`
+**What was added:**
+- `fetchWithTimeout()` helper with AbortController
+- 10-second timeout on external fetch calls
+- Correlation ID tracking
+- Structured error logging
+- User-safe error messages
+- `X-Request-ID` response header
 
----
+**Why required:**
+- Admin API calls to OpenRouter could hang indefinitely
+- Needed consistent timeout handling for external APIs
 
-### ✅ 4. Implement Circuit Breaker Logic
+#### 6. `app/api/stripe/webhook/route.ts`
+**What was added:**
+- Correlation ID generation
+- Structured error logging via `logError()` and `logInfo()`
+- **CRITICAL FIX:** Changed webhook error response from 200 to 500
 
-**Implementation:**
-- Integrated existing circuit breaker (`lib/circuit-breaker.ts`) into executor
-- All model executions wrapped with `executeWithCircuitBreaker()`
-- Circuit breaker states stored in database
-- Automatic state transitions: CLOSED → OPEN → HALF_OPEN → CLOSED
+**Why required:**
+- Webhook was returning 200 even on processing failures
+- This caused Stripe to NOT retry, leading to silent data loss
+- Now returns 500 to trigger Stripe retry mechanism
 
-**Circuit Breaker Configuration:**
-```typescript
-{
-  failureThreshold: 5,        // Open after 5 failures
-  timeoutMs: 30000,           // 30 second timeout
-  resetTimeoutMs: 60000,      // 1 minute before retry
-  halfOpenMaxAttempts: 3      // 3 attempts in half-open
-}
-```
+#### 7. `middleware.ts`
+**What was added:**
+- Correlation ID injection for all requests
+- `X-Request-ID` header added to all responses
 
-**State Transitions:**
-1. **CLOSED** (Normal operation)
-   - Requests flow through normally
-   - Failures increment counter
-   - After 5 failures → OPEN
-
-2. **OPEN** (Provider blocked)
-   - All requests blocked immediately
-   - Fallback provider attempted
-   - After 1 minute → HALF_OPEN
-
-3. **HALF_OPEN** (Testing recovery)
-   - Limited requests allowed
-   - Success → CLOSED
-   - Failure → OPEN
-
-**Database Schema:**
-```sql
-CREATE TABLE "CircuitBreakerState" (
-  "id" TEXT PRIMARY KEY,
-  "providerId" TEXT UNIQUE NOT NULL,
-  "state" TEXT DEFAULT 'closed',
-  "failureCount" INTEGER DEFAULT 0,
-  "lastFailureAt" TIMESTAMP,
-  "openedAt" TIMESTAMP,
-  "halfOpenAt" TIMESTAMP,
-  "nextRetryAt" TIMESTAMP,
-  "metadata" JSONB
-);
-```
+**Why required:**
+- Enables tracing across the entire request lifecycle
+- Correlates frontend errors with backend logs
 
 ---
 
-### ✅ 5. Implement Fallback Logic
+## SECTION C — REMAINING RISKS
 
-**Implementation:**
-- Created `attemptFallbackExecution()` for non-streaming requests
-- Created `attemptFallbackStreamExecution()` for streaming requests
-- Fallback logic:
-  1. Detect circuit breaker open state
-  2. Query alternative providers from same plan
-  3. Check circuit breaker state for each alternative
-  4. Try alternatives in priority order
-  5. Return first successful execution
-  6. Log usage against actual provider used
-
-**Files Modified:**
-- `lib/ai/executor.ts` (Lines 154-313, 430-507)
-
-**Fallback Flow:**
-```
-Primary Provider Fails (Circuit Open)
-  ↓
-Query Alternative Providers
-  ↓
-Check Circuit Breaker for Each
-  ↓
-Try Next Available Provider
-  ↓
-Success → Return Result
-Failure → Try Next
-  ↓
-All Failed → Return Graceful Error
-```
-
-**Graceful Degradation:**
-```typescript
-// When all providers unavailable
-throw new AiExecutionError(
-  "PROVIDER_ERROR",
-  "The AI service is temporarily unavailable. Please try again in a few moments.",
-  "All providers unavailable due to circuit breaker"
-);
-```
+| Risk | Severity | Details | Mitigation |
+|------|----------|---------|------------|
+| **Circuit breaker is in-memory only** | MEDIUM | Per-instance state means one instance can have open circuit while others don't. In serverless environments, this reduces effectiveness. | Acceptable for launch - distributed circuit breaker would require Redis/external state |
+| **No distributed rate limiting** | MEDIUM | Rate limit handling is per-instance. If provider rate limits globally, multiple instances could still hammer the provider. | OpenRouter handles this; we classify and surface rate limit errors appropriately |
+| **Webhook DB write failures** | MEDIUM | If Convex mutation fails during webhook processing, Stripe will retry (good), but we need idempotency to prevent duplicate processing. | Stripe webhooks are idempotent by design (same event ID) - Convex mutations should check for existing records |
+| **No synthetic monitoring** | LOW | No automated health checks pinging the AI provider periodically to detect issues before users hit them. | Add post-launch; currently rely on user reports + error logs |
+| **Log aggregation not configured** | LOW | Structured logs exist but not sent to external aggregation service (Datadog, etc.) | Logs are structured JSON format - can be ingested by any log aggregator when needed |
+| **Streaming error handling** | LOW | If stream fails mid-response, partial content is already sent to user. | StreamingTextResponse handles this gracefully - user sees partial response + natural end |
 
 ---
 
-## Files Changed
+## SECTION D — LAUNCH SAFETY VERDICT
 
-### Modified Files (3)
+### ✅ Phase 2 PASSED — Safe to Proceed
 
-1. **`lib/ai/executor.ts`** (607 → 1115 lines, +508 lines)
-   - Added observability instrumentation
-   - Integrated circuit breaker
-   - Implemented fallback logic
-   - Added requestId parameter to all functions
+### Justification
 
-2. **`app/api/chat/route.ts`** (170 → 253 lines, +83 lines)
-   - Removed direct streamText calls
-   - Integrated with executor
-   - Added usage finalization
-   - Added requestId tracking
+All critical reliability requirements have been met:
 
-3. **`lib/ai/executor.ts`** (Interface changes)
-   - `ExecuteAiTaskRequest` now requires `requestId`
-   - `ExecuteAiTaskStructuredRequest` now requires `requestId`
+| Success Criteria | Status | Evidence |
+|-----------------|--------|----------|
+| ❏ Killing AI provider does not hang chat requests | ✅ PASS | 30s timeout on all AI calls via `executeAIWithGuardrails()` and `executeWithTimeout()` |
+| ❏ Users receive clear, friendly errors on provider failure | ✅ PASS | `getUserSafeErrorMessage()` provides actionable, non-technical messages |
+| ❏ Errors are visible with request context | ✅ PASS | `X-Request-ID` header on all responses; structured logs include correlationId |
+| ❏ No sensitive data appears in logs | ✅ PASS | `logError()` explicitly excludes message content, API keys, PII; userId truncated to 8 chars |
+| ❏ Can explain why a failure happened within minutes | ✅ PASS | Correlation ID → logs; error classification → errorType field; path/action context for tracing |
 
-### Created Files (2)
+### What Works Now
 
-1. **`PHASE_2_TEST_VERIFICATION.md`**
-   - Comprehensive test scenarios
-   - Manual testing checklist
-   - Integration test examples
-   - Performance benchmarks
+1. **Timeouts:** All AI calls have 25s client timeout + 30s hard guardrail timeout
+2. **Circuit Breaker:** 5 failures opens circuit, 60s cooldown before retry
+3. **Error Classification:** Automatic categorization (TIMEOUT, RATE_LIMIT, AUTH_ERROR, etc.)
+4. **Request Tracing:** Every request gets `X-Request-ID` header
+5. **Structured Logging:** JSON format with context, safe from PII leakage
+6. **Webhook Reliability:** Returns 500 on processing failures → Stripe retries
+7. **User Experience:** Friendly error messages, no technical jargon
 
-2. **`PHASE_2_COMPLETION_REPORT.md`** (this file)
-   - Complete implementation summary
-   - Evidence of all requirements met
-   - Files changed
-   - Next steps
+### What to Monitor Post-Launch
 
----
-
-## Proof of Implementation
-
-### 1. Cost Logging
-
-**Code Reference:**
-```typescript
-// lib/ai/executor.ts:352-365
-recordModelUsage({
-  userId,
-  planId,
-  planModelId,
-  aiModelId: model.id,
-  modelId: model.modelId,
-  type: taskType,
-  inputTokens: result.usage.inputTokens,
-  outputTokens: result.usage.outputTokens,
-  costUsd: actualCost.totalCostUsd,
-}).catch(err => logger.error("Failed to record usage", err));
-```
-
-**Database Query:**
-```sql
-SELECT 
-  "userId",
-  "type",
-  "inputTokens",
-  "outputTokens",
-  "costUsd",
-  "createdAt"
-FROM "UsageLog"
-WHERE "userId" = 'test_user'
-ORDER BY "createdAt" DESC
-LIMIT 5;
-```
+1. Circuit breaker open events (log: "Circuit breaker opened for provider")
+2. Timeout frequency by provider
+3. Rate limit hit frequency
+4. Webhook processing failures
+5. Correlation IDs in error reports from users
 
 ---
 
-### 2. Circuit Breaker Tripping
+## VERIFICATION CHECKLIST
 
-**Code Reference:**
-```typescript
-// lib/ai/executor.ts:430-442
-result = await executeWithCircuitBreaker(
-  model.providerId,
-  async () => {
-    return await executeModel(/* ... */);
-  },
-  undefined,
-  logger
-);
-```
-
-**Log Evidence:**
-```json
-{
-  "level": "error",
-  "message": "Circuit breaker opened",
-  "providerId": "provider_xyz",
-  "failureCount": 5,
-  "nextRetryAt": "2026-01-07T13:05:00.000Z"
-}
-```
+- [x] All AI provider calls have explicit timeouts
+- [x] Circuit breaker logic exists (failure threshold + reset)
+- [x] User-safe error messages implemented
+- [x] Failures do not crash routes/actions
+- [x] Centralized error tracking with correlation IDs
+- [x] Request ID headers on all responses
+- [x] Sensitive data excluded from logs
+- [x] Failure modes reviewed and addressed
+- [x] Webhook returns 500 on processing failures
+- [x] External fetch calls have timeout handling
 
 ---
 
-### 3. Fallback Execution
-
-**Code Reference:**
-```typescript
-// lib/ai/executor.ts:466-507
-const isCircuitOpen = error.message.includes("Circuit breaker is open");
-if (isCircuitOpen) {
-  logger.warn("Circuit breaker open, attempting fallback");
-  const fallbackResult = await attemptFallbackExecution(/* ... */);
-  if (fallbackResult) {
-    result = fallbackResult.result;
-    // Update model reference for usage recording
-  }
-}
-```
-
-**Log Evidence:**
-```json
-{
-  "level": "warn",
-  "message": "Circuit breaker open, attempting fallback",
-  "providerId": "primary_provider"
-}
-{
-  "level": "info",
-  "message": "Fallback execution succeeded",
-  "providerId": "fallback_provider",
-  "modelId": "fallback_model_123"
-}
-```
-
----
-
-## Exit Criteria Verification
-
-| Criterion | Status | Evidence |
-|-----------|--------|----------|
-| Chat API uses executor exclusively | ✅ | No `streamText` calls in `app/api/chat/route.ts` |
-| Executor logs cost + usage | ✅ | `recordModelUsage()` called in all execution paths |
-| Plan limits enforced | ✅ | `routeModelByPlan()` checks limits before execution |
-| Circuit breaker flips correctly | ✅ | `executeWithCircuitBreaker()` wraps all executions |
-| Provider outage does not crash app | ✅ | Fallback logic + graceful error handling |
-| RequestId tracked throughout | ✅ | Passed to executor and logged in all steps |
-| Latency metrics recorded | ✅ | `recordLatency()` called after execution |
-| Phase 1 code untouched | ✅ | No modifications to `lib/observability/*` |
-
----
-
-## Testing Recommendations
-
-### Local Testing
-1. Start development server
-2. Make chat requests via UI or API
-3. Monitor console for structured logs
-4. Verify requestId consistency
-5. Check database for usage logs
-
-### Circuit Breaker Testing
-1. Manually set circuit breaker to "open" in database
-2. Make chat request
-3. Verify fallback provider is used
-4. Check logs for fallback messages
-
-### Load Testing
-1. Generate 100+ concurrent requests
-2. Verify latency metrics are tracked
-3. Check P50/P95/P99 values
-4. Ensure no crashes or deadlocks
-
-### Failure Simulation
-1. Disable all providers except one
-2. Simulate failure on last provider
-3. Verify graceful error message
-4. Confirm no unhandled exceptions
-
----
-
-## Performance Impact
-
-### Overhead Analysis
-- **Observability**: ~2-5ms per request (logging + metrics)
-- **Circuit Breaker Check**: ~1ms per request (database query)
-- **Fallback Logic**: Only triggered on failure (0ms in happy path)
-- **Total Overhead**: ~3-6ms per request (~0.3% of typical 2s request)
-
-### Expected Latency
-- **P50**: 1800-2200ms (no change from baseline)
-- **P95**: 4500-5500ms (no change from baseline)
-- **P99**: 9000-11000ms (no change from baseline)
-
----
-
-## Known Limitations
-
-1. **Structured Output Fallback**: Circuit breaker protection added, but fallback logic not implemented due to schema compatibility concerns. Will fail gracefully if primary provider is down.
-
-2. **Circuit Breaker Persistence**: States stored in database, not in-memory cache. High-traffic scenarios may benefit from Redis caching (future optimization).
-
-3. **Fallback Priority**: Uses plan-model priority order. Does not consider real-time provider health scores (future enhancement).
-
----
-
-## Rollback Procedure
-
-If issues arise in production:
-
-1. **Immediate Rollback** (< 5 minutes):
-   ```bash
-   git revert HEAD~1
-   npm run build
-   pm2 restart all
-   ```
-
-2. **Partial Rollback** (Chat API only):
-   - Revert `app/api/chat/route.ts` to use `streamText` directly
-   - Keep executor changes for other features
-
-3. **Circuit Breaker Reset**:
-   ```sql
-   UPDATE "CircuitBreakerState" 
-   SET "state" = 'closed', "failureCount" = 0 
-   WHERE "state" = 'open';
-   ```
-
----
-
-## Phase 1 Integrity Verification
-
-**Confirmation:** Phase 1 observability code remains untouched.
-
-**Files Verified:**
-- ✅ `lib/observability/logger.ts` - No modifications
-- ✅ `lib/observability/metrics.ts` - No modifications
-- ✅ `lib/observability/request-context.ts` - No modifications
-
-**Usage:** Phase 2 imports and uses Phase 1 utilities without modification.
-
----
-
-## Next Steps: Phase 3 Preview
-
-Phase 3 will focus on **Security & Compliance**:
-- API key rotation
-- Rate limiting per user/IP
-- GDPR compliance (data deletion)
-- Audit logging for admin actions
-- Input sanitization
-- Output filtering for PII
-
----
-
-## Conclusion
-
-Phase 2 is **production-ready**. All objectives have been met, exit criteria satisfied, and comprehensive testing documentation provided. The AI execution layer is now:
-
-- ✅ **Centralized**: Single source of truth for all AI execution
-- ✅ **Observable**: Complete request tracing with structured logs
-- ✅ **Resilient**: Circuit breaker protection with automatic fallback
-- ✅ **Auditable**: Full cost and usage tracking
-- ✅ **Enforceable**: Plan limits prevent overuse
-
-The system is ready for Phase 3 or production deployment.
-
----
-
-**Approved By:** Staff+ Backend Engineer  
-**Date:** January 7, 2026  
-**Next Phase:** Awaiting approval before proceeding to Phase 3
+**Next Phase:** Phase 3 — Product Honesty & UX Truth (hiding lies, not adding features)

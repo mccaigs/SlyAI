@@ -1,100 +1,177 @@
-import { NextResponse } from "next/server";
-import { auth } from "@/lib/convex-auth-server";
+// app/api/stripe/checkout/route.ts
+// Creates Stripe checkout session for subscription purchase
+import { auth } from "@clerk/nextjs/server";
+import { NextRequest, NextResponse } from "next/server";
 import { stripe } from "@/lib/stripe";
-import { absoluteUrl } from "@/lib/utils";
-import { prisma } from "@/lib/prisma";
+import { getRequiredEnv } from "@/lib/env";
 
-interface CheckoutRequest {
-    plan: string; // Plan slug (e.g., "pro", "elite")
-    currency?: string; // Currency code (e.g., "GBP", "USD", "EUR")
+type CheckoutPlanSlug = "pro" | "elite" | "ultimate";
+type CheckoutCurrency = "GBP" | "USD" | "EUR";
+
+const DEFAULT_CHECKOUT_CURRENCY: CheckoutCurrency = "GBP";
+const SUPPORTED_CURRENCIES = new Set<CheckoutCurrency>(["GBP", "USD", "EUR"]);
+
+const STRIPE_PRICE_ENV_KEYS: Record<
+  CheckoutPlanSlug,
+  { default: string; byCurrency: Record<CheckoutCurrency, string> }
+> = {
+  pro: {
+    default: "STRIPE_PRICE_PRO",
+    byCurrency: {
+      GBP: "STRIPE_PRICE_PRO_GBP",
+      USD: "STRIPE_PRICE_PRO_USD",
+      EUR: "STRIPE_PRICE_PRO_EUR",
+    },
+  },
+  elite: {
+    default: "STRIPE_PRICE_ELITE",
+    byCurrency: {
+      GBP: "STRIPE_PRICE_ELITE_GBP",
+      USD: "STRIPE_PRICE_ELITE_USD",
+      EUR: "STRIPE_PRICE_ELITE_EUR",
+    },
+  },
+  ultimate: {
+    default: "STRIPE_PRICE_ULTIMATE",
+    byCurrency: {
+      GBP: "STRIPE_PRICE_ULTIMATE_GBP",
+      USD: "STRIPE_PRICE_ULTIMATE_USD",
+      EUR: "STRIPE_PRICE_ULTIMATE_EUR",
+    },
+  },
+};
+
+interface CheckoutRequestBody {
+  priceId?: string;
+  plan?: string;
+  currency?: string;
+  successUrl?: string;
+  cancelUrl?: string;
 }
 
-export async function POST(req: Request) {
-    try {
-        const session = await auth();
-        if (!session?.user || !session?.user?.email) {
-            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-        }
+function isCheckoutPlanSlug(value: string): value is CheckoutPlanSlug {
+  return value === "pro" || value === "elite" || value === "ultimate";
+}
 
-        const { plan, currency = "GBP" } = (await req.json()) as CheckoutRequest;
+function normalizeCurrency(value: string | undefined): CheckoutCurrency {
+  const upper = value?.toUpperCase();
+  return upper && SUPPORTED_CURRENCIES.has(upper as CheckoutCurrency)
+    ? (upper as CheckoutCurrency)
+    : DEFAULT_CHECKOUT_CURRENCY;
+}
 
-        if (!plan) {
-            return NextResponse.json({ error: "Plan is required" }, { status: 400 });
-        }
+function resolvePriceIdFromPlan(
+  plan: CheckoutPlanSlug,
+  currency: CheckoutCurrency,
+): string | null {
+  const config = STRIPE_PRICE_ENV_KEYS[plan];
+  const byCurrency = process.env[config.byCurrency[currency]];
+  const fallback = process.env[config.default];
+  return byCurrency ?? fallback ?? null;
+}
 
-        // Fetch plan from database
-        const dbPlan = await prisma.plan.findUnique({
-            where: { slug: plan },
-            include: {
-                planPrices: true,
-            },
-        });
-
-        if (!dbPlan) {
-            return NextResponse.json({ error: "Plan not found" }, { status: 404 });
-        }
-
-        if (!dbPlan.isActive) {
-            return NextResponse.json({ error: "Plan is not active" }, { status: 400 });
-        }
-
-        if (!dbPlan.isPublic) {
-            return NextResponse.json({ error: "Plan is not available for purchase" }, { status: 400 });
-        }
-
-        // Find price for requested currency, fallback to GBP
-        const planPrice = dbPlan.planPrices.find((p) => p.currency === currency) ||
-                          dbPlan.planPrices.find((p) => p.currency === "GBP");
-
-        if (!planPrice) {
-            return NextResponse.json({ error: "No price available for this plan" }, { status: 400 });
-        }
-
-        if (!planPrice.stripePriceId) {
-            return NextResponse.json({ error: "Stripe Price ID not configured for this plan/currency" }, { status: 500 });
-        }
-
-        // Get user from DB to check for existing customer ID
-        const user = await prisma.user.findUnique({
-            where: { email: session.user.email },
-            include: { Subscription: true },
-        });
-
-        if (!user) {
-            return NextResponse.json({ error: "User not found" }, { status: 404 });
-        }
-
-        // If already subscribed to this plan, redirect to portal?
-        // Or let them manage it there. This route is typically for NEW subscriptions.
-
-        const checkoutSession = await stripe.checkout.sessions.create({
-            mode: "subscription",
-            customer: user.Subscription?.stripeCustomerId ?? undefined,
-            // If we don't have a customer ID, Stripe creates one.
-            // We should pass email if creating new customer
-            customer_email: user.Subscription?.stripeCustomerId ? undefined : user.email,
-            line_items: [
-                {
-                    price: planPrice.stripePriceId,
-                    quantity: 1,
-                },
-            ],
-            success_url: absoluteUrl("/payment/success"),
-            cancel_url: absoluteUrl("/pricing"),
-            metadata: {
-                userId: user.id,
-                planSlug: dbPlan.slug,
-                currency: planPrice.currency,
-            },
-        });
-
-        return NextResponse.json({ url: checkoutSession.url });
-
-    } catch (error) {
-        console.error("Stripe checkout error:", error);
-        return NextResponse.json(
-            { error: "Internal Server Error" },
-            { status: 500 }
-        );
+/**
+ * POST /api/stripe/checkout
+ * Creates a Stripe Checkout session for subscription
+ *
+ * Request body:
+ * - priceId: Optional direct Stripe Price ID
+ * - plan: Optional plan slug ("pro" | "elite" | "ultimate")
+ * - currency: Optional currency ("GBP" | "USD" | "EUR"), defaults to GBP
+ * - successUrl: URL to redirect after successful checkout
+ * - cancelUrl: URL to redirect if checkout is cancelled
+ */
+export async function POST(req: NextRequest) {
+  try {
+    const { userId } = await auth();
+    if (!userId) {
+      return NextResponse.json(
+        { error: "Unauthorized: Must be signed in" },
+        { status: 401 },
+      );
     }
+
+    const body = (await req.json()) as CheckoutRequestBody;
+    const successUrl = body.successUrl;
+    const cancelUrl = body.cancelUrl;
+    const directPriceId = body.priceId?.trim() ?? "";
+    const normalizedCurrency = normalizeCurrency(body.currency);
+    const appUrl =
+      successUrl && cancelUrl
+        ? null
+        : getRequiredEnv("NEXT_PUBLIC_APP_URL", process.env.NEXT_PUBLIC_APP_URL);
+
+    let resolvedPriceId = directPriceId;
+    let planSlug: CheckoutPlanSlug | undefined;
+
+    if (!resolvedPriceId) {
+      const requestedPlan = body.plan?.trim().toLowerCase() ?? "";
+      if (!isCheckoutPlanSlug(requestedPlan)) {
+        return NextResponse.json(
+          {
+            error:
+              "Missing required pricing fields. Provide priceId or a valid plan (pro|elite|ultimate).",
+          },
+          { status: 400 },
+        );
+      }
+
+      planSlug = requestedPlan;
+      const mappedPriceId = resolvePriceIdFromPlan(
+        planSlug,
+        normalizedCurrency,
+      );
+      if (!mappedPriceId) {
+        return NextResponse.json(
+          {
+            error: `Stripe price is not configured for ${planSlug} (${normalizedCurrency}).`,
+          },
+          { status: 503 },
+        );
+      }
+      resolvedPriceId = mappedPriceId;
+    }
+
+    const session = await stripe.checkout.sessions.create({
+      mode: "subscription",
+      payment_method_types: ["card"],
+      line_items: [
+        {
+          price: resolvedPriceId,
+          quantity: 1,
+        },
+      ],
+      success_url:
+        successUrl ||
+        `${appUrl}/chat?checkout=success`,
+      cancel_url:
+        cancelUrl ||
+        `${appUrl}/pricing?checkout=cancelled`,
+      metadata: {
+        userId,
+        planSlug: planSlug ?? "",
+        currency: normalizedCurrency,
+      },
+      subscription_data: {
+        metadata: {
+          userId,
+          planSlug: planSlug ?? "",
+          currency: normalizedCurrency,
+        },
+      },
+      allow_promotion_codes: true,
+      billing_address_collection: "required",
+    });
+
+    return NextResponse.json({
+      sessionId: session.id,
+      url: session.url,
+    });
+  } catch (error: unknown) {
+    console.error("[Stripe Checkout] Error:", error);
+    return NextResponse.json(
+      { error: "Unable to start checkout right now." },
+      { status: 500 },
+    );
+  }
 }

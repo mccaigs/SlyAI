@@ -2,7 +2,7 @@ import { MarketingLogo } from "@/components/marketing/marketing-logo";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { LocaleSwitcher } from "@/components/locale/locale-switcher";
 import Link from "next/link";
-import { auth } from "@/lib/convex-auth-server";
+import { auth } from "@clerk/nextjs/server";
 import { getLocale } from "next-intl/server";
 import { getTranslations } from "next-intl/server";
 
@@ -46,21 +46,21 @@ export default async function PublicLayout({
                                 {t("pricing")}
                             </Link>
                             <Link
-                                href="/blog"
+                                href="/docs"
                                 className="text-muted-foreground transition-colors hover:text-foreground"
                             >
-                                {t("blog")}
+                                Docs
                             </Link>
                             <LocaleSwitcher currentLocale={locale} />
-                            {session?.user && (
+                            {session?.userId && (
                                 <Link
-                                    href="/dashboard"
+                                    href="/chat"
                                     className="rounded-lg bg-gradient-to-br from-orange-500 to-orange-600 px-3 py-1.5 text-xs font-semibold text-white shadow-[0_0_15px_rgba(249,115,22,0.3)] transition-all hover:scale-[1.02] hover:shadow-[0_0_20px_rgba(249,115,22,0.4)] active:scale-[0.98] sm:px-4 sm:py-2 sm:text-sm"
                                 >
                                     {t("openApp")}
                                 </Link>
                             )}
-                            {session?.user ? (
+                            {session?.userId ? (
                                 <form action="/api/logout" method="POST">
                                     <button
                                         type="submit"
@@ -82,12 +82,41 @@ export default async function PublicLayout({
                     </div>
 
                     {/* Mobile Navigation */}
-                    <MobileNav currentLocale={locale} isLoggedIn={!!session?.user} />
+                    <MobileNav currentLocale={locale} isLoggedIn={!!session?.userId} />
                 </header>
 
                 <main className="flex min-w-0 flex-1 flex-col overflow-x-hidden">
                     {children}
                 </main>
+
+                {/* Footer */}
+                <footer className="border-t border-border bg-card/50 px-4 py-6 sm:px-6">
+                    <div className="mx-auto flex max-w-6xl flex-col items-center gap-4 sm:flex-row sm:justify-between">
+                        <p className="text-xs text-muted-foreground">
+                            &copy; {new Date().getFullYear()} StudentlyAI. All rights reserved.
+                        </p>
+                        <nav className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
+                            <Link href="/pricing" className="transition-colors hover:text-foreground">
+                                Pricing
+                            </Link>
+                            <Link href="/docs" className="transition-colors hover:text-foreground">
+                                Docs
+                            </Link>
+                            <Link href="/changelog" className="transition-colors hover:text-foreground">
+                                Changelog
+                            </Link>
+                            <Link href="/privacy" className="transition-colors hover:text-foreground">
+                                Privacy
+                            </Link>
+                            <Link href="/terms" className="transition-colors hover:text-foreground">
+                                Terms
+                            </Link>
+                            <Link href="/contact" className="transition-colors hover:text-foreground">
+                                Contact
+                            </Link>
+                        </nav>
+                    </div>
+                </footer>
             </div>
     );
 }

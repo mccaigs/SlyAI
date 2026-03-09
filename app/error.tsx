@@ -95,7 +95,7 @@ export default function Error({
             Try Again
           </button>
           <Link
-            href="/dashboard"
+            href="/chat"
             className="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-card px-6 py-3 text-sm font-medium text-foreground shadow-sm transition-all hover:bg-muted active:scale-[0.98]"
           >
             <svg

@@ -9,7 +9,7 @@ import { useChatStore } from "@/stores/chat-store";
 import { cn } from "@/lib/utils";
 import { ChatMessageContent } from "@/components/chat/chat-message-content";
 import { ThinkingIndicator } from "@/components/chat/thinking-indicator";
-import { ModelSelector } from "@/components/chat/model-selector";
+import { ToolSelector } from "@/components/chat/tool-selector";
 
 interface ChatInterfaceProps {
   sessionId?: string;
@@ -18,13 +18,21 @@ interface ChatInterfaceProps {
     role: "user" | "assistant";
     content: string;
   }>;
+  agentSlug?: string | null;
 }
 
-export function ChatInterface({ sessionId, initialMessages = [] }: ChatInterfaceProps) {
+export function ChatInterface({ sessionId, initialMessages = [], agentSlug }: ChatInterfaceProps) {
   const [input, setInput] = useState("");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const { setMessages } = useChatStore();
+
+  // Agent selection sync (opt-in: null = no agent = default chat)
+  const setAgentSlug = useChatStore(s => s.setAgentSlug);
+  useEffect(() => {
+    setAgentSlug(agentSlug || null);
+    return () => { setAgentSlug(null); };
+  }, [agentSlug, setAgentSlug]);
 
   const { messages, status, isLoading, error, sendMessage } = useChat({
     sessionId,
@@ -104,7 +112,7 @@ export function ChatInterface({ sessionId, initialMessages = [] }: ChatInterface
                   />
                 </div>
                 {message.role === "user" && (
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground border border-border">
                     <span className="text-xs font-medium">You</span>
                   </div>
                 )}
@@ -183,7 +191,9 @@ export function ChatInterface({ sessionId, initialMessages = [] }: ChatInterface
               </button>
             </div>
             <div className="flex items-center justify-between px-1">
-              <ModelSelector disabled={isLoading} />
+              <div className="flex items-center gap-2">
+                <ToolSelector disabled={isLoading} />
+              </div>
               <span className="text-[10px] text-muted-foreground">
                 Press Enter to send
               </span>

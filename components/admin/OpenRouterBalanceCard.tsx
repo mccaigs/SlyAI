@@ -14,14 +14,12 @@ import { cn } from "@/lib/utils";
 
 /**
  * Balance data from the API
- * OpenRouter returns USD amounts, not token credits
+ * Uses /credits endpoint as the ONLY authoritative billing source
  */
 interface BalanceData {
-    totalUSD: number;
-    usedUSD: number;
-    remainingUSD: number;
-    currency: string;
-    fetchedAt: string;
+    creditBalanceUsd: number;    // remaining_credits - ALWAYS use this for balance display
+    usedUsd: number;             // used_credits
+    totalUsd: number;            // total_credits
 }
 
 /**
@@ -34,8 +32,8 @@ type CardState = "loading" | "success" | "error";
  */
 const HEALTH_THRESHOLDS = {
     HEALTHY: 10,  // > $10 = healthy
-    LOW: 5,       // $5-$10 = low
-    // < $5 = critical
+    LOW: 1,       // $1-$10 = low
+    // <= $1 = critical
 } as const;
 
 /**
@@ -79,16 +77,17 @@ function formatRelativeTime(dateString: string): string {
 }
 
 /**
- * Get health status based on remaining balance
+ * Get health status based on credit_balance (the ONLY source of truth)
+ * Critical badge is driven ONLY by creditBalanceUsd
  */
-function getHealthStatus(balance: number): {
+function getHealthStatus(creditBalanceUsd: number): {
     status: "healthy" | "low" | "critical";
     color: string;
     bgColor: string;
     icon: typeof CheckCircle2;
     label: string;
 } {
-    if (balance >= HEALTH_THRESHOLDS.HEALTHY) {
+    if (creditBalanceUsd >= HEALTH_THRESHOLDS.HEALTHY) {
         return {
             status: "healthy",
             color: "text-green-500",
@@ -97,7 +96,7 @@ function getHealthStatus(balance: number): {
             label: "Healthy",
         };
     }
-    if (balance >= HEALTH_THRESHOLDS.LOW) {
+    if (creditBalanceUsd > HEALTH_THRESHOLDS.LOW) {
         return {
             status: "low",
             color: "text-yellow-500",
@@ -198,7 +197,7 @@ export function OpenRouterBalanceCard() {
         setError("");
 
         try {
-            const response = await fetch("/api/admin/providers/openrouter/balance", {
+            const response = await fetch("/api/admin/openrouter", {
                 method: "GET",
                 credentials: "include",
             });
@@ -208,18 +207,19 @@ export function OpenRouterBalanceCard() {
                 throw new Error(errorData.error || `HTTP ${response.status}`);
             }
 
-            const result: BalanceData = await response.json();
-            setData(result);
-            setLastUpdated(result.fetchedAt);
+            const result = await response.json();
+            setData(result.balance);
+            setLastUpdated(new Date().toISOString());
             setState("success");
 
-            // Show toast alert if balance is critical
-            if (result.remainingUSD < HEALTH_THRESHOLDS.LOW) {
+            // Show toast alert if balance is critical (based on credit_balance only)
+            const bal = result.balance;
+            if (bal.creditBalanceUsd <= HEALTH_THRESHOLDS.LOW) {
                 // Using native notification if available, otherwise console
                 if (typeof window !== "undefined" && "Notification" in window) {
                     if (Notification.permission === "granted") {
                         new Notification("⚠️ Low OpenRouter Balance", {
-                            body: `Remaining balance: ${formatCurrency(result.remainingUSD)}`,
+                            body: `Balance: ${formatCurrency(bal.creditBalanceUsd)}`,
                             icon: "/favicon.ico",
                         });
                     }
@@ -256,16 +256,14 @@ export function OpenRouterBalanceCard() {
     };
 
     /**
-     * Calculate usage percentage
-     * Note: Only calculate if we have valid data (not null/undefined)
-     * $0 USD is a valid state (critical), not an error
+     * Calculate usage percentage based on total credits
      */
-    const usagePercentage = data !== null && data.totalUSD > 0
-        ? (data.usedUSD / data.totalUSD) * 100
+    const usagePercentage = data !== null && data.totalUsd > 0
+        ? (data.usedUsd / data.totalUsd) * 100
         : 0;
 
-    // Only get health status if we have actual data (null = error, $0 = valid critical state)
-    const healthStatus = data !== null ? getHealthStatus(data.remainingUSD) : null;
+    // Health status is driven ONLY by credit_balance
+    const healthStatus = data !== null ? getHealthStatus(data.creditBalanceUsd) : null;
     const HealthIcon = healthStatus?.icon ?? CheckCircle2;
 
     return (
@@ -314,10 +312,10 @@ export function OpenRouterBalanceCard() {
 
             {state === "success" && data && (
                 <div className="space-y-4">
-                    {/* Main Balance Display */}
+                    {/* Main Balance Display - ALWAYS shows numeric USD from credit_balance */}
                     <div>
                         <p className="text-sm text-muted-foreground">
-                            Remaining (USD)
+                            Balance (USD)
                         </p>
                         <p
                             className={cn(
@@ -325,41 +323,43 @@ export function OpenRouterBalanceCard() {
                                 healthStatus?.color
                             )}
                         >
-                            {formatCurrency(data.remainingUSD)}
+                            {formatCurrency(data.creditBalanceUsd)}
                         </p>
                     </div>
 
                     {/* Usage Progress Bar */}
-                    <div>
-                        <div className="mb-1.5 flex justify-between text-sm">
-                            <span className="text-muted-foreground">Usage</span>
-                            <span className="font-medium">
-                                {usagePercentage.toFixed(1)}%
-                            </span>
+                    {data.totalUsd > 0 && (
+                        <div>
+                            <div className="mb-1.5 flex justify-between text-sm">
+                                <span className="text-muted-foreground">Usage</span>
+                                <span className="font-medium">
+                                    {usagePercentage.toFixed(1)}%
+                                </span>
+                            </div>
+                            <div className="h-2 overflow-hidden rounded-full bg-muted">
+                                <div
+                                    className={cn(
+                                        "h-full rounded-full transition-all duration-500",
+                                        usagePercentage >= 90
+                                            ? "bg-red-500"
+                                            : usagePercentage >= 70
+                                                ? "bg-yellow-500"
+                                                : "bg-green-500"
+                                    )}
+                                    style={{ width: `${Math.min(usagePercentage, 100)}%` }}
+                                />
+                            </div>
                         </div>
-                        <div className="h-2 overflow-hidden rounded-full bg-muted">
-                            <div
-                                className={cn(
-                                    "h-full rounded-full transition-all duration-500",
-                                    usagePercentage >= 90
-                                        ? "bg-red-500"
-                                        : usagePercentage >= 70
-                                            ? "bg-yellow-500"
-                                            : "bg-green-500"
-                                )}
-                                style={{ width: `${Math.min(usagePercentage, 100)}%` }}
-                            />
-                        </div>
-                    </div>
+                    )}
 
                     {/* Stats Grid */}
                     <div className="grid grid-cols-2 gap-4 border-t border-border pt-4">
                         <div>
                             <p className="text-xs text-muted-foreground">
-                                Total Balance (USD)
+                                Total Credits
                             </p>
                             <p className="text-sm font-semibold">
-                                {formatCurrency(data.totalUSD)}
+                                {formatCurrency(data.totalUsd)}
                             </p>
                         </div>
                         <div>
@@ -367,7 +367,7 @@ export function OpenRouterBalanceCard() {
                                 Used (USD)
                             </p>
                             <p className="text-sm font-semibold">
-                                {formatCurrency(data.usedUSD)}
+                                {formatCurrency(data.usedUsd)}
                             </p>
                         </div>
                     </div>

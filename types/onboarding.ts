@@ -1,103 +1,64 @@
 // Onboarding types and interfaces
+// Phase 3: Non-blocking onboarding that improves AI quality without restricting access
 
 export type OnboardingStep = 1 | 2 | 3 | 4 | 5;
 
-export interface OnboardingData {
-  step: OnboardingStep;
-  // Step 1: Basics
-  country?: string;
-  primaryLanguage?: string;
-  educationalStage?: string;
-  
-  // Step 2: Academic Context
-  subjects?: string[];
+export interface AcademicContext {
   courseName?: string;
-  institution?: string;
-  referencingStyle?: string;
-  
-  // Step 3: Writing Upload
-  writingSamples?: WritingSampleData[];
-  
-  // Step 4: AI Analysis (auto-generated)
-  aiStyleProfile?: AIStyleProfile;
-  
-  // Step 5: Confirmation
-  confirmed?: boolean;
+  subjects?: string[];
+  educationalStage?: string;
+  academicYear?: string;
+  townCity?: string;
+  region?: string;
 }
 
-export interface WritingSampleData {
-  id?: string;
-  fileName: string;
-  fileType: string;
-  fileSize: number;
-  content: string;
+export interface SupportNeeds {
+  learningNeeds?: string[];
+  learningSupportTools?: string[];
 }
 
-export interface AIStyleProfile {
-  tone: string;
-  formality: string;
-  sentenceStructure: string;
-  vocabularyComplexity: string;
-  spellingConvention: 'british' | 'american' | 'mixed';
-  keyCharacteristics: string[];
-  samplePhrases: string[];
-  confidence: number;
-  generatedAt: string;
+export interface LearningStyle {
+  learningStyle?: string;
+  learningGoals?: string;
+  challengingTopics?: string[];
+  studyFrequency?: string;
+}
+
+export interface DeviceAccess {
+  primaryDevice?: string;
+  internetAccess?: string;
+}
+
+export interface PrivacyConsent {
+  dataPolicyAccepted?: boolean;
+  modelImprovementConsent?: boolean;
+}
+
+export interface OnboardingData {
+  academicContext?: AcademicContext;
+  supportNeeds?: SupportNeeds;
+  learningStyle?: LearningStyle;
+  deviceAccess?: DeviceAccess;
+  privacyConsent?: PrivacyConsent;
+}
+
+export interface OnboardingState {
+  onboardingCompleted: boolean;
+  onboardingStep: OnboardingStep;
+  onboardingData: OnboardingData;
 }
 
 export const ONBOARDING_STEPS = [
-  { id: 1, title: "Basics", description: "Your location and education level" },
-  { id: 2, title: "Academic Context", description: "Your subjects and institution" },
-  { id: 3, title: "Writing Samples", description: "Upload your academic writing" },
-  { id: 4, title: "AI Analysis", description: "Analyzing your writing style" },
-  { id: 5, title: "Confirmation", description: "Review and save your profile" },
+  { id: 1 as OnboardingStep, title: "Academic Context", description: "Your course, subjects, and education level" },
+  { id: 2 as OnboardingStep, title: "Support Needs", description: "Learning needs and support tools" },
+  { id: 3 as OnboardingStep, title: "Learning Style", description: "How you learn best" },
+  { id: 4 as OnboardingStep, title: "Device & Access", description: "Your devices and internet access" },
+  { id: 5 as OnboardingStep, title: "Privacy & Consent", description: "Data policy and preferences" },
 ] as const;
 
-export const COUNTRIES = [
-  { code: "GB", name: "United Kingdom", spelling: "british" },
-  { code: "US", name: "United States", spelling: "american" },
-  { code: "CA", name: "Canada", spelling: "mixed" },
-  { code: "AU", name: "Australia", spelling: "british" },
-  { code: "IE", name: "Ireland", spelling: "british" },
-  { code: "NZ", name: "New Zealand", spelling: "british" },
-  { code: "IN", name: "India", spelling: "british" },
-  { code: "ZA", name: "South Africa", spelling: "british" },
-  { code: "SG", name: "Singapore", spelling: "british" },
-  { code: "AE", name: "United Arab Emirates", spelling: "british" },
-  { code: "DE", name: "Germany", spelling: "mixed" },
-  { code: "FR", name: "France", spelling: "mixed" },
-  { code: "NL", name: "Netherlands", spelling: "mixed" },
-  { code: "ES", name: "Spain", spelling: "mixed" },
-  { code: "IT", name: "Italy", spelling: "mixed" },
-  { code: "PL", name: "Poland", spelling: "mixed" },
-  { code: "SE", name: "Sweden", spelling: "mixed" },
-  { code: "DK", name: "Denmark", spelling: "mixed" },
-  { code: "NO", name: "Norway", spelling: "mixed" },
-  { code: "FI", name: "Finland", spelling: "mixed" },
-  { code: "CH", name: "Switzerland", spelling: "mixed" },
-  { code: "AT", name: "Austria", spelling: "mixed" },
-  { code: "BE", name: "Belgium", spelling: "mixed" },
-  { code: "LU", name: "Luxembourg", spelling: "mixed" },
-  { code: "Other", name: "Other", spelling: "mixed" },
-] as const;
-
-export const LANGUAGES = [
-  { code: "en", name: "English" },
-  { code: "de", name: "German" },
-  { code: "fr", name: "French" },
-  { code: "es", name: "Spanish" },
-  { code: "it", name: "Italian" },
-  { code: "nl", name: "Dutch" },
-  { code: "pl", name: "Polish" },
-  { code: "sv", name: "Swedish" },
-  { code: "da", name: "Danish" },
-  { code: "fi", name: "Finnish" },
-  { code: "no", name: "Norwegian" },
-  { code: "pt", name: "Portuguese" },
-  { code: "Other", name: "Other" },
-] as const;
-
-export const EDUCATION_LEVELS = [
+export const EDUCATIONAL_STAGES = [
+  "KS3",
+  "GCSE",
   "A-Level",
   "BTEC Level 3",
   "T-Level",
@@ -137,17 +98,73 @@ export const SUBJECTS = [
   "Other",
 ] as const;
 
-export const REFERENCING_STYLES = [
-  "Harvard",
-  "APA",
-  "MLA",
-  "Chicago",
-  "IEEE",
-  "Vancouver",
-  "OSCOLA",
+export const LEARNING_NEEDS = [
+  "Dyslexia",
+  "Dyspraxia",
+  "ADHD",
+  "Autism Spectrum",
+  "Visual Impairment",
+  "Hearing Impairment",
+  "English as Additional Language",
+  "None",
+  "Prefer not to say",
   "Other",
 ] as const;
 
-export const MIN_WRITING_SAMPLE_LENGTH = 500; // words
-export const MAX_WRITING_SAMPLE_SIZE = 10 * 1024 * 1024; // 10MB
-export const ALLOWED_FILE_TYPES = ["application/pdf", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "text/plain"];
+export const LEARNING_SUPPORT_TOOLS = [
+  "Screen reader",
+  "Text-to-speech",
+  "Speech-to-text",
+  "Spell checker",
+  "Mind mapping software",
+  "Note-taking apps",
+  "None",
+  "Other",
+] as const;
+
+export const LEARNING_STYLES = [
+  "Visual (diagrams, charts, videos)",
+  "Auditory (lectures, discussions, podcasts)",
+  "Reading/Writing (notes, textbooks, articles)",
+  "Kinesthetic (hands-on, practice, experiments)",
+  "Mixed / No preference",
+] as const;
+
+export const STUDY_FREQUENCIES = [
+  "Daily",
+  "Several times a week",
+  "Weekly",
+  "A few times a month",
+  "Before exams only",
+] as const;
+
+export const PRIMARY_DEVICES = [
+  "Laptop",
+  "Desktop",
+  "Tablet",
+  "Smartphone",
+  "Chromebook",
+] as const;
+
+export const INTERNET_ACCESS_LEVELS = [
+  "Reliable broadband",
+  "Mobile data only",
+  "Shared / limited access",
+  "Intermittent",
+] as const;
+
+export const UK_REGIONS = [
+  "East Midlands",
+  "East of England",
+  "London",
+  "North East",
+  "North West",
+  "Northern Ireland",
+  "Scotland",
+  "South East",
+  "South West",
+  "Wales",
+  "West Midlands",
+  "Yorkshire and the Humber",
+  "Other / Outside UK",
+] as const;
