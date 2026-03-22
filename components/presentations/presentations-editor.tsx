@@ -16,8 +16,6 @@ import {
   Loader2,
   Check,
   AlertCircle,
-  Download,
-  ChevronDown,
   Sun,
   Moon,
   Move,
@@ -112,6 +110,15 @@ function generateSlideId() {
   return `slide-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 }
 
+function escapeHtml(str: string): string {
+  return str
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/\n/g, "<br>");
+}
+
 /* ─── Main Component ─── */
 
 export function PresentationsEditor({
@@ -128,7 +135,7 @@ export function PresentationsEditor({
   const [title, setTitle] = useState(initialTitle);
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
   const [theme, setTheme] = useState<"dark" | "light">(initialTheme === "light" ? "light" : "dark");
-  const [showExportMenu, setShowExportMenu] = useState(false);
+  const [imageUrlInput, setImageUrlInput] = useState<string | null>(null);
   const [selectedObjectId, setSelectedObjectId] = useState<string | null>(null);
   const [editingObjectId, setEditingObjectId] = useState<string | null>(null);
   const [dragging, setDragging] = useState<{ id: string; startX: number; startY: number; objX: number; objY: number } | null>(null);
@@ -145,7 +152,6 @@ export function PresentationsEditor({
 
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const titleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const exportMenuRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
   const lastSavedDataRef = useRef(initialData);
 
@@ -167,19 +173,6 @@ export function PresentationsEditor({
 
   const activeSlide = presentationData.slides.find((s) => s.id === presentationData.activeSlideId) || presentationData.slides[0];
   const activeSlideIndex = presentationData.slides.findIndex((s) => s.id === presentationData.activeSlideId);
-
-  // Close export menu
-  useEffect(() => {
-    const handleClick = (e: MouseEvent) => {
-      if (exportMenuRef.current && !exportMenuRef.current.contains(e.target as Node)) {
-        setShowExportMenu(false);
-      }
-    };
-    if (showExportMenu) {
-      document.addEventListener("mousedown", handleClick);
-      return () => document.removeEventListener("mousedown", handleClick);
-    }
-  }, [showExportMenu]);
 
   // Autosave
   const triggerSave = useCallback(
@@ -331,8 +324,11 @@ export function PresentationsEditor({
   );
 
   const addImage = useCallback(() => {
-    const url = window.prompt("Enter image URL:");
-    if (!url) return;
+    setImageUrlInput("");
+  }, []);
+
+  const confirmImageUrl = useCallback(() => {
+    if (!imageUrlInput) return;
     const obj: SlideObject = {
       id: generateId(),
       type: "image",
@@ -340,11 +336,12 @@ export function PresentationsEditor({
       y: 100,
       width: 400,
       height: 300,
-      src: url,
+      src: imageUrlInput,
     };
     updateSlide((slide) => ({ ...slide, objects: [...slide.objects, obj] }));
     setSelectedObjectId(obj.id);
-  }, [updateSlide]);
+    setImageUrlInput(null);
+  }, [imageUrlInput, updateSlide]);
 
   const deleteObject = useCallback(() => {
     if (!selectedObjectId) return;
@@ -545,7 +542,7 @@ export function PresentationsEditor({
         ${slide.objects
           .map((obj) => {
             if (obj.type === "text") {
-              return `<div style="position:absolute;left:${(obj.x / CANVAS_WIDTH) * 100}%;top:${(obj.y / CANVAS_HEIGHT) * 100}%;width:${(obj.width / CANVAS_WIDTH) * 100}%;font-size:${(obj.fontSize || 20) * 2}px;font-weight:${obj.fontWeight || "normal"};text-align:${obj.textAlign || "left"};color:${obj.color || "#fff"};line-height:1.3;">${obj.content || ""}</div>`;
+              return `<div style="position:absolute;left:${(obj.x / CANVAS_WIDTH) * 100}%;top:${(obj.y / CANVAS_HEIGHT) * 100}%;width:${(obj.width / CANVAS_WIDTH) * 100}%;font-size:${(obj.fontSize || 20) * 2}px;font-weight:${obj.fontWeight || "normal"};text-align:${obj.textAlign || "left"};color:${obj.color || "#fff"};line-height:1.3;">${escapeHtml(obj.content || "")}</div>`;
             }
             if (obj.type === "shape") {
               return `<div style="position:absolute;left:${(obj.x / CANVAS_WIDTH) * 100}%;top:${(obj.y / CANVAS_HEIGHT) * 100}%;width:${(obj.width / CANVAS_WIDTH) * 100}%;height:${(obj.height / CANVAS_HEIGHT) * 100}%;background:${obj.backgroundColor || "#666"};border-radius:${obj.borderRadius || 0}px;"></div>`;
@@ -586,6 +583,43 @@ export function PresentationsEditor({
 
   return (
     <div className="flex flex-1 flex-col overflow-hidden" onKeyDown={handleKeyDown} tabIndex={0}>
+      {/* Image URL dialog */}
+      {imageUrlInput !== null && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+          <div className="w-96 rounded-xl border border-border bg-background p-4 shadow-xl">
+            <h3 className="text-sm font-semibold text-foreground mb-1">Insert image</h3>
+            <p className="text-xs text-muted-foreground mb-3">Paste a public image URL (JPG, PNG, GIF, WebP)</p>
+            <input
+              type="url"
+              value={imageUrlInput}
+              onChange={(e) => setImageUrlInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") confirmImageUrl();
+                if (e.key === "Escape") setImageUrlInput(null);
+              }}
+              placeholder="https://example.com/image.jpg"
+              className="w-full rounded-lg border border-border bg-muted/30 px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
+              autoFocus
+            />
+            <div className="mt-3 flex justify-end gap-2">
+              <button
+                onClick={() => setImageUrlInput(null)}
+                className="rounded-lg px-3 py-1.5 text-sm text-muted-foreground hover:text-foreground hover:bg-muted transition"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={confirmImageUrl}
+                disabled={!imageUrlInput}
+                className="rounded-lg bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50 transition"
+              >
+                Insert
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Top navigation bar */}
       <div className="flex items-center justify-between border-b border-border px-4 py-2 shrink-0">
         <div className="flex items-center gap-3 min-w-0 flex-1">
@@ -620,26 +654,6 @@ export function PresentationsEditor({
             Present
           </button>
 
-          <div className="relative" ref={exportMenuRef}>
-            <button
-              onClick={() => setShowExportMenu(!showExportMenu)}
-              className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition"
-            >
-              <Download className="h-3.5 w-3.5" />
-              Export
-              <ChevronDown className="h-3 w-3" />
-            </button>
-            {showExportMenu && (
-              <div className="absolute right-0 top-full z-50 mt-1 w-40 rounded-lg border border-border bg-background p-1 shadow-lg">
-                <button
-                  onClick={handlePresent}
-                  className="flex w-full items-center gap-2 rounded-md px-3 py-1.5 text-sm text-foreground hover:bg-muted transition"
-                >
-                  Present (fullscreen)
-                </button>
-              </div>
-            )}
-          </div>
         </div>
       </div>
 

@@ -36,6 +36,7 @@ export default function PresentationsPage() {
 
   const [isCreating, setIsCreating] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   const handleCreate = async () => {
     setIsCreating(true);
@@ -49,8 +50,14 @@ export default function PresentationsPage() {
     }
   };
 
-  const handleDelete = async (e: React.MouseEvent, docId: Id<"presentations">) => {
+  const handleDeleteClick = (e: React.MouseEvent, docId: Id<"presentations">) => {
     e.stopPropagation();
+    setConfirmDeleteId(docId);
+  };
+
+  const handleDeleteConfirm = async (e: React.MouseEvent, docId: Id<"presentations">) => {
+    e.stopPropagation();
+    setConfirmDeleteId(null);
     setDeletingId(docId);
     try {
       await deletePresentation({ presentationId: docId });
@@ -59,6 +66,11 @@ export default function PresentationsPage() {
     } finally {
       setDeletingId(null);
     }
+  };
+
+  const handleDeleteCancel = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setConfirmDeleteId(null);
   };
 
   const isLoading = presentations === undefined;
@@ -132,7 +144,14 @@ export default function PresentationsPage() {
                         {doc.title}
                       </p>
                       <p className="text-xs text-muted-foreground mt-0.5">
-                        {doc.theme === "light" ? "Light theme" : "Dark theme"}
+                        {(() => {
+                          try {
+                            const slideCount = JSON.parse(doc.data).slides?.length ?? 0;
+                            return `${slideCount} slide${slideCount === 1 ? "" : "s"} · ${doc.theme === "light" ? "Light" : "Dark"}`;
+                          } catch {
+                            return doc.theme === "light" ? "Light theme" : "Dark theme";
+                          }
+                        })()}
                       </p>
                     </div>
                   </div>
@@ -143,17 +162,34 @@ export default function PresentationsPage() {
                     </span>
                   </div>
 
-                  <div
-                    onClick={(e) => handleDelete(e, doc._id)}
-                    className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 rounded-lg p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition"
-                    title="Delete presentation"
-                  >
-                    {deletingId === doc._id ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
-                      <Trash2 className="h-4 w-4" />
-                    )}
-                  </div>
+                  {confirmDeleteId === doc._id ? (
+                    <div className="absolute top-2 right-2 flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
+                      <button
+                        onClick={(e) => handleDeleteCancel(e)}
+                        className="rounded px-2 py-1 text-xs text-muted-foreground hover:bg-muted transition"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        onClick={(e) => handleDeleteConfirm(e, doc._id)}
+                        className="rounded px-2 py-1 text-xs font-medium text-destructive hover:bg-destructive/10 transition"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  ) : (
+                    <div
+                      onClick={(e) => handleDeleteClick(e, doc._id)}
+                      className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 rounded-lg p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition"
+                      title="Delete presentation"
+                    >
+                      {deletingId === doc._id ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <Trash2 className="h-4 w-4" />
+                      )}
+                    </div>
+                  )}
                 </button>
               ))}
             </div>
