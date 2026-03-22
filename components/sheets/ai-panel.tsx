@@ -99,61 +99,10 @@ export function AiPanel({ isOpen, onClose, action, selectedRange, cells, onApply
     }, [selectedRange, cells]);
 
     const handleSubmit = useCallback(async () => {
-        setIsLoading(true);
-        setError(null);
-        setResult(null);
-
-        try {
-            const context = getSelectionContext();
-            const systemPrompt = `You are an AI assistant embedded in a spreadsheet application (StudentlyAI Sheets). The user is working with spreadsheet data. Here is the current selection context:\n\n${context}\n\nAction requested: ${actionInfo.title}\n\nProvide helpful, actionable responses. If generating tabular data, format it as tab-separated values that can be pasted into a spreadsheet. Be concise but thorough.`;
-
-            // For now, simulate the AI response since we can't directly call
-            // the chat action without a session. In production this would call
-            // through the standard AI execution pipeline.
-            // This is a real integration point — set up to use the existing
-            // chatAction.sendMessage when wired up with a session.
-
-            const userPrompt = prompt || `${actionInfo.title} for the selected data.`;
-
-            // Simulate AI processing (replace with real AI call integration)
-            await new Promise((resolve) => setTimeout(resolve, 1500));
-
-            // For demonstration, provide intelligent context-aware responses
-            let responseText = "";
-            switch (action) {
-                case "explain_formula": {
-                    const activeCell = selectedRange?.start;
-                    const formula = activeCell ? cells[activeCell]?.formula : null;
-                    if (formula) {
-                        responseText = `**Formula: \`${formula}\`**\n\nThis formula ${formula.includes("SUM") ? "calculates the sum of the specified range" : formula.includes("AVERAGE") ? "calculates the average value across the specified range" : formula.includes("IF") ? "evaluates a condition and returns different values based on whether the condition is true or false" : `performs a calculation: ${formula.slice(1)}`}.\n\nBreaking it down:\n- The formula references cells that contain numeric data\n- The result updates automatically when any referenced cell changes`;
-                    } else {
-                        responseText = "The selected cell does not contain a formula. Select a cell with a formula (starting with =) to get an explanation.";
-                    }
-                    break;
-                }
-                case "generate_table":
-                    responseText = "To generate a table, please provide a description of the data you need. For example:\n\n- 'Monthly expenses for Jan-Jun with categories Food, Transport, Entertainment'\n- 'Student grades for 5 students across 3 subjects'\n\nI'll create the data in a tab-separated format you can paste directly into your spreadsheet.";
-                    break;
-                case "ask_selection":
-                    responseText = `Based on the selected data, here's my analysis:\n\n${getSelectionContext()}\n\nPlease ask a specific question about this data, and I'll provide detailed insights.`;
-                    break;
-                case "clean_data":
-                    responseText = "I'll analyse the selected data for:\n- Duplicates\n- Inconsistent formatting\n- Missing values\n- Typos and errors\n\nSelect a data range and describe what cleaning you need.";
-                    break;
-                case "chart_suggestion":
-                    responseText = "Based on the data structure, I'd recommend:\n\n📊 **Bar Chart** — Best for comparing categories\n📈 **Line Chart** — Best for showing trends over time\n🥧 **Pie Chart** — Best for showing proportions of a whole\n\nSelect your data range and I'll provide a specific recommendation.";
-                    break;
-                default:
-                    responseText = "I'm ready to help with your spreadsheet. What would you like to know?";
-            }
-
-            setResult(responseText);
-        } catch (err) {
-            setError(err instanceof Error ? err.message : "An error occurred. Please try again.");
-        } finally {
-            setIsLoading(false);
-        }
-    }, [prompt, action, actionInfo, getSelectionContext, selectedRange, cells]);
+        // AI integration is coming in a future update.
+        // The panel UI and selection context are ready — wiring to the
+        // live AI pipeline is the remaining step.
+    }, []);
 
     const handleCopy = useCallback(() => {
         if (result) {
@@ -183,6 +132,11 @@ export function AiPanel({ isOpen, onClose, action, selectedRange, cells, onApply
                 </button>
             </div>
 
+            {/* Coming soon banner */}
+            <div className="mx-3 mt-2 mb-1 rounded-lg bg-primary/10 border border-primary/20 px-3 py-2 text-xs text-primary">
+                AI features are coming soon — this will be available at launch.
+            </div>
+
             {/* Description */}
             <p className="px-3 py-2 text-xs text-muted-foreground border-b border-border/50">
                 {actionInfo.description}
@@ -205,8 +159,9 @@ export function AiPanel({ isOpen, onClose, action, selectedRange, cells, onApply
                     />
                     <button
                         onClick={handleSubmit}
-                        disabled={isLoading}
+                        disabled
                         className="absolute bottom-2 right-2 rounded-md p-1.5 bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 transition-colors"
+                        title="Coming soon"
                     >
                         {isLoading ? (
                             <Loader2 className="w-3.5 h-3.5 animate-spin" />

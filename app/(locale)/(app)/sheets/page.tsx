@@ -36,6 +36,7 @@ export default function SheetsPage() {
 
   const [isCreating, setIsCreating] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   const handleCreate = async () => {
     setIsCreating(true);
@@ -49,8 +50,14 @@ export default function SheetsPage() {
     }
   };
 
-  const handleDelete = async (e: React.MouseEvent, docId: Id<"spreadsheets">) => {
+  const handleDeleteClick = (e: React.MouseEvent, docId: Id<"spreadsheets">) => {
     e.stopPropagation();
+    setConfirmDeleteId(docId);
+  };
+
+  const handleDeleteConfirm = async (e: React.MouseEvent, docId: Id<"spreadsheets">) => {
+    e.stopPropagation();
+    setConfirmDeleteId(null);
     setDeletingId(docId);
     try {
       await deleteSpreadsheet({ spreadsheetId: docId });
@@ -59,6 +66,11 @@ export default function SheetsPage() {
     } finally {
       setDeletingId(null);
     }
+  };
+
+  const handleDeleteCancel = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setConfirmDeleteId(null);
   };
 
   const isLoading = spreadsheets === undefined;
@@ -140,17 +152,34 @@ export default function SheetsPage() {
                     </span>
                   </div>
 
-                  <div
-                    onClick={(e) => handleDelete(e, doc._id)}
-                    className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 rounded-lg p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition"
-                    title="Delete spreadsheet"
-                  >
-                    {deletingId === doc._id ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
-                      <Trash2 className="h-4 w-4" />
-                    )}
-                  </div>
+                  {confirmDeleteId === doc._id ? (
+                    <div className="absolute top-2 right-2 flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
+                      <button
+                        onClick={(e) => handleDeleteCancel(e)}
+                        className="rounded px-2 py-1 text-xs text-muted-foreground hover:bg-muted transition"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        onClick={(e) => handleDeleteConfirm(e, doc._id)}
+                        className="rounded px-2 py-1 text-xs font-medium text-destructive hover:bg-destructive/10 transition"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  ) : (
+                    <div
+                      onClick={(e) => handleDeleteClick(e, doc._id)}
+                      className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 rounded-lg p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition"
+                      title="Delete spreadsheet"
+                    >
+                      {deletingId === doc._id ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <Trash2 className="h-4 w-4" />
+                      )}
+                    </div>
+                  )}
                 </button>
               ))}
             </div>
